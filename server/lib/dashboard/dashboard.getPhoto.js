@@ -60,7 +60,7 @@ function toIpv4Mapped(address) {
  * @description Tell if an IP address must never be reached by the photo proxy.
  * Loopback, link-local (including the cloud metadata endpoint 169.254.169.254) and unspecified
  * addresses are blocked. RFC1918 LAN ranges stay allowed on purpose: the whole point of this proxy
- * is to display photos hosted on a local NAS, including remotely through Gladys Plus.
+ * is to display photos hosted on a local NAS, including remotely through the public URL of the instance.
  * @param {string} ip - IPv4 or IPv6 address.
  * @returns {boolean} True if the address is restricted.
  * @example
@@ -154,7 +154,7 @@ function createPinnedLookup(addresses) {
 
 /**
  * @description Fetch an external image, resize it for the dashboard widget, and return a JPEG data URI.
- * The request is made by the Gladys server so local NAS URLs remain reachable remotely via Gladys Plus.
+ * The request is made by the Gladys server so local NAS URLs remain reachable remotely.
  * @param {string} url - HTTP or HTTPS image URL.
  * @returns {Promise<string>} Image as a JPEG data URI (image/jpeg;base64,...).
  * @example

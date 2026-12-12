@@ -2,16 +2,13 @@ const crypto = require('crypto');
 
 const { NotFoundError, BadParameters } = require('../../utils/coreErrors');
 const { MAX_TTS_AUDIO_SIZE_BYTES, TTS_AUDIO_CONTENT_TYPES } = require('../external-integration/constants');
-const { GLADYS_PLUS_PROVIDER, TTS_AUDIO_TTL_MS, TTS_AUDIO_TOKEN_BYTES, TTS_AUDIO_MAX_ENTRIES } = require('./constants');
+const { TTS_AUDIO_TTL_MS, TTS_AUDIO_TOKEN_BYTES, TTS_AUDIO_MAX_ENTRIES } = require('./constants');
 
 /**
  * @description Turn a text into a URL a player can fetch (Sonos trackUri,
  * Cast, browser Audio element), through the active TTS provider.
- * Gladys Plus: the gateway's signed public URL, unchanged behavior
- * (including the 403/429 paths feeding the existing upsell). Integration
- * provider: the audio bytes are kept in RAM behind a high-entropy token
- * and served by GET /api/v1/tts/audio/:token — a LAN URL by construction
- * (documented limitation: not reachable through Gladys Plus remote access).
+ * The audio bytes are kept in RAM behind a high-entropy token and served
+ * by GET /api/v1/tts/audio/:token — a LAN URL by construction.
  * A configured provider that is uninstalled or stopped throws: a silent
  * fallback to another voice would be a surprise, not a service.
  * @param {object} options - Speech options.
@@ -24,9 +21,8 @@ const { GLADYS_PLUS_PROVIDER, TTS_AUDIO_TTL_MS, TTS_AUDIO_TOKEN_BYTES, TTS_AUDIO
  */
 async function getSpeechUrl({ text, language = null }) {
   const activeProvider = await this.getActiveProvider();
-  if (activeProvider === GLADYS_PLUS_PROVIDER) {
-    const response = await this.gateway.getTTSApiUrl({ text });
-    return { url: (response && response.url) || null, provider: GLADYS_PLUS_PROVIDER };
+  if (!activeProvider) {
+    throw new NotFoundError('NO_TTS_PROVIDER');
   }
   const providerService = this.service.getService(activeProvider);
   if (!providerService || !providerService.tts || typeof providerService.tts.synthesize !== 'function') {

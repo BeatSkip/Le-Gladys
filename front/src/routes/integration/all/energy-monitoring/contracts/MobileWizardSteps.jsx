@@ -380,6 +380,37 @@ export class ParametersStep extends Component {
             {template.version ? ` (${template.version})` : ''}
           </p>
         )}
+        {props.mistralOcrAvailable && (
+          <div class="mb-3">
+            <label class={cx('btn btn-outline-primary btn-block', { disabled: props.billOcrLoading })}>
+              <i class={cx('fe mr-1', props.billOcrLoading ? 'fe-loader' : 'fe-upload')} />
+              <Text
+                id={
+                  props.billOcrLoading
+                    ? 'integration.energyMonitoring.contracts.billOcr.reading'
+                    : 'integration.energyMonitoring.contracts.billOcr.button'
+                }
+              />
+              <input
+                type="file"
+                class="d-none"
+                accept=".pdf,image/*"
+                onChange={props.importFromBill}
+                disabled={props.billOcrLoading}
+              />
+            </label>
+            {props.billOcrError && (
+              <p class="text-danger small mt-1 mb-0">
+                <Text id={`integration.energyMonitoring.contracts.billOcr.error.${props.billOcrError}`} />
+              </p>
+            )}
+            {props.billOcrApplied && !props.billOcrError && (
+              <p class="text-success small mt-1 mb-0">
+                <Text id="integration.energyMonitoring.contracts.billOcr.applied" />
+              </p>
+            )}
+          </div>
+        )}
         <MobileField label={<Text id="integration.energyMonitoring.contractName" />} htmlFor="contractName">
           <input
             id="contractName"

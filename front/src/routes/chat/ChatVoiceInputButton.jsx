@@ -58,14 +58,14 @@ function getVoiceInputErrorKey(error) {
   if (serverMessage === 'EMPTY_TRANSCRIPTION') {
     return 'errorNoTranscription';
   }
-  if (serverMessage === 'GLADYS_PLUS_PAYMENT_REQUIRED') {
-    return 'errorPaymentRequired';
+  if (serverMessage === 'NO_STT_PROVIDER') {
+    return 'errorNotConfigured';
   }
   return 'error';
 }
 
 /**
- * @description Extract the transcription text from the Gladys Plus STT response.
+ * @description Extract the transcription text from the speech-to-text response.
  * @param {object|string} sttResponse - STT API response.
  * @returns {string} Transcription text.
  */
@@ -83,7 +83,7 @@ function extractTranscription(sttResponse) {
 /**
  * Microphone button dictating what the user says in the chat message input.
  * The audio is recorded by the browser until the user stops speaking or
- * presses the button again, then transcribed by the Gladys Plus STT API —
+ * presses the button again, then transcribed by the speech-to-text API —
  * the same path as the dashboard voice assistant widget. The message is not
  * sent automatically: the transcription fills the input and the user reviews
  * it before pressing send.
@@ -177,7 +177,7 @@ class ChatVoiceInputButton extends Component {
   };
 
   /**
-   * @description Record until silence, send the audio to the Gladys Plus STT
+   * @description Record until silence, send the audio to the speech-to-text
    * API and append the transcription to the message input.
    */
   startListening = async () => {
@@ -213,7 +213,7 @@ class ChatVoiceInputButton extends Component {
       }
 
       const sttResponse = await this.props.httpClient.postBinary(
-        '/api/v1/gateway/stt',
+        '/api/v1/stt',
         audioBlob,
         audioBlob.type || 'audio/wav',
         { signal: abortController.signal }

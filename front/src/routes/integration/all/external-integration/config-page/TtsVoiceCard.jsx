@@ -2,7 +2,7 @@ import { Component } from 'preact';
 import { Text } from 'preact-i18n';
 import { Link } from 'preact-router/match';
 
-import { WORKING_STATUSES } from '../../openai/TtsProviderSettings';
+import { WORKING_STATUSES } from '../../openai/SpeechProviderSettings';
 
 // Shown on the Configuration screen of a "tts" integration (spec:
 // external-integrations/capabilities/tts-type.md): installing a

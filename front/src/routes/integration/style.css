@@ -369,21 +369,6 @@
   margin-bottom: 1rem;
 }
 
-/* The toggle is a native button for its keyboard semantics, but it must look
-   like the banner heading it replaces: only the chevron signals that it opens. */
-.gatewayBannerToggle,
-.gatewayBannerToggle:hover,
-.gatewayBannerToggle:focus {
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-}
-
 /* ------------------------------------------------------------------
    Horizon glass theme — catalog-specific variants (module classes of
    this file). The .glass-theme gate, the scene and the shared page

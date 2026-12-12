@@ -83,9 +83,9 @@ class ExternalIntegrationUnavailableError extends Error {
 
 // Why the voice of Gladys gave no clip, when the user can do something about it
 const VOICE_UNAVAILABLE_REASONS = {
-  // Gladys Plus is the voice, with no subscription
-  SUBSCRIPTION_REQUIRED: 'subscription-required',
-  // Gladys Plus is the voice, and its quota is reached
+  // no voice (TTS provider) is configured on this instance
+  NOT_CONFIGURED: 'not-configured',
+  // the voice provider refuses more requests for now (rate limit)
   QUOTA_REACHED: 'quota-reached',
 };
 

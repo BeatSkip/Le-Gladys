@@ -44,28 +44,13 @@
 # taken back. (Not in the core scope above, listed for clarity.)
 /server/migrations/                                 @GladysAssistant/maintainers
 /server/models/                                     @GladysAssistant/maintainers
-# Gladys Plus (gateway): server side.
-/server/lib/gateway/                                @GladysAssistant/maintainers
-/server/api/setupGateway.js                         @GladysAssistant/maintainers
+# Config, backups and AI service.
 /front/src/config.js                                @GladysAssistant/maintainers
-/server/api/controllers/gateway.controller.js       @GladysAssistant/maintainers
-# Gladys Plus: front side.
-/front/src/actions/gateway.js                       @GladysAssistant/maintainers
-/front/src/actions/gatewayLinkUser.js               @GladysAssistant/maintainers
-/front/src/actions/login/loginGateway.js            @GladysAssistant/maintainers
-/front/src/components/gateway/                      @GladysAssistant/maintainers
-/front/src/routes/gateway-*/                        @GladysAssistant/maintainers
-/front/src/routes/login-gateway/                    @GladysAssistant/maintainers
-/front/src/routes/signup-gateway/                   @GladysAssistant/maintainers
-/front/src/routes/signup/2-create-account-gladys-gateway/ @GladysAssistant/maintainers
-/front/src/routes/settings/settings-gateway*/       @GladysAssistant/maintainers
 /front/src/routes/settings/settings-backup/         @GladysAssistant/maintainers
-/front/src/routes/settings/settings-billing/        @GladysAssistant/maintainers
-/front/src/routes/settings/settings-security/       @GladysAssistant/maintainers
-/front/src/utils/GatewayHttpClient.js               @GladysAssistant/maintainers
-/front/src/utils/GatewaySession.js                  @GladysAssistant/maintainers
-/front/src/utils/gatewayBinaryBody.js               @GladysAssistant/maintainers
-/front/src/utils/gladysPlusUrl.js                   @GladysAssistant/maintainers
+/server/lib/backup/                                 @GladysAssistant/maintainers
+/server/api/controllers/backup.controller.js        @GladysAssistant/maintainers
+/server/lib/ai/                                     @GladysAssistant/maintainers
+/server/api/controllers/ai.controller.js            @GladysAssistant/maintainers
 # Authentication, sessions, HTTP server and system (Docker) control: the
 # libs, their HTTP controllers, and the matching front.
 /server/lib/user/                                   @GladysAssistant/maintainers

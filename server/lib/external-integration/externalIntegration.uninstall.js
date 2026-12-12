@@ -82,12 +82,12 @@ async function uninstall(selector) {
   calendarsByUser.forEach((userCalendars, userId) => this.notifyCalendarsUpdated(userId, userCalendars));
   await db.Variable.destroy({ where: { service_id: service.id } });
   await db.Service.destroy({ where: { id: service.id } });
-  // uninstalling the selected AI provider silently returns the instance to
-  // the Gladys Plus default: no dangling selector in the variable. Run
+  // uninstalling the selected AI provider silently clears the selection:
+  // no dangling selector in the variable. Run
   // after the row deletion: a selection written while this uninstall was
   // running (setAiProvider validated the row before it went) is caught
   // here, and one written after it is rolled back by setAiProvider's own
-  // re-check of the row — both interleavings end on Gladys Plus. No read
+  // re-check of the row — both interleavings end with no selection. No read
   // first: a single conditional DELETE on this selector, so a selection of
   // another provider is never cleared, even one written while this cleanup
   // runs

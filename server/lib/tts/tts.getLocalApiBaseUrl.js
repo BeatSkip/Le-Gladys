@@ -23,7 +23,7 @@ async function getLocalApiBaseUrl() {
   const onHostNetwork = await this.system.isOnHostNetwork();
   if (!onHostNetwork) {
     logger.warn(
-      'TTS: Gladys runs behind a Docker bridge, the audio URL handed to speakers carries the container address and cannot be reached from the LAN. Use host network mode (the standard install) or the Gladys Plus provider.',
+      'TTS: Gladys runs behind a Docker bridge, the audio URL handed to speakers carries the container address and cannot be reached from the LAN. Use host network mode (the standard install).',
     );
   }
   const localIp = getLocalIp(os.networkInterfaces()) || 'localhost';

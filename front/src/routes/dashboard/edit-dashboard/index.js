@@ -3,7 +3,6 @@ import { connect } from 'unistore/preact';
 import { route } from 'preact-router';
 import update from 'immutability-helper';
 import EditDashboardPage from './EditDashboard';
-import get from 'get-value';
 import {
   DEFAULT_COLUMN_WIDTH,
   MAX_COLUMNS_PER_SECTION,
@@ -58,18 +57,9 @@ class EditDashboard extends Component {
     } catch (e) {
       console.error(e);
       this.setState({ loading: false });
-      const status = get(e, 'response.status');
-      const errorMessage = get(e, 'response.error_message');
-      // in case we are on the gateway (Gladys Plus)
-      if (status === 404 && errorMessage === 'NO_INSTANCE_FOUND') {
-        this.setState({
-          gatewayInstanceNotFound: true
-        });
-      } else {
-        this.setState({
-          getDashboardsError: true
-        });
-      }
+      this.setState({
+        getDashboardsError: true
+      });
     }
   };
 
@@ -1178,6 +1168,6 @@ class EditDashboard extends Component {
   }
 }
 
-export default connect('user,fullScreen,currentUrl,httpClient,gatewayAccountExpired', {
+export default connect('user,fullScreen,currentUrl,httpClient', {
   closeMenus: () => ({ showCollapsedMenu: false, showDropDown: false })
 })(EditDashboard);

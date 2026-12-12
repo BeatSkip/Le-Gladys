@@ -45,7 +45,30 @@ module.exports = function LocationController(gladys) {
     res.json(locations);
   }
 
+  /**
+   * @api {post} /api/v1/me/owntracks/token Generate the OwnTracks token of the current user
+   * @apiName generateOwntracksToken
+   * @apiGroup Location
+   */
+  async function generateOwntracksToken(req, res) {
+    const token = await gladys.location.generateOwntracksToken(req.user);
+    res.json({ token, path: `/api/v1/owntracks/${token}` });
+  }
+
+  /**
+   * @api {post} /api/v1/owntracks/:token Publish a location from the OwnTracks app (HTTP mode)
+   * @apiName owntracks
+   * @apiGroup Location
+   */
+  async function owntracks(req, res) {
+    await gladys.location.handleOwntracksLocation(req.params.token, req.body);
+    // OwnTracks expects a JSON array (friends' locations, none here)
+    res.json([]);
+  }
+
   return Object.freeze({
+    generateOwntracksToken: asyncMiddleware(generateOwntracksToken),
+    owntracks: asyncMiddleware(owntracks),
     create: asyncMiddleware(create),
     getLocationsUser: asyncMiddleware(getLocationsUser),
   });

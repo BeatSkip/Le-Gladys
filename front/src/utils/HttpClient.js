@@ -118,11 +118,13 @@ export class HttpClient {
    * @param {string} [contentType='application/octet-stream'] - Content-Type header.
    * @param {object} [options={}] - Request options.
    * @param {AbortSignal} [options.signal] - Abort signal to cancel the request.
+   * @param {object} [options.headers] - Extra headers.
+   * @param {Function} [options.onUploadProgress] - Axios upload progress callback.
    * @param {number} [options.retryCount=0] - Internal retry counter.
    * @returns {Promise<object>} Parsed JSON response.
    */
   async postBinary(url, body, contentType = 'application/octet-stream', options = {}) {
-    const { signal, retryCount = 0 } = options;
+    const { signal, headers = {}, onUploadProgress, retryCount = 0 } = options;
     if (retryCount > MAX_RETRY) {
       this.session.reset();
       throw new Error('MAX_RETRY_EXCEEDED');
@@ -134,8 +136,11 @@ export class HttpClient {
         method: 'post',
         data: body,
         signal,
+        onUploadProgress,
+        maxBodyLength: Infinity,
         headers: {
           ...this.getAxiosHeaders(),
+          ...headers,
           'Content-Type': contentType
         }
       });
@@ -143,7 +148,41 @@ export class HttpClient {
     } catch (e) {
       if (e.response && e.response.status === 401 && e.response.data.message !== 'TABLET_IS_LOCKED') {
         await this.refreshAccessToken();
-        return this.postBinary(url, body, contentType, { signal, retryCount: retryCount + 1 });
+        return this.postBinary(url, body, contentType, {
+          signal,
+          headers,
+          onUploadProgress,
+          retryCount: retryCount + 1
+        });
+      }
+      throw e;
+    }
+  }
+
+  /**
+   * @description GET a file (e.g. a backup archive) as a Blob.
+   * @param {string} url - API path.
+   * @param {number} [retryCount=0] - Internal retry counter.
+   * @returns {Promise<Blob>} The file.
+   */
+  async getBlob(url, retryCount = 0) {
+    if (retryCount > MAX_RETRY) {
+      this.session.reset();
+      throw new Error('MAX_RETRY_EXCEEDED');
+    }
+    try {
+      const { data } = await axios({
+        baseURL: this.localApiUrl,
+        url,
+        method: 'get',
+        responseType: 'blob',
+        headers: this.getAxiosHeaders()
+      });
+      return data;
+    } catch (e) {
+      if (e.response && e.response.status === 401) {
+        await this.refreshAccessToken();
+        return this.getBlob(url, retryCount + 1);
       }
       throw e;
     }

@@ -32,7 +32,8 @@ const IntegrationPage = connect(
     const textareaRef = useRef(null);
     const voiceInputRef = useRef(null);
     const [selectedModel, setSelectedModel] = useState('auto');
-    const [gladysPlusConfigured, setGladysPlusConfigured] = useState(null);
+    const [aiProviderActive, setAiProviderActive] = useState(null);
+    const [sttProviderActive, setSttProviderActive] = useState(null);
     const [voiceInputError, setVoiceInputError] = useState(null);
     // While a dictation is running, the transcription is appended to what was
     // in the input when it started: the textarea is read-only so an edit made
@@ -41,21 +42,21 @@ const IntegrationPage = connect(
     // Browsers without microphone recording support (or outside a secure
     // context) simply don't get a microphone button.
     const [voiceInputSupported] = useState(isSpeechRecordingSupported);
-    // Dictation is transcribed by the Gladys Plus STT API, so the microphone
-    // is only shown when Gladys Plus is configured.
-    const voiceInputAvailable = voiceInputSupported && gladysPlusConfigured === true;
+    // Dictation is transcribed by the speech-to-text provider (Mistral Voxtral
+    // or an integration): the microphone is only shown when one is active.
+    const voiceInputAvailable = voiceInputSupported && sttProviderActive === true;
     const hasMessageToSend = Boolean(currentMessageTextInput && currentMessageTextInput.trim().length > 0);
 
     useEffect(() => {
-      const fetchGatewayStatus = async () => {
-        try {
-          const gatewayStatus = await httpClient.get('/api/v1/gateway/status');
-          setGladysPlusConfigured(gatewayStatus.configured === true);
-        } catch (e) {
-          setGladysPlusConfigured(false);
-        }
+      const fetchProviders = async () => {
+        const [aiProvider, sttProvider] = await Promise.all([
+          httpClient.get('/api/v1/ai_provider').catch(() => null),
+          httpClient.get('/api/v1/stt/provider').catch(() => null)
+        ]);
+        setAiProviderActive(Boolean(aiProvider && aiProvider.selector));
+        setSttProviderActive(Boolean(sttProvider && sttProvider.active));
       };
-      fetchGatewayStatus();
+      fetchProviders();
     }, [httpClient]);
 
     const resizeComposerInput = () => {
@@ -131,7 +132,7 @@ const IntegrationPage = connect(
                         )}
                       </div>
                       <div class={cx('card-footer', style.chatComposer)}>
-                        {gladysPlusConfigured === true && (
+                        {aiProviderActive === true && (
                           <AiModelSelector value={selectedModel} onChange={setSelectedModel} />
                         )}
                         <div class={style.composerInputWrap}>

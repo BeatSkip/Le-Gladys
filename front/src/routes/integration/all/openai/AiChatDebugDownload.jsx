@@ -14,7 +14,7 @@ class AiChatDebugDownload extends Component {
   downloadDebugContext = async () => {
     this.setState({ downloading: true, error: false });
     try {
-      const context = await this.props.httpClient.get('/api/v1/gateway/aichat/debug-context');
+      const context = await this.props.httpClient.get('/api/v1/ai/debug-context');
       const dataStr = JSON.stringify(context, null, 2);
       const dataBlob = new Blob([dataStr], { type: 'application/json' });
       const url = window.URL.createObjectURL(dataBlob);

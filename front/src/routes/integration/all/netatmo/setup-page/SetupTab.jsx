@@ -190,24 +190,22 @@ class SetupTab extends Component {
                     <Text id="integration.netatmo.setup.connectionInfoLabel" />
                   </label>
                 </div>
-                {props.notOnGladysGateway && (
-                  <div class={style.buttonGroup}>
-                    <Localizer>
-                      <button type="submit" class={`btn btn-success`} onClick={props.saveConfiguration}>
-                        <Text id="integration.netatmo.setup.saveLabel" />
-                      </button>
-                    </Localizer>
-                    {props.notOnGladysGateway && props.connected && (
-                      <button
-                        onClick={this.disconnectNetatmo.bind(this)}
-                        class={`btn btn-danger`}
-                        disabled={props.connectNetatmoStatus === STATUS.DISCONNECTING}
-                      >
-                        <Text id="integration.netatmo.setup.disconnectLabel" />
-                      </button>
-                    )}
-                  </div>
-                )}
+                <div class={style.buttonGroup}>
+                  <Localizer>
+                    <button type="submit" class={`btn btn-success`} onClick={props.saveConfiguration}>
+                      <Text id="integration.netatmo.setup.saveLabel" />
+                    </button>
+                  </Localizer>
+                  {props.connected && (
+                    <button
+                      onClick={this.disconnectNetatmo.bind(this)}
+                      class={`btn btn-danger`}
+                      disabled={props.connectNetatmoStatus === STATUS.DISCONNECTING}
+                    >
+                      <Text id="integration.netatmo.setup.disconnectLabel" />
+                    </button>
+                  )}
+                </div>
               </form>
             </div>
           </div>

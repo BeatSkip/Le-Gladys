@@ -1,5 +1,9 @@
 const logger = require('../../utils/logger');
 const EcowattController = require('./controllers/ecowatt.controller');
+const { RteEcowattClient } = require('./lib/rteClient');
+
+const CLIENT_ID_VARIABLE = 'ECOWATT_RTE_CLIENT_ID';
+const CLIENT_SECRET_VARIABLE = 'ECOWATT_RTE_CLIENT_SECRET';
 
 module.exports = function EcowattService(gladys, serviceId) {
   const dayjs = require('dayjs');
@@ -7,6 +11,12 @@ module.exports = function EcowattService(gladys, serviceId) {
   const timezone = require('dayjs/plugin/timezone');
   dayjs.extend(utc);
   dayjs.extend(timezone);
+  const rteClient = new RteEcowattClient({
+    getCredentials: async () => ({
+      clientId: await gladys.variable.getValue(CLIENT_ID_VARIABLE, serviceId),
+      clientSecret: await gladys.variable.getValue(CLIENT_SECRET_VARIABLE, serviceId),
+    }),
+  });
   /**
    * @public
    * @description This function starts the service.
@@ -15,6 +25,8 @@ module.exports = function EcowattService(gladys, serviceId) {
    */
   async function start() {
     logger.info('Starting Ecowatt service');
+    // credentials may have changed since the last start
+    rteClient.reset();
   }
 
   /**
@@ -33,7 +45,7 @@ module.exports = function EcowattService(gladys, serviceId) {
    * @example const data = await getSignals();
    */
   async function getSignals() {
-    const data = await gladys.gateway.getEcowattSignals();
+    const data = await rteClient.getSignals();
     // Compose a slimed response
     const response = {
       today: null,
@@ -65,5 +77,7 @@ module.exports = function EcowattService(gladys, serviceId) {
     stop,
     controllers: EcowattController(getSignals),
     getSignals,
+    // raw RTE signals, with the hourly values (scene condition)
+    getRawSignals: () => rteClient.getSignals(),
   });
 };

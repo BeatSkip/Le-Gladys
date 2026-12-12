@@ -141,9 +141,9 @@ export async function convertBlobToWav(blob) {
 }
 
 /**
- * @description Normalize browser recordings for Gladys Plus STT (Safari → WAV).
+ * @description Normalize browser recordings for speech-to-text (Safari → WAV).
  * @param {Blob} blob - Recorded audio from MediaRecorder.
- * @returns {Promise<Blob>} Blob suitable for POST /gateway/voice.
+ * @returns {Promise<Blob>} Blob suitable for POST /api/v1/stt and /api/v1/voice.
  */
 export async function normalizeSpeechBlobForStt(blob) {
   if (!blob || blob.size === 0) {

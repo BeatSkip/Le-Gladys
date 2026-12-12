@@ -2,7 +2,6 @@ import { Text, MarkupText } from 'preact-i18n';
 import IntegrationMenu, { IntegrationMenuMobile } from './IntegrationMenu';
 import IntegrationCategory, { IntegrationListItem } from './IntegrationCategory';
 import IntegrationFacets from './IntegrationFacets';
-import IntegrationGatewayBanner from './IntegrationGatewayBanner';
 import IntegrationPageHeader from './IntegrationPageHeader';
 import InstalledIntegrationsSummary from './InstalledIntegrationsSummary';
 import IntegrationCatalogSkeleton from './IntegrationCatalogSkeleton';
@@ -152,10 +151,8 @@ const IntegrationPage = ({
   category,
   origin,
   transports,
-  gladysPlus,
   setOriginFacet,
-  setTransportFacet,
-  toggleGladysPlusFacet
+  setTransportFacet
 }) => (
   <div class="page">
     <div class="page-main">
@@ -183,12 +180,9 @@ const IntegrationPage = ({
             <IntegrationFacets
               origin={origin}
               transports={transports}
-              gladysPlus={gladysPlus}
               setOriginFacet={setOriginFacet}
               setTransportFacet={setTransportFacet}
-              toggleGladysPlusFacet={toggleGladysPlusFacet}
             />
-            <IntegrationGatewayBanner />
             <div class="row">
               <div class={`col-lg-3 ${style.desktopMenuCol}`}>
                 <IntegrationMenu

@@ -68,7 +68,7 @@ class WeeklyDigestSettings extends Component {
           value: state.weeklyDigestHour
         })
       ]);
-      await this.props.httpClient.post('/api/v1/gateway/weekly-digest/reschedule');
+      await this.props.httpClient.post('/api/v1/ai/weekly-digest/reschedule');
     } catch (e) {
       console.error(e);
     }
@@ -99,7 +99,7 @@ class WeeklyDigestSettings extends Component {
     }
     this.setState({ sending: true });
     try {
-      await this.props.httpClient.post('/api/v1/gateway/weekly-digest/send');
+      await this.props.httpClient.post('/api/v1/ai/weekly-digest/send');
     } catch (e) {
       console.error(e);
     }

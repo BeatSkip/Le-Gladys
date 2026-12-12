@@ -40,7 +40,7 @@ describe('scene.play-notification', () => {
       sendToUser: fake.resolves(null),
     };
     const tts = {
-      getSpeechUrl: fake.resolves({ url: 'http://test.com', provider: 'gladys-plus' }),
+      getSpeechUrl: fake.resolves({ url: 'http://test.com', provider: 'mistral' }),
     };
     const device = {
       setValue: fake.resolves(null),

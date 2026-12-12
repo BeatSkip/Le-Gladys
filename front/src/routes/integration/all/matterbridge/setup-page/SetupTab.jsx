@@ -104,10 +104,9 @@ class SetupTab extends Component {
     try {
       matterbridgeStatus = await this.props.httpClient.get('/api/v1/service/matterbridge/status');
     } finally {
-      const isGladysPlus = this.props.session.gatewayClient !== undefined;
       let matterbridgeUrl = null;
 
-      if (isGladysPlus === false && matterbridgeStatus.matterbridgeRunning) {
+      if (matterbridgeStatus.matterbridgeRunning) {
         try {
           const matterbridgePortVariable = await this.props.httpClient.get(
             '/api/v1/service/matterbridge/variable/MATTERBRIDGE_PORT'

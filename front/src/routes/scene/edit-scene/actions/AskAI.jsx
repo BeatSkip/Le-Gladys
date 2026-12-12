@@ -7,7 +7,7 @@ import get from 'get-value';
 
 import withIntlAsProp from '../../../../utils/withIntlAsProp';
 import TextWithVariablesInjected from '../../../../components/scene/TextWithVariablesInjected';
-import GladysPlusUpsell from '../../../../components/gateway/GladysPlusUpsell';
+import ProviderNotConfiguredNotice from '../../../../components/ai/ProviderNotConfiguredNotice';
 import MessageServiceSelector from './MessageServiceSelector';
 
 class AskAI extends Component {
@@ -108,8 +108,7 @@ class AskAI extends Component {
       externalProviderName: null
     };
   }
-  // the ai.ask action follows the selected AI provider: with an external
-  // provider the scene works without Gladys Plus, so the upsell only shows
+  // the ai.ask action follows the selected AI provider: the notice only shows
   // once the absence of a provider is confirmed (null = unknown)
   getAiProvider = async () => {
     try {
@@ -146,13 +145,7 @@ class AskAI extends Component {
     return (
       <div>
         {externalProviderActive === false && (
-          <GladysPlusUpsell
-            compact
-            icon="fe-cpu"
-            utmCampaign="scene_action_ask_ai"
-            titleKey="gladysPlusUpsell.askAi.title"
-            descriptionKey="gladysPlusUpsell.askAi.compactDescription"
-          />
+          <ProviderNotConfiguredNotice textId="editScene.actionsCard.askAi.noProvider" />
         )}
         <p>
           {externalProviderActive === true ? (

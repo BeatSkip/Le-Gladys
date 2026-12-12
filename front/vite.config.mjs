@@ -14,9 +14,8 @@ const FRONT_ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC_ROOT = resolve(FRONT_ROOT, 'src');
 
 // The released Gladys version, from the same root package.json field the
-// server reads at startup (server/lib/system/system.init.js). The hosted
-// Gladys Plus front is built from the release tag, so baking it in lets the
-// front detect an instance lagging behind (see utils/instanceVersion.js).
+// server reads at startup (server/lib/system/system.init.js), baked into the
+// front bundle (see utils/frontVersion.js).
 const GLADYS_VERSION = JSON.parse(readFileSync(resolve(FRONT_ROOT, '../package.json'), 'utf8')).version;
 
 function treatJsFilesAsJsx() {
@@ -39,16 +38,7 @@ function treatJsFilesAsJsx() {
   };
 }
 
-const ENV_KEYS = [
-  'GLADYS_GATEWAY_API_URL',
-  'LOCAL_API_URL',
-  'DEMO_MODE',
-  'DEMO_REQUEST_TIME',
-  'WEBSOCKET_URL',
-  'GATEWAY_MODE',
-  'STRIPE_API_KEY',
-  'ENEDIS_FORCE_USAGE_POINTS'
-];
+const ENV_KEYS = ['LOCAL_API_URL', 'DEMO_MODE', 'DEMO_REQUEST_TIME', 'WEBSOCKET_URL'];
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');

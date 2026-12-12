@@ -4,11 +4,11 @@ import { connect } from 'unistore/preact';
 import { Link } from 'preact-router/match';
 import { SERVICE_STATUS } from '../../../../../../server/utils/constants';
 
-// The AI provider of the instance: Gladys Plus by default, or any installed
-// external integration of manifest type "ai" (Claude, DeepSeek, OpenAI, a
+// The AI provider of the instance: the built-in Mistral AI service, or any
+// installed external integration of manifest type "ai" (Claude, OpenAI, a
 // local LLM... the integration adapts to its provider, the core stays
 // provider-agnostic). Saving is immediate, like the other settings cards.
-const GLADYS_PLUS_VALUE = 'gladys-plus';
+const NO_PROVIDER_VALUE = '';
 
 class AiProviderSettings extends Component {
   state = {
@@ -32,7 +32,7 @@ class AiProviderSettings extends Component {
   };
 
   updateProvider = async e => {
-    const newSelector = e.target.value === GLADYS_PLUS_VALUE ? null : e.target.value;
+    const newSelector = e.target.value === NO_PROVIDER_VALUE ? null : e.target.value;
     const previousSelector = this.state.selector;
     this.setState({ saving: true, saveError: false, selector: newSelector });
     try {
@@ -40,7 +40,7 @@ class AiProviderSettings extends Component {
         selector: newSelector
       });
       this.setState({ selector, providers: providers || [] });
-      // let the parent page refresh its Plus upsell/rate-limit messaging
+      // let the parent page refresh its messaging
       if (this.props.onProviderChange) {
         this.props.onProviderChange(selector, providers || []);
       }
@@ -92,12 +92,12 @@ class AiProviderSettings extends Component {
             <select
               id="ai-provider-select"
               class="form-control"
-              value={selector || GLADYS_PLUS_VALUE}
+              value={selector || NO_PROVIDER_VALUE}
               onChange={this.updateProvider}
               disabled={!loaded || loadError || saving}
             >
-              <option value={GLADYS_PLUS_VALUE}>
-                <Text id="integration.openai.aiProvider.gladysPlusOption" />
+              <option value={NO_PROVIDER_VALUE}>
+                <Text id="integration.openai.aiProvider.noneOption" />
               </option>
               {providers.map(provider => (
                 <option key={provider.selector} value={provider.selector}>
@@ -117,13 +117,13 @@ class AiProviderSettings extends Component {
               <Text id="integration.openai.aiProvider.activeNotice" fields={{ name: selectedProvider.name }} />
             </p>
           )}
-          {selector && (
+          {selectedProvider && !selectedProvider.builtIn && (
             <div class="alert alert-warning" role="alert">
               <i class="fe fe-alert-triangle mr-1" />
               <Text id="integration.openai.aiProvider.trustWarning" />
             </div>
           )}
-          {selectedProvider && selectedProvider.status !== SERVICE_STATUS.RUNNING && (
+          {selectedProvider && !selectedProvider.builtIn && selectedProvider.status !== SERVICE_STATUS.RUNNING && (
             <div class="alert alert-warning mb-0" role="alert">
               <i class="fe fe-alert-triangle mr-1" />
               <Text id="integration.openai.aiProvider.providerNotRunning" />{' '}

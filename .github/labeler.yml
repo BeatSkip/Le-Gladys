@@ -28,14 +28,11 @@
           # NLP brain: message routing to intents
           - 'server/lib/brain/**'
           - 'server/test/lib/brain/**'
-          # Gladys Plus gateway AI chat (LLM forwarding, tool classification, prompts)
-          - 'server/lib/gateway/gateway.aiChat.js'
-          - 'server/lib/gateway/gateway.classifyAiChatToolCategories.js'
-          - 'server/lib/gateway/gateway.forwardMessageToAiChat.js'
-          - 'server/lib/gateway/gateway.getAiChatDebugContext.js'
-          - 'server/lib/gateway/gateway.getAiChatModels.js'
-          - 'server/lib/gateway/gateway.getOpenAIQuota.js'
-          - 'server/utils/aiChatModels.js'
+          # the built-in Mistral AI service and the provider-agnostic chat
+          - 'server/lib/ai/**'
+          - 'server/test/lib/ai/**'
+          - 'server/services/mistral/**'
+          - 'server/test/services/mistral/**'
 
 'area:database':
   - changed-files:

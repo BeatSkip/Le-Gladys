@@ -1,13 +1,18 @@
 const { expect } = require('chai');
 
-const { buildTts } = require('./testUtils.test');
+const { buildTts, registerFakeTtsProvider } = require('./testUtils.test');
 const { SYSTEM_VARIABLE_NAMES } = require('../../../utils/constants');
-const { GLADYS_PLUS_PROVIDER } = require('../../../lib/tts/constants');
 
 describe('tts.getActiveProvider', () => {
-  it('should default to Gladys Plus when no provider is stored', async () => {
+  it('should return null when no provider exists', async () => {
     const { tts } = buildTts();
-    expect(await tts.getActiveProvider()).to.equal(GLADYS_PLUS_PROVIDER);
+    expect(await tts.getActiveProvider()).to.equal(null);
+  });
+
+  it('should default to the first available provider when none is stored', async () => {
+    const { tts, stateManager } = buildTts();
+    registerFakeTtsProvider(stateManager, 'mistral');
+    expect(await tts.getActiveProvider()).to.equal('mistral');
   });
 
   it('should return the stored provider', async () => {

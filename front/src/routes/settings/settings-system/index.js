@@ -100,7 +100,7 @@ class SettingsSystem extends Component {
       CheckForUpdatesStatus: RequestStatus.Getting
     });
     try {
-      await this.props.httpClient.post('/api/v1/gateway/refresh-latest-gladys-version');
+      await this.props.httpClient.post('/api/v1/system/refresh-latest-gladys-version');
     } catch (e) {
       console.error(e);
       this.setState({

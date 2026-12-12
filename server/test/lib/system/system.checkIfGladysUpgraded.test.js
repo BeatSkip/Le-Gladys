@@ -46,12 +46,6 @@ describe('system.checkIfGladysUpgraded', () => {
   const previousVersion = 'v4.0.0';
   const currentVersion = 'v4.1.0';
 
-  // Mock release notes
-  const releaseNotes = {
-    name: 'v4.1.0',
-    fr_release_note_link: 'https://gladysassistant.com/fr/blog/release-notes-4-1-0',
-    default_release_note_link: 'https://gladysassistant.com/en/blog/release-notes-4-1-0',
-  };
 
   let system;
   let variableGetValueStub;
@@ -59,7 +53,6 @@ describe('system.checkIfGladysUpgraded', () => {
   let userGetByRoleStub;
   let brainGetReplyStub;
   let messageSendSystemMessageStub;
-  let gatewayGetLatestGladysVersionStub;
 
   beforeEach(() => {
     // Create stubs
@@ -68,7 +61,6 @@ describe('system.checkIfGladysUpgraded', () => {
     userGetByRoleStub = sinon.stub();
     brainGetReplyStub = sinon.stub();
     messageSendSystemMessageStub = sinon.stub().resolves(null);
-    gatewayGetLatestGladysVersionStub = sinon.stub().resolves(releaseNotes);
 
     // Initialize system
     system = new System(sequelize, event, config, job);
@@ -96,12 +88,8 @@ describe('system.checkIfGladysUpgraded', () => {
     brainGetReplyStub.returns('Upgrade message');
     system.gladysVersion = currentVersion;
 
-    const gateway = {
-      getLatestGladysVersion: gatewayGetLatestGladysVersionStub,
-    };
-
     // Execute function
-    await system.checkIfGladysUpgraded(gateway, 0);
+    await system.checkIfGladysUpgraded(0);
 
     // Verify variable was retrieved and set
     assert.calledOnceWithExactly(variableGetValueStub, SYSTEM_VARIABLE_NAMES.GLADYS_VERSION);
@@ -111,7 +99,7 @@ describe('system.checkIfGladysUpgraded', () => {
     assert.calledOnceWithExactly(userGetByRoleStub, USER_ROLE.ADMIN);
 
     // Verify messages were sent to each admin
-    assert.callCount(messageSendSystemMessageStub, 6); // 3 admins × 2 messages each (upgrade message + release note)
+    assert.callCount(messageSendSystemMessageStub, 3); // one upgrade message per admin
 
     // Verify brain.getReply was called for each admin with correct language
     assert.calledWith(brainGetReplyStub, 'fr', 'gladys-upgraded.success', {
@@ -126,36 +114,6 @@ describe('system.checkIfGladysUpgraded', () => {
       previousGladysVersion: previousVersion,
       gladysVersion: currentVersion,
     });
-
-    // Verify French admin received French release notes
-    assert.calledWith(messageSendSystemMessageStub, frenchAdmin.selector, releaseNotes.fr_release_note_link);
-
-    // Verify English and German admins received default (English) release notes
-    assert.calledWith(messageSendSystemMessageStub, englishAdmin.selector, releaseNotes.default_release_note_link);
-    assert.calledWith(messageSendSystemMessageStub, germanAdmin.selector, releaseNotes.default_release_note_link);
-  });
-
-  it('should only send the upgrade message and save the version when the version check is skipped', async () => {
-    // getLatestGladysVersion resolves null when the instance is not an official release image
-    variableGetValueStub.resolves(previousVersion);
-    userGetByRoleStub.resolves([frenchAdmin, englishAdmin]);
-    brainGetReplyStub.returns('Upgrade message');
-    system.gladysVersion = currentVersion;
-    gatewayGetLatestGladysVersionStub.resolves(null);
-
-    const gateway = {
-      getLatestGladysVersion: gatewayGetLatestGladysVersionStub,
-    };
-
-    await system.checkIfGladysUpgraded(gateway, 0);
-
-    // Only the upgrade message, no release note
-    assert.calledTwice(messageSendSystemMessageStub);
-    assert.calledWith(messageSendSystemMessageStub.firstCall, frenchAdmin.selector, 'Upgrade message');
-    assert.calledWith(messageSendSystemMessageStub.secondCall, englishAdmin.selector, 'Upgrade message');
-
-    // The version is still saved, so the upgrade message is not sent again at the next start
-    assert.calledOnceWithExactly(variableSetValueStub, SYSTEM_VARIABLE_NAMES.GLADYS_VERSION, currentVersion);
   });
 
   it('should not send notifications when no upgrade detected', async () => {
@@ -163,12 +121,8 @@ describe('system.checkIfGladysUpgraded', () => {
     variableGetValueStub.resolves(currentVersion);
     system.gladysVersion = currentVersion;
 
-    const gateway = {
-      getLatestGladysVersion: gatewayGetLatestGladysVersionStub,
-    };
-
     // Execute function
-    await system.checkIfGladysUpgraded(gateway, 0);
+    await system.checkIfGladysUpgraded(0);
 
     // Verify variable was retrieved but not set
     assert.calledOnceWithExactly(variableGetValueStub, SYSTEM_VARIABLE_NAMES.GLADYS_VERSION);
@@ -187,25 +141,20 @@ describe('system.checkIfGladysUpgraded', () => {
     brainGetReplyStub.returns('Upgrade message');
     system.gladysVersion = currentVersion;
 
-    const gateway = {
-      getLatestGladysVersion: gatewayGetLatestGladysVersionStub,
-    };
-
     // Execute function first time
-    await system.checkIfGladysUpgraded(gateway, 0);
+    await system.checkIfGladysUpgraded(0);
 
     // Reset stubs for second call
     variableGetValueStub.reset();
     userGetByRoleStub.reset();
     brainGetReplyStub.reset();
     messageSendSystemMessageStub.reset();
-    gatewayGetLatestGladysVersionStub.reset();
 
     // Second call - version now matches (no upgrade)
     variableGetValueStub.resolves(currentVersion);
 
     // Execute function second time
-    await system.checkIfGladysUpgraded(gateway, 0);
+    await system.checkIfGladysUpgraded(0);
 
     // Verify second call didn't send notifications
     assert.calledOnce(variableGetValueStub);
@@ -218,12 +167,8 @@ describe('system.checkIfGladysUpgraded', () => {
     // Setup stubs to throw error
     variableGetValueStub.rejects(new Error('Database error'));
 
-    const gateway = {
-      getLatestGladysVersion: gatewayGetLatestGladysVersionStub,
-    };
-
     // Execute function
-    await system.checkIfGladysUpgraded(gateway, 0);
+    await system.checkIfGladysUpgraded(0);
 
     // Verify no messages were sent
     assert.notCalled(userGetByRoleStub);
@@ -242,12 +187,8 @@ describe('system.checkIfGladysUpgraded', () => {
     messageSendSystemMessageStub.onFirstCall().rejects(new Error('Message service unavailable'));
     messageSendSystemMessageStub.resolves(null);
 
-    const gateway = {
-      getLatestGladysVersion: gatewayGetLatestGladysVersionStub,
-    };
-
     // Execute function - should not throw
-    await system.checkIfGladysUpgraded(gateway, 0);
+    await system.checkIfGladysUpgraded(0);
 
     // Verify that processing continued despite the error
     // Should have attempted to send messages to both admins
@@ -258,30 +199,4 @@ describe('system.checkIfGladysUpgraded', () => {
     assert.calledOnceWithExactly(variableSetValueStub, SYSTEM_VARIABLE_NAMES.GLADYS_VERSION, currentVersion);
   });
 
-  it('should continue processing when sendSystemMessage fails for release note message', async () => {
-    // Setup stubs
-    variableGetValueStub.resolves(previousVersion);
-    userGetByRoleStub.resolves([frenchAdmin]);
-    brainGetReplyStub.returns('Upgrade message');
-    system.gladysVersion = currentVersion;
-
-    // First call succeeds (upgrade message), second call fails (release note)
-    messageSendSystemMessageStub.onFirstCall().resolves(null);
-    messageSendSystemMessageStub.onSecondCall().rejects(new Error('Message service unavailable'));
-
-    const gateway = {
-      getLatestGladysVersion: gatewayGetLatestGladysVersionStub,
-    };
-
-    // Execute function - should not throw
-    await system.checkIfGladysUpgraded(gateway, 0);
-
-    // Verify that both messages were attempted
-    assert.calledTwice(messageSendSystemMessageStub);
-    assert.calledWith(messageSendSystemMessageStub.firstCall, frenchAdmin.selector, 'Upgrade message');
-    assert.calledWith(messageSendSystemMessageStub.secondCall, frenchAdmin.selector, releaseNotes.fr_release_note_link);
-
-    // Verify version was still saved despite the error
-    assert.calledOnceWithExactly(variableSetValueStub, SYSTEM_VARIABLE_NAMES.GLADYS_VERSION, currentVersion);
-  });
 });

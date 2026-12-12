@@ -1,6 +1,5 @@
 import { Text, withText } from 'preact-i18n';
-import { connect } from 'unistore/preact';
-import { getFrontVersion } from '../../utils/instanceVersion';
+import { getFrontVersion } from '../../utils/frontVersion';
 import { buildForumFeedbackUrl, getFeedbackVersion } from '../../utils/forumFeedback';
 
 // A link that opens a pre-filled "give your feedback" topic on the community
@@ -9,12 +8,7 @@ import { buildForumFeedbackUrl, getFeedbackVersion } from '../../utils/forumFeed
 // Gladys in general. The version goes in the body so the team knows which
 // release the feedback is about, and the "Sent from Gladys" signature tells
 // those topics apart on the forum (that is how the team can count them).
-// That version is the instance's when the header has read it: on Gladys Plus
-// the hosted front can be a release ahead of the instance for up to a day
-// (see components/header/InstanceUpdateNotice), and the feedback is about
-// the instance. Otherwise the front's: on a local instance both are the same
-// build, and the header stops reading the instance version once it has
-// caught up with the front.
+// The front is served by the instance itself: its version is the instance's.
 
 const FeedbackAnchor = ({ topicTitle, topicBody, className, dataCy, children }) => (
   <a
@@ -30,14 +24,14 @@ const FeedbackAnchor = ({ topicTitle, topicBody, className, dataCy, children }) 
 
 // Second step: the topic title and body, translated in the user's language,
 // with the subject name and the version as fields.
-const FeedbackAnchorWithTopic = withText(({ subjectName, instanceGladysVersion }) => ({
+const FeedbackAnchorWithTopic = withText(({ subjectName }) => ({
   topicTitle: subjectName ? (
     <Text id="feedback.subjectTopicTitle" fields={{ subject: subjectName }} />
   ) : (
     <Text id="feedback.generalTopicTitle" />
   ),
   topicBody: (
-    <Text id="feedback.topicBody" fields={{ version: getFeedbackVersion(instanceGladysVersion, getFrontVersion()) }} />
+    <Text id="feedback.topicBody" fields={{ version: getFeedbackVersion(null, getFrontVersion()) }} />
   )
 }))(FeedbackAnchor);
 
@@ -53,8 +47,8 @@ const ResolveSubject = ({ subject, subjectText, ...props }) => (
   <FeedbackAnchorWithTopic {...props} subjectName={typeof subject === 'string' ? subject.trim() : subjectText} />
 );
 
-const FeedbackLink = connect('instanceGladysVersion')(
-  withText(({ subject }) => (isTextNode(subject) ? { subjectText: subject } : {}))(ResolveSubject)
+const FeedbackLink = withText(({ subject }) => (isTextNode(subject) ? { subjectText: subject } : {}))(
+  ResolveSubject
 );
 
 export default FeedbackLink;

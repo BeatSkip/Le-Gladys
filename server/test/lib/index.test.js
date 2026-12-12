@@ -78,7 +78,7 @@ describe('gladys.start', () => {
     assert.notCalled(gladys.system.checkIfGladysUpgraded);
     releaseStartAll();
     await upgradeChecked;
-    assert.calledOnceWithExactly(gladys.system.checkIfGladysUpgraded, gladys.gateway);
+    assert.calledOnceWithExactly(gladys.system.checkIfGladysUpgraded);
   });
   it('should start services without blocking the boot sequence, and emit the system start trigger once they are started', async function test() {
     this.timeout(15000);

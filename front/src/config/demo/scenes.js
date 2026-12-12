@@ -216,7 +216,7 @@ const message = (index, text, fromGladys) => ({
  * the tool name, and the arguments the model sent, folded until one opens
  * them. The demo shows the same traces, with the names and the format of the
  * real ones (`formatToolCallTraceText` in
- * `server/lib/gateway/gateway.forwardMessageToAiChat.js`); a chat where the
+ * `server/lib/ai/ai.forwardMessageToAiChat.js`); a chat where the
  * answers appear out of nowhere hides half of what the assistant does.
  */
 const toolCall = (index, toolName, args) => ({

@@ -7,18 +7,35 @@ const EcowattController = require('../../../services/ecowatt/controllers/ecowatt
 const ecowattData = require('./ecowatt.data');
 
 const gladys = {
-  gateway: {
-    getEcowattSignals: fake.resolves(ecowattData),
+  variable: {
+    getValue: fake.resolves('credential'),
   },
 };
 
+/**
+ * @description Fake RTE API: OAuth token, then the signals.
+ * @returns {Function} Fetch stub.
+ * @example
+ * global.fetch = fakeRteFetch();
+ */
+function fakeRteFetch() {
+  return sinon.stub().callsFake(async (url) => ({
+    ok: true,
+    status: 200,
+    json: async () => (String(url).includes('oauth') ? { access_token: 'token', expires_in: 7200 } : ecowattData),
+  }));
+}
+
 describe('EcowattController', () => {
   let clock;
+  const originalFetch = global.fetch;
   beforeEach(async () => {
-    clock = useFakeTimers(1670563437931);
+    clock = useFakeTimers({ now: 1670563437931, toFake: ['Date'] });
+    global.fetch = fakeRteFetch();
   });
   afterEach(() => {
     clock.restore();
+    global.fetch = originalFetch;
   });
   it('should getSignals', async () => {
     const req = {};

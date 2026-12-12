@@ -3,14 +3,13 @@ import DevicePickerField from '../../../../components/device/DevicePickerField';
 import { Component } from 'preact';
 import { connect } from 'unistore/preact';
 import { Text } from 'preact-i18n';
-import { Link } from 'preact-router/match';
 import cx from 'classnames';
 
 import { DEVICE_FEATURE_CATEGORIES, DEVICE_FEATURE_TYPES } from '../../../../../../server/utils/constants';
 
 import TextWithVariablesInjected from '../../../../components/scene/TextWithVariablesInjected';
 import FormulaFunctionsHelp from '../../../../components/scene/FormulaFunctionsHelp';
-import GladysPlusUpsell from '../../../../components/gateway/GladysPlusUpsell';
+import ProviderNotConfiguredNotice from '../../../../components/ai/ProviderNotConfiguredNotice';
 import style from './PlayNotification.css';
 // The Simple/Computed selector is the one already used by the other actions.
 import valueTypeStyle from './DeviceSetValue.css';
@@ -98,17 +97,14 @@ class PlayNotification extends Component {
   // on a phone the speaker is picked in the device picker sheet
   handlePickerChange = ([device]) => this.handleDeviceChange(device ? { value: device } : null);
 
-  // null while the request is in flight: the Gladys Plus upsell must not
-  // flash before the active provider is known (the unknown-state pattern of
-  // the Artificial Intelligence page). On failure the instance is assumed
-  // to speak through Gladys Plus, the default.
+  // undefined while the request is in flight: the notice must not flash before
+  // the active provider is known. On failure nothing is shown.
   getTtsProvider = async () => {
     try {
       const { active } = await this.props.httpClient.get('/api/v1/tts/provider');
-      this.setState({ ttsProvider: active });
+      this.setState({ ttsProvider: active || null });
     } catch (e) {
       console.error(e);
-      this.setState({ ttsProvider: 'gladys-plus' });
     }
   };
 
@@ -129,7 +125,7 @@ class PlayNotification extends Component {
     this.state = {
       selectedDeviceFeatureOption: '',
       computedVolume: props.action.evaluate_volume !== undefined,
-      ttsProvider: null
+      ttsProvider: undefined
     };
   }
   componentDidMount() {
@@ -189,28 +185,8 @@ class PlayNotification extends Component {
     const volumeIsSet = volume !== undefined && volume !== null && volume !== '';
     return (
       <div>
-        {/* the Gladys Plus upsell only makes sense when the instance speaks
-            through Gladys Plus: with a TTS provider integration active, the
-            action works without any Plus subscription. Its wording names
-            the alternative (a text-to-speech integration) rather than
-            claiming the action requires Gladys Plus, and the voice setting
-            is one click away. */}
-        {ttsProvider === 'gladys-plus' && (
-          <div>
-            <GladysPlusUpsell
-              compact
-              icon="fe-volume-2"
-              utmCampaign="scene_action_tts"
-              titleKey="gladysPlusUpsell.tts.providerTitle"
-              descriptionKey="gladysPlusUpsell.tts.providerCompactDescription"
-            />
-            <p class="small text-muted">
-              <i class="fe fe-mic mr-1" />
-              <Link href="/dashboard/integration/communication/openai">
-                <Text id="editScene.actionsCard.playNotification.voiceSettingLink" />
-              </Link>
-            </p>
-          </div>
+        {ttsProvider === null && (
+          <ProviderNotConfiguredNotice textId="editScene.actionsCard.playNotification.noTtsProvider" icon="fe-volume-2" />
         )}
         <p>
           <Text id="editScene.actionsCard.playNotification.description" />

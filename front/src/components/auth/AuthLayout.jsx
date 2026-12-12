@@ -5,7 +5,7 @@ import style from './style.css';
 import dashboardStyle from '../../routes/dashboard/style.css';
 
 // One Horizon glass scene for every logged-out page: login, signup, password
-// resets, the Gladys Plus flows and the locked keypad. .glass-theme gates the
+// resets and the locked keypad. .glass-theme gates the
 // shared theme layer, .settings-page reuses the settings grammar (cards,
 // forms, buttons, alerts, tables) and .auth-page scopes what is specific to
 // these pages (centered column, brand header — style.css next door).

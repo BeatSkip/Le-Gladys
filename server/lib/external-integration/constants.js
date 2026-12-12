@@ -409,8 +409,8 @@ const MANIFEST_KEYWORD_MAX_LENGTH = 30;
 // countries where the integration is usable; absent = worldwide.
 const MAX_MANIFEST_COUNTRIES = 20;
 const MANIFEST_COUNTRY_CODE_REGEX = /^[A-Z]{2}$/;
-// Inbound webhooks via Gladys Plus (B.17): the gateway relays third-party
-// webhook calls to the instance under a single integration-agnostic action;
+// Inbound webhooks (B.17): third parties call the public URL of the
+// instance (POST|GET /api/v1/webhook/:open_api_key/:selector/:webhook_key);
 // the supervisor routes them to the declared integration. Two modes exist
 // on the field: fire_and_forget (the third party only wants an ack, the
 // Netatmo class) and sync (the caller waits for the integration's response
@@ -420,12 +420,12 @@ const MAX_WEBHOOKS = 3;
 const WEBHOOK_MODES = ['fire_and_forget', 'sync'];
 const WEBHOOK_DEFAULT_MODE = 'fire_and_forget';
 const OPEN_API_KEY_CONFIG_KEY = 'GLADYS_OPEN_API_KEY';
-// bounded both ways: mirror of the gateway inbound bound, and the cap of
+// bounded both ways: mirror of the webhook body parser limit, and the cap of
 // the sync response body relayed back to the third party
 const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
 const MAX_WEBHOOK_RESPONSE_BODY_BYTES = 64 * 1024;
 // a sync response can express client errors but never a server identity
-// (5xx would let the integration make Gladys Plus look broken)
+// (5xx would let the integration make the webhook endpoint look broken)
 const WEBHOOK_RESPONSE_MIN_STATUS = 200;
 const WEBHOOK_RESPONSE_MAX_STATUS = 499;
 

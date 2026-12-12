@@ -44,15 +44,9 @@ class SetupTab extends Component {
         '/api/v1/service/node-red/variable/NODE_RED_PASSWORD'
       );
 
-      const isGladysPlus = this.props.session.gatewayClient !== undefined;
-      let nodeRedUrl = null;
-
-      if (isGladysPlus === false) {
-        const nodeRedPortVariable = await this.props.httpClient.get('/api/v1/service/node-red/variable/NODE_RED_PORT');
-
-        const url = new URL(config.localApiUrl);
-        nodeRedUrl = `${url.protocol}//${url.hostname}:${nodeRedPortVariable.value}`;
-      }
+      const nodeRedPortVariable = await this.props.httpClient.get('/api/v1/service/node-red/variable/NODE_RED_PORT');
+      const url = new URL(config.localApiUrl);
+      const nodeRedUrl = `${url.protocol}//${url.hostname}:${nodeRedPortVariable.value}`;
 
       stateUpdate.nodeRedUsername = nodeRedUsernameVariable.value;
       stateUpdate.nodeRedPassword = nodeRedPasswordVariable.value;

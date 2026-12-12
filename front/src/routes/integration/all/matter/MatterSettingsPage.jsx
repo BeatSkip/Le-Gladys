@@ -33,7 +33,7 @@ const saveExpertMode = expertMode => {
 };
 
 // Gladys errors are JSON objects carrying `error` or `code`. An HTML error page from a proxy (ex: 504),
-// or a Gladys Plus transport error (`error_code`: the instance did not answer) also come with a
+// or a transport error (`error_code`: the instance did not answer) also come with a
 // `response`, but they do not mean that Gladys refused the request.
 const isAnswerFromGladys = e => {
   const data = e.response && e.response.data;
@@ -332,7 +332,7 @@ class MatterSettingsPage extends Component {
         const { data } = e.response;
         this.setDecommissionFeedback(nodeId, { status: 'error', name, message: data.error || data.message });
       } else {
-        // timeout, connection lost, proxy or Gladys Plus error: Gladys may still have removed the node
+        // timeout, connection lost or proxy error: Gladys may still have removed the node
         this.setDecommissionFeedback(nodeId, { status: 'noResponse', name });
       }
     }

@@ -17,8 +17,8 @@ function parseNodeId(req) {
 }
 
 /**
- * @description Tells if a boolean query parameter is set: a string through the local API, a boolean
- * through Gladys Plus (the query object is forwarded as is).
+ * @description Tells if a boolean query parameter is set: a string through the HTTP API, a boolean
+ * when the query object is built programmatically.
  * @param {object} req - The request.
  * @param {string} name - The name of the query parameter.
  * @returns {boolean} True when the parameter is true.
@@ -32,8 +32,7 @@ function isQueryFlagSet(req, name) {
 /**
  * @description Runs an action on a node, so that its error reaches the user: typed errors keep their
  * status through the error middleware, any other error is sent with its message (the error middleware
- * would send an Error object, which serializes to {}; the status is in the body, Gladys Plus ignores
- * res.status()).
+ * would send an Error object, which serializes to {}; the status is also in the body).
  * @param {Function} action - The action.
  * @returns {Promise<any>} The result of the action.
  * @example

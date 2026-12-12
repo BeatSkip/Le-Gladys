@@ -7,8 +7,8 @@ const logger = require('../../utils/logger');
 const MAX_LOG_LINES = 100000;
 // Cache logs snapshot for 10 minutes (downloads are usually quick)
 const CACHE_TTL_MS = 10 * 60 * 1000;
-// Maximum chunk size returned per request (256 KB)
-// to stay well below Gladys Plus per-request size limit
+// Maximum chunk size returned per request (256 KB): the UI downloads the
+// logs chunk by chunk, keeping each response small
 const MAX_CHUNK_SIZE = 256 * 1024;
 
 /**

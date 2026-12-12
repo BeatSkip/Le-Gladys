@@ -33,7 +33,7 @@ const SceneManager = function SceneManager(
   house,
   calendar,
   http,
-  gateway,
+  ai,
   scheduler,
   _brain,
   service,
@@ -47,7 +47,7 @@ const SceneManager = function SceneManager(
   this.house = house;
   this.calendar = calendar;
   this.http = http;
-  this.gateway = gateway;
+  this.ai = ai;
   this.service = service;
   this.tts = tts;
   // attached after construction by lib/index.js (energy-contract.current-price condition)

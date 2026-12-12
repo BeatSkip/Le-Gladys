@@ -94,12 +94,6 @@ const DeviceManager = function DeviceManager(
   // so the other readers (charts, history…) get their turn on the serialized DuckDB
   // read connection: a multi-year export must not freeze the rest of the instance.
   this.CSV_EXPORT_PAUSE_BETWEEN_CHUNKS_IN_MS = 25;
-  // When a NON-paginated export goes through Gladys Plus, the whole answer travels
-  // over the encrypted websocket in one message, which cannot carry an arbitrarily
-  // large payload: the same limit as the log download is applied, and a bigger
-  // export is told to use the max_states pagination instead (which the web client
-  // always does).
-  this.MAX_CSV_EXPORT_SIZE_THROUGH_GATEWAY_IN_BYTES = 256 * 1024;
   // Also the target size of a purge slice: a single DELETE of a million states on a
   // multi-GB history holds the write connection for minutes and inflates the file.
   this.DUCKDB_STATES_PURGE_SINGLE_DELETE_THRESHOLD = 200000;

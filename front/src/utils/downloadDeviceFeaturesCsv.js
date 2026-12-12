@@ -1,6 +1,5 @@
 import dayjs from 'dayjs';
 
-import config from '../config';
 import slugify from './slugify';
 
 // Byte order mark, added at the beginning of the exported CSV file so
@@ -12,9 +11,6 @@ const UTF8_BOM = '\ufeff';
 // size stays a series of small, fast calls: the server never builds more than
 // one chunk, and the file is reassembled here.
 const STATES_PER_CHUNK = 25000;
-// Through Gladys Plus each chunk travels in one websocket message, which has to
-// stay small.
-const STATES_PER_CHUNK_THROUGH_GATEWAY = 1000;
 
 /**
  * Download the history of the given device features as a CSV file. The history
@@ -41,7 +37,7 @@ async function downloadDeviceFeaturesCsv(
     device_features: deviceFeatures.join(','),
     start: startDate.toISOString(),
     end: endDate.toISOString(),
-    max_states: config.gatewayMode ? STATES_PER_CHUNK_THROUGH_GATEWAY : STATES_PER_CHUNK
+    max_states: STATES_PER_CHUNK
   };
 
   // The parts are kept as an array and handed to the Blob as-is: the browser

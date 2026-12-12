@@ -1,3 +1,7 @@
 .divLoading {
   min-height: 300px;
 }
+
+.backupName {
+  word-break: break-all;
+}

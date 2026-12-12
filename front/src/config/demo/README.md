@@ -44,7 +44,7 @@ history and device filters answer the request that was actually made.
 | `integrations.js`  | Fixtures of the integration pages (`/api/v1/service/*`).                    |
 | `store.js`         | The **live** catalog of community integrations, downloaded from the store.  |
 | `i18n.js`          | French of everything the demo house says, and the translation pass.         |
-| `system.js`        | System, gateway, sessions and background jobs pages.                        |
+| `system.js`        | System, backups, remote access, sessions and background jobs pages.         |
 | `assets.js`        | Base64 avatars and camera snapshot.                                         |
 | `index.js`         | Assembles everything into the response map.                                 |
 

@@ -5,7 +5,6 @@ const { eventFunctionWrapper } = require('../../utils/functionsWrapper');
 const { init } = require('./system.init');
 const { installUpgrade } = require('./system.installUpgrade');
 const { isDocker } = require('./system.isDocker');
-const { isOfficialReleaseImage } = require('./system.isOfficialReleaseImage');
 const { getGladysBasePath } = require('./system.getGladysBasePath');
 const { getContainers } = require('./system.getContainers');
 const { getContainerMounts } = require('./system.getContainerMounts');
@@ -17,6 +16,10 @@ const { getGladysImage } = require('./system.getGladysImage');
 const { getInfos } = require('./system.getInfos');
 const { getDiskSpace } = require('./system.getDiskSpace');
 const { saveLatestGladysVersion } = require('./system.saveLatestGladysVersion');
+const {
+  refreshLatestGladysVersion,
+  scheduleLatestGladysVersionCheck,
+} = require('./system.refreshLatestGladysVersion');
 
 const { pull } = require('./system.pull');
 const { getImagePullTime } = require('./system.getImagePullTime');
@@ -105,7 +108,6 @@ const System = function System(sequelize, event, config, job, variable, user, me
 System.prototype.init = init;
 System.prototype.installUpgrade = installUpgrade;
 System.prototype.isDocker = isDocker;
-System.prototype.isOfficialReleaseImage = isOfficialReleaseImage;
 System.prototype.getContainers = getContainers;
 System.prototype.getContainerMounts = getContainerMounts;
 System.prototype.inspectContainer = inspectContainer;
@@ -117,6 +119,8 @@ System.prototype.getGladysImage = getGladysImage;
 System.prototype.getInfos = getInfos;
 System.prototype.getDiskSpace = getDiskSpace;
 System.prototype.saveLatestGladysVersion = saveLatestGladysVersion;
+System.prototype.refreshLatestGladysVersion = refreshLatestGladysVersion;
+System.prototype.scheduleLatestGladysVersionCheck = scheduleLatestGladysVersionCheck;
 System.prototype.checkIfGladysUpgraded = checkIfGladysUpgraded;
 
 System.prototype.pull = pull;

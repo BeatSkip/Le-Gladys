@@ -1,6 +1,5 @@
 const asyncMiddleware = require('../middlewares/asyncMiddleware');
 const { EVENTS } = require('../../utils/constants');
-const { resolveAiChatModel } = require('../../utils/aiChatModels');
 const { Error400 } = require('../../utils/httpErrors');
 
 module.exports = function MessageController(gladys) {
@@ -19,10 +18,13 @@ module.exports = function MessageController(gladys) {
    * }
    */
   async function create(req, res) {
-    const resolvedModel = resolveAiChatModel(req.body.model);
-    if (req.body.model && resolvedModel === null) {
+    // model ids belong to the AI provider, which validates them against the
+    // models of its account; here only the shape is checked
+    const { model } = req.body;
+    if (model !== undefined && model !== null && (typeof model !== 'string' || !/^[\w.:/-]{1,128}$/.test(model))) {
       throw new Error400('INVALID_AI_MODEL');
     }
+    const resolvedModel = model && model !== 'auto' ? model : undefined;
 
     const messageToSend = {
       text: req.body.text,

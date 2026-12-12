@@ -22,13 +22,10 @@ class NetatmoSetupPage extends Component {
     }
   };
 
-  getSessionGatewayClient = async () => {
-    if (!this.props.session.gatewayClient) {
-      this.setState({
-        notOnGladysGateway: true,
-        redirectUriNetatmoSetup: `${window.location.origin}/dashboard/integration/device/netatmo/setup`
-      });
-    } else return;
+  setRedirectUri = () => {
+    this.setState({
+      redirectUriNetatmoSetup: `${window.location.origin}/dashboard/integration/device/netatmo/setup`
+    });
   };
 
   detectCode = async () => {
@@ -192,7 +189,7 @@ class NetatmoSetupPage extends Component {
 
   init = async () => {
     await this.setState({ loading: true, errored: false });
-    await Promise.all([this.getSessionGatewayClient(), this.detectCode()]);
+    await Promise.all([Promise.resolve(this.setRedirectUri()), this.detectCode()]);
     await this.setState({ loading: false });
   };
 

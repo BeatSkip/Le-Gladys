@@ -239,12 +239,13 @@ const ConfigTab = props => {
         <WebhooksCard
           manifestWebhooks={manifestWebhooks}
           webhooks={get(integration, 'webhooks')}
-          gatewayStatus={props.gatewayStatus}
+          publicUrlConfigured={props.publicUrlConfigured}
           keyConfigured={(props.configuredSecrets || []).includes('GLADYS_OPEN_API_KEY')}
           openApiKeyValue={props.openApiKeyValue}
           openApiKeyStatus={props.openApiKeyStatus}
           language={language}
           onOpenApiKeyInput={props.updateOpenApiKey}
+          onGenerateOpenApiKey={props.generateOpenApiKey}
           onSaveOpenApiKey={props.saveOpenApiKey}
         />
       )}

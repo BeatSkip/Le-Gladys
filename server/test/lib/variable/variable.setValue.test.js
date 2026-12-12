@@ -63,13 +63,13 @@ describe('variable.setValue', () => {
     await customVariable.setValue(SYSTEM_VARIABLE_NAMES.TIMEZONE, 'TIMEZONE');
     assert.calledWith(event.emit, EVENTS.SYSTEM.TIMEZONE_CHANGED);
   });
-  it('should create gateway users keys variable and emit event', async () => {
+  it('should create public URL variable and emit event', async () => {
     const event = {
       emit: fake.returns(),
     };
     const customVariable = new Variable(event);
-    await customVariable.setValue(SYSTEM_VARIABLE_NAMES.GLADYS_GATEWAY_USERS_KEYS, 'TIMEZONE');
-    assert.calledWith(event.emit, EVENTS.GATEWAY.USER_KEYS_CHANGED);
+    await customVariable.setValue(SYSTEM_VARIABLE_NAMES.GLADYS_PUBLIC_URL, 'https://home.example.com');
+    assert.calledWith(event.emit, EVENTS.SYSTEM.PUBLIC_URL_CHANGED);
   });
   it('should create mDNS hostname variable and emit event', async () => {
     const event = {

@@ -2310,11 +2310,6 @@ const integrations = {
     cumulative: { day: 6.2, month: 154, billing_period: 154 },
     contract: { id: 'contract-1', selector: 'edf-tempo-9-kva', name: 'EDF Tempo 9 kVA' },
     electric_meter: { id: uuid('electric-meter'), selector: 'electric-meter', name: 'Electric meter' }
-  },
-  // Gladys Plus AI quota, one bucket for text and one for images
-  'get /api/v1/gateway/aichat/quota': {
-    text: { remaining: 940, max: 1000, reset_in_seconds: 3600 * 9 },
-    image: { remaining: 18, max: 20, reset_in_seconds: 3600 * 9 }
   }
 };
 

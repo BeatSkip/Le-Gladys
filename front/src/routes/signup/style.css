@@ -133,7 +133,7 @@
   color: var(--gl-ink);
 }
 
-/* ---------- backup restore rows (2-create-account-gladys-gateway) ----------
+/* ---------- backup restore rows (restore-backup) ----------
    Same pill-row grammar as the settings containers card */
 
 .backupList {

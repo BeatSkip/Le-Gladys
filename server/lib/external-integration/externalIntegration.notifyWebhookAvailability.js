@@ -3,8 +3,8 @@ const { hasWebhooks } = require('./externalIntegration.getWebhooks');
 
 /**
  * @description Push the fresh webhook availability to every integration
- * declaring webhooks, after a Gladys Plus link status change (linked /
- * unlinked). The key change path pushes its own update from
+ * declaring webhooks, after a change of the public URL of the instance
+ * (GLADYS_PUBLIC_URL). The key change path pushes its own update from
  * saveConfigFromFront; disconnected integrations catch up at reconnection
  * (the contract is a GET /webhook resync, like /device and /config).
  * @returns {Promise} Resolve when pushed.

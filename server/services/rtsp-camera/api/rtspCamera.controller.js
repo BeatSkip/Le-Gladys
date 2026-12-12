@@ -25,7 +25,6 @@ module.exports = function RtspCameraController(gladys, rtspCameraHandler) {
   async function startStreaming(req, res) {
     const response = await rtspCameraHandler.startStreamingIfNotStarted(
       req.params.camera_selector,
-      req.body.is_gladys_gateway,
       req.body.segment_duration,
     );
     res.send(response);

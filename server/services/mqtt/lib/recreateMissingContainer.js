@@ -8,7 +8,7 @@ const sleep = promisify(setTimeout);
 
 /**
  * @description Recreate the embedded broker when Gladys configured it but its container is missing,
- * typically after restoring a Gladys Plus backup on a new machine: the database holds the broker
+ * typically after restoring a backup on a new machine: the database holds the broker
  * credentials, but neither the container nor its password file exist anymore. The container is
  * recreated with the stored username and password, so the devices configured with them reconnect
  * (the "Install the broker" button generates a new password instead).

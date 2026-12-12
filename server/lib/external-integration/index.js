@@ -122,7 +122,8 @@ const { deleteIntegrationCalendar } = require('./externalIntegration.deleteInteg
 const { publishCalendarEvents } = require('./externalIntegration.publishCalendarEvents');
 const { handleIncomingMessage } = require('./externalIntegration.handleIncomingMessage');
 const { getWebhooks } = require('./externalIntegration.getWebhooks');
-const { handleGatewayWebhook } = require('./externalIntegration.handleGatewayWebhook');
+const { handleWebhook } = require('./externalIntegration.handleWebhook');
+const { checkOpenApiKey } = require('./externalIntegration.checkOpenApiKey');
 const { notifyWebhookAvailability } = require('./externalIntegration.notifyWebhookAvailability');
 const { getManifestContainers } = require('./externalIntegration.getManifestContainers');
 const { ensurePrivateNetwork } = require('./externalIntegration.ensurePrivateNetwork');
@@ -291,14 +292,10 @@ const ExternalIntegration = function ExternalIntegration(
   this.storeRefreshInterval = null;
   // storeSlug -> manifest fetched directly from the repo (repo_url installs absent from the index)
   this.repoManifests = new Map();
-  // third-party webhooks relayed by the Gladys Plus gateway (B.17): routed
-  // to the declared integration; availability recomputed when Plus is
-  // linked/unlinked
-  this.event.on(
-    EVENTS.GATEWAY.NEW_MESSAGE_EXTERNAL_INTEGRATION_WEBHOOK,
-    eventFunctionWrapper(this.handleGatewayWebhook.bind(this)),
-  );
-  this.event.on(EVENTS.GATEWAY.LINK_STATUS_CHANGED, eventFunctionWrapper(this.notifyWebhookAvailability.bind(this)));
+  // third-party webhooks reach the public URL of the instance (B.17, a
+  // tunnel in front of Gladys): availability recomputed when the public URL
+  // changes
+  this.event.on(EVENTS.SYSTEM.PUBLIC_URL_CHANGED, eventFunctionWrapper(this.notifyWebhookAvailability.bind(this)));
   // nightly sweep of the integration images no installed integration needs
   // anymore (config/scheduler-jobs.js)
   this.event.on(EVENTS.EXTERNAL_INTEGRATION.CLEAN_IMAGES, eventFunctionWrapper(this.cleanImages.bind(this)));
@@ -420,7 +417,8 @@ ExternalIntegration.prototype.deleteIntegrationCalendar = deleteIntegrationCalen
 ExternalIntegration.prototype.publishCalendarEvents = publishCalendarEvents;
 ExternalIntegration.prototype.handleIncomingMessage = handleIncomingMessage;
 ExternalIntegration.prototype.getWebhooks = getWebhooks;
-ExternalIntegration.prototype.handleGatewayWebhook = handleGatewayWebhook;
+ExternalIntegration.prototype.handleWebhook = handleWebhook;
+ExternalIntegration.prototype.checkOpenApiKey = checkOpenApiKey;
 ExternalIntegration.prototype.notifyWebhookAvailability = notifyWebhookAvailability;
 ExternalIntegration.prototype.getManifestContainers = getManifestContainers;
 ExternalIntegration.prototype.ensurePrivateNetwork = ensurePrivateNetwork;

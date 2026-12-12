@@ -1,6 +1,7 @@
 const logger = require('../../utils/logger');
 
 const edfTempoController = require('./controllers/edf-tempo.controller');
+const { TempoClient } = require('./lib/tempoClient');
 const {
   TEMPO_CALENDAR,
   TEMPO_CALENDAR_KEY,
@@ -16,7 +17,6 @@ const PEAK_STATES = {
 
 // Colours are published for the last 3 years on the first run, then from the last known day
 const HISTORY_DAYS = 3 * 365;
-const HISTORY_TAKE = 1000000;
 const PUBLISH_CRON = '0 15 11,17 * * *';
 
 module.exports = function EdfTempoService(gladys, serviceId) {
@@ -26,11 +26,12 @@ module.exports = function EdfTempoService(gladys, serviceId) {
   dayjs.extend(utc);
   dayjs.extend(timezone);
   let publishJob = null;
+  const tempoClient = new TempoClient();
 
   /**
    * @description Publish the Tempo colours into the `tempo` tariff calendar (internal
    * provider of the energy contracts, docs/specs/energy-contracts.md 9.2): declares the
-   * calendar, then upserts every day returned by Gladys Plus since the last known day.
+   * calendar, then upserts every day of the public Tempo calendar since the last known day.
    * @returns {Promise<object|null>} The publication result, null when nothing to publish.
    * @example
    * await publishTempoCalendar();
@@ -44,10 +45,11 @@ module.exports = function EdfTempoService(gladys, serviceId) {
       : dayjs()
           .tz('Europe/Paris')
           .subtract(HISTORY_DAYS, 'day');
-    const days = await gladys.gateway.getEdfTempoHistorical(from.format('YYYY-MM-DD'), HISTORY_TAKE);
-    const entries = (days || [])
-      .filter((day) => TEMPO_CALENDAR.values.includes(day.day_type))
-      .map((day) => ({ date: day.created_at, value: day.day_type }));
+    const today = dayjs()
+      .tz('Europe/Paris')
+      .format('YYYY-MM-DD');
+    const days = await tempoClient.getDaysSince(from.format('YYYY-MM-DD'), today);
+    const entries = days.filter((day) => TEMPO_CALENDAR.values.includes(day.value));
     if (entries.length === 0) {
       logger.info('EDF Tempo: no colour to publish');
       return null;
@@ -106,7 +108,7 @@ module.exports = function EdfTempoService(gladys, serviceId) {
   async function getEdfTempoStates() {
     const today = dayjs();
     const todayHour = today.tz('Europe/Paris').hour();
-    const data = await gladys.gateway.getEdfTempo();
+    const data = await tempoClient.getTodayAndTomorrow();
     return {
       today_peak_state: PEAK_STATES[data.today],
       tomorrow_peak_state: PEAK_STATES[data.tomorrow],
@@ -120,6 +122,7 @@ module.exports = function EdfTempoService(gladys, serviceId) {
     controllers: edfTempoController(getEdfTempoStates),
     getEdfTempoStates,
     publishTempoCalendar,
+    tempoClient,
     // internal provider of the energy contracts capability (template + calendar)
     energyContracts: Object.freeze({ templates: [EDF_TEMPO_TEMPLATE], calendars: [TEMPO_CALENDAR] }),
   });

@@ -19,7 +19,6 @@
     "key": "alexa",
     "img": "/assets/integrations/cover/alexa.jpg",
     "whiteBackground": true,
-    "gladysPlus": true,
     "cloud": true,
     "categories": ["assistants"]
   },
@@ -27,7 +26,6 @@
     "key": "googleHome",
     "img": "/assets/integrations/cover/google-home.jpg",
     "whiteBackground": true,
-    "gladysPlus": true,
     "cloud": true,
     "categories": ["assistants"]
   },
@@ -41,7 +39,6 @@
   {
     "key": "openai",
     "img": "/assets/integrations/cover/openai.jpg",
-    "gladysPlus": true,
     "cloud": true,
     "categories": ["assistants"]
   },
@@ -66,7 +63,6 @@
   {
     "key": "mcp",
     "img": "/assets/integrations/cover/mcp.jpg",
-    "gladysPlus": true,
     "local": true,
     "categories": ["assistants"]
   }

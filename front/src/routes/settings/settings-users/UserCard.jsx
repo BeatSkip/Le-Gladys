@@ -3,7 +3,6 @@ import { Text } from 'preact-i18n';
 import { Link } from 'preact-router/match';
 import cx from 'classnames';
 
-import RemoteAccess from './RemoteAccess';
 import style from './style.css';
 
 const initials = user => `${(user.firstname || '').charAt(0)}${(user.lastname || '').charAt(0)}`.toUpperCase() || '?';
@@ -15,8 +14,7 @@ const Avatar = ({ user }) => {
   return <span class={cx(style.avatar, style.avatarInitials)}>{initials(user)}</span>;
 };
 
-// One Gladys user: who they are, what the admin can do with their account,
-// and (when Gladys Plus is configured) the state of their remote access.
+// One Gladys user: who they are and what the admin can do with their account.
 class UserCard extends Component {
   confirmDeletion = () => {
     this.setState({ confirmDeletion: true, deleteError: false });
@@ -33,9 +31,8 @@ class UserCard extends Component {
     });
   };
 
-  render({ user, remote, loggedUser, remoteProps }, { confirmDeletion, deleting, deleteError }) {
+  render({ user, loggedUser, isAdmin }, { confirmDeletion, deleting, deleteError }) {
     const isMe = loggedUser && loggedUser.id === user.id;
-    const isAdmin = remoteProps.isAdmin;
     return (
       <div class={cx('card', style.userCard, { dimmer: deleting, active: deleting })}>
         <div class="loader" />
@@ -97,7 +94,6 @@ class UserCard extends Component {
               </div>
             </div>
           )}
-          {remoteProps.plusConfigured && <RemoteAccess remote={remote} user={user} {...remoteProps} />}
         </div>
       </div>
     );

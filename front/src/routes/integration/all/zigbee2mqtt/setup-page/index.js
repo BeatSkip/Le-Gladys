@@ -48,7 +48,7 @@ const SetupLoading = ({ error }) => (
 );
 
 class Zigbee2mqttSetupPage extends Component {
-  resolveZ2mUrl = configuration => getZ2mUrl(configuration, this.props.session.gatewayClient !== undefined);
+  resolveZ2mUrl = configuration => getZ2mUrl(configuration);
 
   handleZ2MStatus = zigbee2mqttStatus => {
     this.progressMessages += 1;

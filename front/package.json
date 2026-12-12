@@ -12,7 +12,6 @@
     "postbuild": "cp ./old-sw.js ./build/sw.js && cp ./old-sw.js ./build/sw-esm.js && node ./cli/inject-index-tail.js",
     "serve": "sirv build --port 8080 --cors --single",
     "dev": "vite",
-    "start-gateway": "cross-env GATEWAY_MODE=true vite --port 1445",
     "start-demo": "cross-env DEMO_MODE=true vite --port 1445",
     "eslint": "eslint src cypress --ext .json --ext .js --ext .jsx",
     "compare-translations": "comparejson -e ./src/config/i18n/*.json && comparejson -e ./src/config/i18n/icon-keywords/*.json && node ./cli/check_translations.js",
@@ -50,10 +49,10 @@
     "vite-plugin-static-copy": "^4.1.1"
   },
   "dependencies": {
-    "@gladysassistant/gladys-gateway-js": "^4.23.0",
     "@gladysassistant/theme-optimized": "^2.1.0",
     "@jaames/iro": "^5.5.2",
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
+    "@mistralai/mistralai": "^4.1.0",
     "@yaireo/tagify": "4.5.0",
     "apexcharts": "^3.41.1",
     "axios": "^1.16.1",
@@ -71,6 +70,7 @@
     "js-confetti": "^0.11.0",
     "leaflet": "^1.7.1",
     "linkstate": "^1.1.1",
+    "livekit-client": "^2.26.3",
     "maplibre-gl": "^6.6.0",
     "marked": "^18.0.7",
     "p-limit": "^4.0.0",

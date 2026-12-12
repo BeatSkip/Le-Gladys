@@ -2,19 +2,13 @@
   {
     "label": "backup.failing",
     "answers": [
-      "⚠️ Your Gladys Plus backups have been failing since {{ failingSinceDate }}{{#if lastSuccessDate}} (last successful backup: {{ lastSuccessDate }}){{else}} (no backup has succeeded yet){{/if}}. Last error: {{ errorMessage }}. Gladys retries every night: I will tell you as soon as a backup succeeds again, or remind you in a week if it still fails. Details in \"Settings\" => \"Tasks\"."
-    ]
-  },
-  {
-    "label": "backup.still-failing",
-    "answers": [
-      "⚠️ Reminder: your Gladys Plus backups have been failing since {{ failingSinceDate }}{{#if lastSuccessDate}} (last successful backup: {{ lastSuccessDate }}){{else}} (no backup has succeeded yet){{/if}}. Last error: {{ errorMessage }}. Gladys keeps retrying every night; next reminder in a week if it still fails. Details in \"Settings\" => \"Tasks\"."
+      "⚠️ The daily backup of Gladys failed on {{ failingSinceDate }}{{#if lastSuccessDate}} (last successful backup: {{ lastSuccessDate }}){{else}} (no backup has succeeded yet){{/if}}. Error: {{ errorMessage }}. Gladys retries every night and will tell you when a backup succeeds again. Details in \"Settings\" => \"Backup\"."
     ]
   },
   {
     "label": "backup.recovered",
     "answers": [
-      "✅ Your Gladys Plus backups are working again: a backup was uploaded successfully on {{ lastSuccessDate }}."
+      "✅ The backups of Gladys work again: a backup was created on {{ lastSuccessDate }}."
     ]
   }
 ]

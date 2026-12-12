@@ -1,11 +1,19 @@
 const Promise = require('bluebird');
 const dayjs = require('dayjs');
+const utc = require('dayjs/plugin/utc');
+const timezone = require('dayjs/plugin/timezone');
+const customParseFormat = require('dayjs/plugin/customParseFormat');
 
 const logger = require('../../../utils/logger');
 const { getDeviceFeature, getDeviceParam } = require('../../../utils/device');
 const { getUsagePointIdFromExternalId } = require('../utils/parser');
 const { DEVICE_FEATURE_CATEGORIES, DEVICE_FEATURE_TYPES } = require('../../../utils/constants');
 const { queueWrapper } = require('../utils/queueWrapper');
+const { ENEDIS_TIMEZONE } = require('./consoApiClient');
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+dayjs.extend(customParseFormat);
 
 const LAST_DATE_SYNCED = 'LAST_DATE_SYNCED';
 const LAST_DATE_SYNCED_CONSUMPTION_LOAD_CURVE = 'LAST_DATE_SYNCED_CONSUMPTION_LOAD_CURVE';
@@ -15,86 +23,102 @@ const BATCH_TYPES = {
   DAILY_CONSUMPTION: 'DailyConsumption',
 };
 
+// Enedis "mesure synchrone" limits: the history goes back 3 years for the
+// daily consumption and 2 years for the load curve, and one request covers at
+// most a year of days or a week of load curve
+const MAX_HISTORY_DAYS = {
+  [BATCH_TYPES.DAILY_CONSUMPTION]: 3 * 365,
+  [BATCH_TYPES.CONSUMPTION_LOAD_CURVE]: 2 * 365 - 7,
+};
+const WINDOW_DAYS = {
+  [BATCH_TYPES.DAILY_CONSUMPTION]: 365,
+  [BATCH_TYPES.CONSUMPTION_LOAD_CURVE]: 7,
+};
+
 const getEarliestDate = (dates) =>
   dates.reduce((earliest, date) => (earliest && earliest < date ? earliest : date), null);
 
 /**
- * @description Get one batch of enedis data, then call the next one.
- * @param {object} gladys - Gladys object reference.
- * @param {string} batchType - Batch type ConsumptionLoadCurve or DailyConsumption or DailyConsumptionMaxPower.
+ * @description The day windows [start, end[ to request from a date to today
+ * (Enedis publishes the data of a day the next morning: today is excluded).
+ * @param {string} batchType - Batch type.
+ * @param {string} [after] - Sync from this day (YYYY-MM-DD), else the whole history.
+ * @returns {Array<object>} The windows [{ start, end }] as YYYY-MM-DD, end exclusive.
+ * @example
+ * getSyncWindows(BATCH_TYPES.DAILY_CONSUMPTION, '2026-01-01');
+ */
+function getSyncWindows(batchType, after) {
+  const today = dayjs().format('YYYY-MM-DD');
+  const oldest = dayjs()
+    .subtract(MAX_HISTORY_DAYS[batchType], 'day')
+    .format('YYYY-MM-DD');
+  let start = after && after > oldest ? after : oldest;
+  const windows = [];
+  while (start < today) {
+    const windowEnd = dayjs(start, 'YYYY-MM-DD')
+      .add(WINDOW_DAYS[batchType], 'day')
+      .format('YYYY-MM-DD');
+    const end = windowEnd < today ? windowEnd : today;
+    windows.push({ start, end });
+    start = end;
+  }
+  return windows;
+}
+
+/**
+ * @description Get the enedis data of a feature window by window, and save it.
+ * @param {object} enedisHandler - The Enedis handler (gladys, consoApi, delays).
+ * @param {string} batchType - Batch type ConsumptionLoadCurve or DailyConsumption.
  * @param {object} deviceFeature - Enedis device feature to update.
- * @param {number} syncDelayBetweenCallsInMs - Delay between calls in ms.
- * @param {number} enedisSyncBatchSize - Number of items to get in one call.
- * @param {string} after - Get data after this date.
+ * @param {string} after - Get data from this day.
  * @param {Function} onProgress - Callback function to report progress.
  * @returns {Promise<object>} - Resolve with synced date range.
- * @example await recursiveBatchCall('usage-point');
+ * @example await syncFeature(handler, BATCH_TYPES.DAILY_CONSUMPTION, feature, '2026-01-01');
  */
-async function recursiveBatchCall(
-  gladys,
-  batchType,
-  deviceFeature,
-  syncDelayBetweenCallsInMs,
-  enedisSyncBatchSize,
-  after = '2000-01-01',
-  onProgress = null,
-) {
-  const { external_id: externalId } = deviceFeature;
-  const usagePointId = getUsagePointIdFromExternalId(externalId);
-  logger.info(`Enedis: Syncing ${usagePointId} after ${after}`);
-  const data = await gladys.gateway[`enedisGet${batchType}`]({
-    usage_point_id: usagePointId,
-    after,
-    take: enedisSyncBatchSize,
-  });
+async function syncFeature(enedisHandler, batchType, deviceFeature, after, onProgress = null) {
+  const { gladys, consoApi, syncDelayBetweenCallsInMs } = enedisHandler;
+  const usagePointId = getUsagePointIdFromExternalId(deviceFeature.external_id);
+  const windows = getSyncWindows(batchType, after);
+  logger.info(`Enedis: Syncing ${batchType} of ${usagePointId} in ${windows.length} request(s)`);
+  let firstDateSync = null;
+  let lastDateSync = after || null;
 
-  // Foreach value returned in the interval, we save it slowly in DB
-  await Promise.each(data, async (value) => {
-    let valueToInsert = value.value;
-    if (batchType === BATCH_TYPES.CONSUMPTION_LOAD_CURVE) {
-      // Values are average power in W over a 30-minute interval.
-      // Convert to energy in kWh: kWh = (W / 1000) * 0.5
-      valueToInsert = (value.value / 1000) * 0.5;
+  await Promise.each(windows, async ({ start, end }) => {
+    let data = [];
+    try {
+      data =
+        batchType === BATCH_TYPES.DAILY_CONSUMPTION
+          ? await consoApi.getDailyConsumption(usagePointId, start, end)
+          : await consoApi.getLoadCurve(usagePointId, start, end);
+    } catch (e) {
+      // a refused token stops the whole sync; a window Enedis has no data for
+      // (meter installed later, consent more recent) is skipped
+      if (e.message === 'ENEDIS_TOKEN_REFUSED' || e.message === 'ENEDIS_TOKEN_NOT_CONFIGURED') {
+        throw e;
+      }
+      logger.warn(`Enedis: unable to get ${batchType} of ${usagePointId} from ${start} to ${end}: ${e.message}`);
     }
-    await gladys.device.saveHistoricalState(deviceFeature, valueToInsert, new Date(value.created_at));
-    await Promise.delay(syncDelayBetweenCallsInMs / 10);
+    // Foreach value returned in the window, we save it slowly in DB
+    await Promise.each(data, async (value) => {
+      await gladys.device.saveHistoricalState(deviceFeature, value.value, new Date(value.created_at));
+      await Promise.delay(syncDelayBetweenCallsInMs / 10);
+    });
+    if (data.length > 0) {
+      firstDateSync = firstDateSync || data[0].created_at;
+      const lastCreatedAt = data[data.length - 1].created_at;
+      lastDateSync = /^\d{4}-\d{2}-\d{2}$/.test(lastCreatedAt)
+        ? lastCreatedAt
+        : dayjs(lastCreatedAt)
+            .tz(ENEDIS_TIMEZONE)
+            .format('YYYY-MM-DD');
+    }
+    await Promise.delay(syncDelayBetweenCallsInMs);
+    if (onProgress) {
+      await onProgress();
+    }
   });
-  await Promise.delay(syncDelayBetweenCallsInMs);
 
-  // Report progress after each batch
-  if (onProgress) {
-    await onProgress();
-  }
-
-  const firstDateSync = data.length > 0 ? data[0].created_at : null;
-
-  // If there was still some data to get
-  if (data.length === enedisSyncBatchSize) {
-    const lastEntry = data[data.length - 1];
-    const nextBatchResult = await recursiveBatchCall(
-      gladys,
-      batchType,
-      deviceFeature,
-      syncDelayBetweenCallsInMs,
-      enedisSyncBatchSize,
-      lastEntry.created_at,
-      onProgress,
-    );
-    return {
-      firstDateSync: firstDateSync || nextBatchResult.firstDateSync,
-      lastDateSync: nextBatchResult.lastDateSync,
-    };
-  }
-  if (data.length === 0) {
-    return {
-      firstDateSync: null,
-      lastDateSync: after,
-    };
-  }
-  return {
-    firstDateSync,
-    lastDateSync: data[data.length - 1].created_at,
-  };
+  return { firstDateSync, lastDateSync };
 }
 
 /**
@@ -113,22 +137,6 @@ async function sync(fromStart = false, jobId = null) {
     });
     logger.debug(`Enedis: Found ${usagePoints.length} usage points to sync`);
 
-    // Constants for batch calculation
-    // - DailyConsumption: 1 point per day, batch size = 1000 => ~1000 days per batch
-    // - ConsumptionLoadCurve: 48 points per day, batch size = 1000 => ~21 days per batch
-    const DAILY_POINTS_PER_DAY = 1;
-    const LOAD_CURVE_POINTS_PER_DAY = 48;
-    const MAX_HISTORY_DAYS = 1095; // ~3 years max from Enedis
-
-    // Helper to calculate days to sync from a date
-    const getDaysToSync = (syncFromDate) => {
-      if (!syncFromDate) {
-        return MAX_HISTORY_DAYS;
-      }
-      const daysFromDate = dayjs().diff(dayjs(syncFromDate, 'YYYY-MM-DD'), 'day');
-      return Math.min(daysFromDate, MAX_HISTORY_DAYS);
-    };
-
     // Helper to get syncFromDate for a usage point and param
     const getSyncFromDate = (usagePoint, paramName) => {
       const lastDateSynced = getDeviceParam(usagePoint, paramName);
@@ -140,34 +148,32 @@ async function sync(fromStart = false, jobId = null) {
       return undefined;
     };
 
-    // First pass: calculate total estimated batches based on actual sync dates
+    // First pass: count the requests, to report the progress
     let totalEstimatedBatches = 0;
-
     usagePoints.forEach((usagePoint) => {
-      // Check daily consumption feature
-      const dailyFeature = getDeviceFeature(
-        usagePoint,
-        DEVICE_FEATURE_CATEGORIES.ENERGY_SENSOR,
-        DEVICE_FEATURE_TYPES.ENERGY_SENSOR.DAILY_CONSUMPTION,
-      );
-      if (dailyFeature) {
-        const syncFromDate = getSyncFromDate(usagePoint, LAST_DATE_SYNCED);
-        const daysToSync = getDaysToSync(syncFromDate);
-        const batches = Math.max(1, Math.ceil((daysToSync * DAILY_POINTS_PER_DAY) / this.enedisSyncBatchSize));
-        totalEstimatedBatches += batches;
+      if (
+        getDeviceFeature(
+          usagePoint,
+          DEVICE_FEATURE_CATEGORIES.ENERGY_SENSOR,
+          DEVICE_FEATURE_TYPES.ENERGY_SENSOR.DAILY_CONSUMPTION,
+        )
+      ) {
+        totalEstimatedBatches += getSyncWindows(
+          BATCH_TYPES.DAILY_CONSUMPTION,
+          getSyncFromDate(usagePoint, LAST_DATE_SYNCED),
+        ).length;
       }
-
-      // Check load curve feature
-      const loadCurveFeature = getDeviceFeature(
-        usagePoint,
-        DEVICE_FEATURE_CATEGORIES.ENERGY_SENSOR,
-        DEVICE_FEATURE_TYPES.ENERGY_SENSOR.THIRTY_MINUTES_CONSUMPTION,
-      );
-      if (loadCurveFeature) {
-        const syncFromDate = getSyncFromDate(usagePoint, LAST_DATE_SYNCED_CONSUMPTION_LOAD_CURVE);
-        const daysToSync = getDaysToSync(syncFromDate);
-        const batches = Math.max(1, Math.ceil((daysToSync * LOAD_CURVE_POINTS_PER_DAY) / this.enedisSyncBatchSize));
-        totalEstimatedBatches += batches;
+      if (
+        getDeviceFeature(
+          usagePoint,
+          DEVICE_FEATURE_CATEGORIES.ENERGY_SENSOR,
+          DEVICE_FEATURE_TYPES.ENERGY_SENSOR.THIRTY_MINUTES_CONSUMPTION,
+        )
+      ) {
+        totalEstimatedBatches += getSyncWindows(
+          BATCH_TYPES.CONSUMPTION_LOAD_CURVE,
+          getSyncFromDate(usagePoint, LAST_DATE_SYNCED_CONSUMPTION_LOAD_CURVE),
+        ).length;
       }
     });
 
@@ -209,12 +215,10 @@ async function sync(fromStart = false, jobId = null) {
         logger.debug(`Enedis: Usage point last sync was ${lastDateSynced}, syncing from ${syncFromDate}`);
 
         // syncing all batches
-        const syncRange = await recursiveBatchCall(
-          this.gladys,
+        const syncRange = await syncFeature(
+          this,
           BATCH_TYPES.DAILY_CONSUMPTION,
           usagePointFeatureDailyConsumption,
-          this.syncDelayBetweenCallsInMs,
-          this.enedisSyncBatchSize,
           syncFromDate,
           () => updateProgress(progressPerBatch),
         );
@@ -223,7 +227,9 @@ async function sync(fromStart = false, jobId = null) {
         logger.debug(`Enedis: Saving new last data sync = ${lastDateSync}`);
 
         // save last date synced in DB
-        await this.gladys.device.setParam(usagePoint, LAST_DATE_SYNCED, lastDateSync);
+        if (lastDateSync) {
+          await this.gladys.device.setParam(usagePoint, LAST_DATE_SYNCED, lastDateSync);
+        }
 
         response.dailyConsumptionSync = {
           syncFromDate,
@@ -250,12 +256,10 @@ async function sync(fromStart = false, jobId = null) {
         );
 
         // syncing all batches
-        const syncRange = await recursiveBatchCall(
-          this.gladys,
+        const syncRange = await syncFeature(
+          this,
           BATCH_TYPES.CONSUMPTION_LOAD_CURVE,
           usagePointFeatureConsumptionLoadCurve,
-          this.syncDelayBetweenCallsInMs,
-          this.enedisSyncBatchSize,
           syncFromDate,
           () => updateProgress(progressPerBatch),
         );
@@ -264,7 +268,9 @@ async function sync(fromStart = false, jobId = null) {
         logger.debug(`Enedis: Saving new last data sync = ${lastDateSync}`);
 
         // save last date synced in DB
-        await this.gladys.device.setParam(usagePoint, LAST_DATE_SYNCED_CONSUMPTION_LOAD_CURVE, lastDateSync);
+        if (lastDateSync) {
+          await this.gladys.device.setParam(usagePoint, LAST_DATE_SYNCED_CONSUMPTION_LOAD_CURVE, lastDateSync);
+        }
 
         response.consumptionLoadCurveSync = {
           syncFromDate,
@@ -317,4 +323,6 @@ async function sync(fromStart = false, jobId = null) {
 
 module.exports = {
   sync,
+  getSyncWindows,
+  BATCH_TYPES,
 };

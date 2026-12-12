@@ -1,15 +1,16 @@
 const db = require('../../models');
 const { BadParameters, NotFoundError } = require('../../utils/coreErrors');
 const { SYSTEM_VARIABLE_NAMES, SERVICE_TYPES } = require('../../utils/constants');
+const { BUILT_IN_AI_PROVIDERS } = require('./externalIntegration.getAiProviders');
 
 /**
  * @description Select the AI provider of the instance. A null selector
- * resets to the Gladys Plus default (variable destroyed); otherwise the
- * selector must be an installed integration of manifest type "ai"
+ * clears the selection (variable destroyed); otherwise the selector must be
+ * a built-in provider ('mistral') or an installed integration of manifest type "ai"
  * (unknown selector -> NotFoundError from getBySelector, installed but not
  * an AI provider -> BadParameters).
  * @param {string|null} selector - The selector of the AI provider
- * integration, or null to reset to Gladys Plus.
+ * integration, or null to clear the selection.
  * @returns {Promise<string|null>} Resolve with the persisted selector.
  * @example
  * await gladys.externalIntegration.setAiProvider('ext-dev-my-ai-provider');
@@ -18,6 +19,15 @@ async function setAiProvider(selector) {
   if (selector === null) {
     await this.variable.destroy(SYSTEM_VARIABLE_NAMES.AI_PROVIDER);
     return null;
+  }
+  // a built-in provider (mistral) is a local service, not an integration row
+  if (BUILT_IN_AI_PROVIDERS.includes(selector)) {
+    const builtIn = this.stateManager.get('service', selector);
+    if (!builtIn || !builtIn.ai || typeof builtIn.ai.chat !== 'function') {
+      throw new NotFoundError('AI_PROVIDER_NOT_FOUND');
+    }
+    await this.variable.setValue(SYSTEM_VARIABLE_NAMES.AI_PROVIDER, selector);
+    return selector;
   }
   const service = await this.getBySelector(selector);
   if (!service.manifest || service.manifest.type !== 'ai') {

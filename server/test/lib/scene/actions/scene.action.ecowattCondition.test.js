@@ -23,12 +23,12 @@ describe('scene.ecowattCondition', () => {
     clock.restore();
   });
   it('should check ecowatt network condition and continue scene ', async () => {
-    const gateway = {
-      getEcowattSignals: fake.resolves(ecowattData),
+    const service = {
+      getService: () => ({ getRawSignals: fake.resolves(ecowattData) }),
     };
     const scope = {};
     await executeActions(
-      { event, gateway, timezone },
+      { event, service, timezone },
       [
         [
           {
@@ -41,12 +41,12 @@ describe('scene.ecowattCondition', () => {
     );
   });
   it('should stop scene', async () => {
-    const gateway = {
-      getEcowattSignals: fake.resolves(ecowattData),
+    const service = {
+      getService: () => ({ getRawSignals: fake.resolves(ecowattData) }),
     };
     const scope = {};
     const promise = executeActions(
-      { event, gateway, timezone },
+      { event, service, timezone },
       [
         [
           {
@@ -60,12 +60,12 @@ describe('scene.ecowattCondition', () => {
     return assert.isRejected(promise, AbortScene);
   });
   it('should reject, day not found', async () => {
-    const gateway = {
-      getEcowattSignals: fake.resolves({ signals: [] }),
+    const service = {
+      getService: () => ({ getRawSignals: fake.resolves({ signals: [] }) }),
     };
     const scope = {};
     const promise = executeActions(
-      { event, gateway, timezone },
+      { event, service, timezone },
       [
         [
           {
@@ -79,8 +79,8 @@ describe('scene.ecowattCondition', () => {
     await assert.isRejected(promise, AbortScene, 'Ecowatt: day not found');
   });
   it('should reject, hour not found', async () => {
-    const gateway = {
-      getEcowattSignals: fake.resolves({
+    const service = {
+      getService: () => ({ getRawSignals: fake.resolves({
         signals: [
           {
             GenerationFichier: '2022-12-08T23:00:00+01:00',
@@ -90,11 +90,11 @@ describe('scene.ecowattCondition', () => {
             values: [],
           },
         ],
-      }),
+      }) }),
     };
     const scope = {};
     const promise = executeActions(
-      { event, gateway, timezone },
+      { event, service, timezone },
       [
         [
           {
@@ -108,12 +108,12 @@ describe('scene.ecowattCondition', () => {
     await assert.isRejected(promise, AbortScene, 'Ecowatt: hour not found');
   });
   it('should not continue scene, ecowatt signals return error', async () => {
-    const gateway = {
-      getEcowattSignals: fake.rejects(new Error('500 - error')),
+    const service = {
+      getService: () => ({ getRawSignals: fake.rejects(new Error('500 - error')) }),
     };
     const scope = {};
     const promise = executeActions(
-      { event, gateway, timezone },
+      { event, service, timezone },
       [
         [
           {

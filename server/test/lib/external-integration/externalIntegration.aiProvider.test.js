@@ -349,7 +349,7 @@ describe('externalIntegration.setAiProvider', () => {
     expect(await variable.getValue(SYSTEM_VARIABLE_NAMES.AI_PROVIDER)).to.equal(aiService.selector);
   });
 
-  it('should reset to the Gladys Plus default with a null selector', async () => {
+  it('should clear the AI provider with a null selector', async () => {
     const { externalIntegration, variable } = buildSupervisor();
     const aiService = await seedAiService();
     await externalIntegration.setAiProvider(aiService.selector);

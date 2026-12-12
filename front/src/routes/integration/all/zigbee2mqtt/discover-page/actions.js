@@ -15,11 +15,10 @@ function createActions(store) {
       store.setState({ z2mUrl: undefined, showZ2mUrlWarning: false });
       try {
         const configuration = await state.httpClient.get('/api/v1/service/zigbee2mqtt/setup');
-        const hasGatewayClient = state.session.gatewayClient !== undefined;
-        const z2mUrl = getZ2mUrl(configuration, hasGatewayClient);
+        const z2mUrl = getZ2mUrl(configuration);
         store.setState({
           z2mUrl,
-          showZ2mUrlWarning: shouldShowZ2mUrlWarning(configuration, hasGatewayClient, z2mUrl)
+          showZ2mUrlWarning: shouldShowZ2mUrlWarning(configuration, z2mUrl)
         });
       } catch (e) {
         // z2mUrl stays undefined, link won't be shown

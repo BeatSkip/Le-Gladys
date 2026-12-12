@@ -152,8 +152,8 @@ const SCENE_DECLARATION_KINDS = {
     variablesName: 'outputs',
   },
 };
-// inbound webhooks via Gladys Plus (B.17): shown on the install screen
-// ("will be able to receive events from the Internet via Gladys Plus")
+// inbound webhooks (B.17): shown on the install screen ("will be able to
+// receive events from the Internet through the public URL of Gladys")
 const WEBHOOK_FIELDS = ['key', 'label', 'mode'];
 // per capture type: the required specific field + its rules. The entries
 // are an authorization contract (same philosophy as hardware requests):
@@ -828,7 +828,7 @@ function validateSceneDeclaration(entry, index, seenKeys, errors, declaredPortNa
 
 /**
  * @description Validate one entry of the manifest webhooks list: an inbound
- * webhook relayed by Gladys Plus. `fire_and_forget` (default) answers the
+ * webhook received on the public URL of the instance. `fire_and_forget` (default) answers the
  * third party immediately and relays asynchronously; `sync` relays the
  * integration's own response to the caller (challenge/response providers).
  * @param {object} webhook - The webhook to validate.

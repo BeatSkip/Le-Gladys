@@ -1,6 +1,5 @@
-# We provide a way to help Gladys Assistant financially: Gladys Plus.
-# It's a package which gives the user additional features, at a 9.99€/month price.
+# Thank you for helping Gladys Assistant :)
 #
-# It's thanks to these contributions that this project can be sustainable, so thank you if you helped :)
+# This fork carries no paid tier: everything runs on your own instance.
 
-custom: ['https://gladysassistant.com/plus', 'https://www.buymeacoffee.com/gladysassistant']
+custom: ['https://www.buymeacoffee.com/gladysassistant']

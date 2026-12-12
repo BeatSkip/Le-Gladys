@@ -1,6 +1,5 @@
 const db = require('../models');
 const logger = require('../utils/logger');
-const { SYSTEM_VARIABLE_NAMES } = require('../utils/constants');
 
 // Gladys 5.0.4 locks the Gladys Plus features of the instance when Gladys Plus
 // answers "payment required" (402), and persists the lock in this variable.
@@ -16,7 +15,7 @@ module.exports = {
   up: async () => {
     const deleted = await db.Variable.destroy({
       where: {
-        name: SYSTEM_VARIABLE_NAMES.GLADYS_GATEWAY_PAYMENT_REQUIRED_SINCE,
+        name: 'GLADYS_GATEWAY_PAYMENT_REQUIRED_SINCE',
       },
     });
     if (deleted > 0) {

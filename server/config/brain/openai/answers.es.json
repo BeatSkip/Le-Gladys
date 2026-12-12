@@ -1,12 +1,14 @@
 [
   {
     "label": "openai.request.fail",
-    "answers": ["La solicitud a la API de Inteligencia Artificial ha fallado, ¡por favor, inténtelo de nuevo!"]
+    "answers": [
+      "La solicitud a la API de Inteligencia Artificial ha fallado, ¡por favor, inténtelo de nuevo!"
+    ]
   },
   {
     "label": "openai.provider-unavailable",
     "answers": [
-      "El proveedor de IA seleccionado en esta instancia no ha respondido (está detenido, desconectado, es demasiado lento o ha devuelto una respuesta no válida). Compruébelo en la página de su integración, o vuelva a Gladys Plus en los ajustes de la IA."
+      "El proveedor de IA seleccionado en esta instancia no ha respondido (está detenido, desconectado, es demasiado lento o ha devuelto una respuesta no válida). Compruébelo en la página de su integración o seleccione otro proveedor en Integraciones => Inteligencia artificial."
     ]
   },
   {
@@ -17,12 +19,14 @@
   },
   {
     "label": "openai.request.tooManyRequests",
-    "answers": ["¡Usted ha realizado demasiadas solicitudes este mes a la API de Inteligencia Artificial!"]
+    "answers": [
+      "¡Usted ha realizado demasiadas solicitudes este mes a la API de Inteligencia Artificial!"
+    ]
   },
   {
-    "label": "openai.plus-required",
+    "label": "openai.provider-required",
     "answers": [
-      "El chat utiliza la IA de Gladys Plus y solo está disponible con una suscripción a Gladys Plus. [Suscríbase a Gladys Plus](https://gladysassistant.com/plus/?utm_source=gladys_app&utm_medium=in_app&utm_campaign=chat_plus_required&utm_content=brain_reply)"
+      "No hay ningún proveedor de IA configurado en esta instancia. Un administrador puede añadir una clave de API de Mistral en Integraciones => Mistral AI."
     ]
   }
 ]

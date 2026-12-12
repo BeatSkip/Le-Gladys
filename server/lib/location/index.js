@@ -1,22 +1,18 @@
 const { create } = require('./location.create');
-const { handleNewGatewayOwntracksLocation } = require('./location.handleNewGatewayOwntracksLocation');
+const { handleOwntracksLocation, generateOwntracksToken } = require('./location.handleOwntracksLocation');
 const { get } = require('./location.get');
 const { getLast } = require('./location.getLast');
-const { EVENTS } = require('../../utils/constants');
-const { eventFunctionWrapper } = require('../../utils/functionsWrapper');
 
-const Location = function Location(user, event) {
+const Location = function Location(user, event, variable) {
   this.user = user;
   this.event = event;
-  this.event.on(
-    EVENTS.GATEWAY.NEW_MESSAGE_OWNTRACKS_LOCATION,
-    eventFunctionWrapper(this.handleNewGatewayOwntracksLocation.bind(this)),
-  );
+  this.variable = variable;
 };
 
 Location.prototype.create = create;
 Location.prototype.get = get;
 Location.prototype.getLast = getLast;
-Location.prototype.handleNewGatewayOwntracksLocation = handleNewGatewayOwntracksLocation;
+Location.prototype.handleOwntracksLocation = handleOwntracksLocation;
+Location.prototype.generateOwntracksToken = generateOwntracksToken;
 
 module.exports = Location;

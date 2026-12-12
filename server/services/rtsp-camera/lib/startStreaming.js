@@ -18,20 +18,15 @@ const DEVICE_PARAM_CAMERA_ROTATION = 'CAMERA_ROTATION';
 /**
  * @description Start streaming.
  * @param {string} cameraSelector - The camera to stream.
- * @param {boolean} isGladysGateway - If the stream starts from Gladys Gateway or local.
  * @param {number} segmentDuration - The duration of one segment in seconds.
  * @returns {Promise} Resolve when stream started.
  * @example
  * startStreaming(device);
  */
-async function startStreaming(cameraSelector, isGladysGateway, segmentDuration = 1) {
+async function startStreaming(cameraSelector, segmentDuration = 1) {
   // If stream already exist, return existing stream
   if (this.liveStreams.has(cameraSelector)) {
     const liveStream = this.liveStreams.get(cameraSelector);
-    // If we are in a local stream, and new request come from Gladys Plus
-    if (liveStream.isGladysGateway === false && isGladysGateway === true) {
-      await this.convertLocalStreamToGateway(cameraSelector);
-    }
     return {
       camera_folder: liveStream.cameraFolder,
       encryption_key: liveStream.encryptionKey,
@@ -40,9 +35,7 @@ async function startStreaming(cameraSelector, isGladysGateway, segmentDuration =
   // Init the stream object. This object also identifies this start attempt: stopStreaming
   // removes it from the Map, so a camera disabled while we are starting (there are several
   // awaits before ffmpeg is spawned) cancels this start instead of racing it.
-  const pendingLiveStream = {
-    isGladysGateway,
-  };
+  const pendingLiveStream = {};
   this.liveStreams.set(cameraSelector, pendingLiveStream);
 
   try {
@@ -78,17 +71,16 @@ async function startStreaming(cameraSelector, isGladysGateway, segmentDuration =
     const indexFilePath = path.join(folderPath, 'index.m3u8');
     // We create an encryption key
     const encryptionKey = (await randomBytes(16)).toString('hex');
-    // The "BACKEND_URL_TO_REPLACE" will be replaced by the client with his API URL.
-    // On the Gateway side, it'll be replaced by the Gateway server url
+    // The "BACKEND_URL_TO_REPLACE" will be replaced by the client with its API URL.
     const encryptionKeyUrl = `BACKEND_URL_TO_REPLACE/api/v1/service/rtsp-camera/camera/streaming/${cameraFolder}/index.m3u8.key`;
     const keyInfoFilePath = path.join(folderPath, 'key_info_file.txt');
     const encryptionKeyFilePath = path.join(folderPath, 'index.m3u8.key');
 
     const streamingReadyEvent = new EvenEmitter();
     const watchAbortController = new AbortController();
-    const sharedObjectToVerify = {};
+    let indexExist = false;
 
-    // We watch the folder to upload any change to Gladys Plus
+    // We watch the folder to know when the playlist is ready
     fsWithoutPromise.watch(
       folderPath,
       {
@@ -96,20 +88,11 @@ async function startStreaming(cameraSelector, isGladysGateway, segmentDuration =
       },
       (eventType, filename) => {
         logger.debug(`New camera file ${filename}`);
-        // if it's the first time that the index file is seen
-        // We throw an event to signify that index exist
-        if (filename === 'index.m3u8' && !sharedObjectToVerify.indexExist) {
-          sharedObjectToVerify.indexExist = true;
+        // the first time the index file is seen, the stream can be played
+        if (filename === 'index.m3u8' && !indexExist) {
+          indexExist = true;
           streamingReadyEvent.emit('index-ready');
         }
-        this.onNewCameraFile(
-          cameraSelector,
-          folderPath,
-          cameraFolder,
-          filename,
-          sharedObjectToVerify,
-          streamingReadyEvent,
-        );
       },
     );
 
@@ -215,7 +198,6 @@ async function startStreaming(cameraSelector, isGladysGateway, segmentDuration =
       encryptionKey,
       watchAbortController,
       fullFolderPath: folderPath,
-      isGladysGateway,
     });
 
     liveStreamingProcess.stdout.on('data', (data) => {
@@ -255,7 +237,7 @@ async function startStreaming(cameraSelector, isGladysGateway, segmentDuration =
     return new Promise((resolve, reject) => {
       let alreadyResolved = false;
       streamingReadyEvent.on('index-ready', () => {
-        if (!isGladysGateway && !alreadyResolved) {
+        if (!alreadyResolved) {
           alreadyResolved = true;
           resolve({
             camera_folder: cameraFolder,
@@ -268,15 +250,6 @@ async function startStreaming(cameraSelector, isGladysGateway, segmentDuration =
         if (!alreadyResolved) {
           alreadyResolved = true;
           reject(e);
-        }
-      });
-      streamingReadyEvent.on('gateway-ready', () => {
-        if (!alreadyResolved) {
-          alreadyResolved = true;
-          resolve({
-            camera_folder: cameraFolder,
-            encryption_key: encryptionKey,
-          });
         }
       });
     });

@@ -33,12 +33,12 @@ describe('scene.ask-ai', () => {
         getLiveImage: fake.resolves('image-content'),
       },
     };
-    const gateway = {
+    const ai = {
       forwardMessageToAiChat: fake.resolves({ answer: 'answer' }),
     };
     const scope = {};
     await executeActions(
-      { stateManager, event, message, device, gateway },
+      { stateManager, event, message, device, ai },
       [
         [
           {
@@ -58,7 +58,7 @@ describe('scene.ask-ai', () => {
       ],
       scope,
     );
-    assert.calledWith(gateway.forwardMessageToAiChat, {
+    assert.calledWith(ai.forwardMessageToAiChat, {
       message: {
         source: 'AI',
         user: {
@@ -93,12 +93,12 @@ describe('scene.ask-ai', () => {
     const message = {
       sendToUser: fake.resolves(null),
     };
-    const gateway = {
+    const ai = {
       forwardMessageToAiChat: fake.resolves(null),
     };
     const scope = {};
     const promise = executeActions(
-      { stateManager, event, message, gateway },
+      { stateManager, event, message, ai },
       [
         [
           {
@@ -118,7 +118,7 @@ describe('scene.ask-ai', () => {
       scope,
     );
     await expect(promise).to.be.rejectedWith(AbortScene, 'AI_REQUEST_FAILED');
-    assert.calledOnce(gateway.forwardMessageToAiChat);
+    assert.calledOnce(ai.forwardMessageToAiChat);
     expect(scope).to.deep.equal({});
   });
 
@@ -132,11 +132,11 @@ describe('scene.ask-ai', () => {
     const message = {
       sendToUser: fake.resolves(null),
     };
-    const gateway = {
+    const ai = {
       forwardMessageToAiChat: fake.resolves({ answer: 'answer' }),
     };
     await executeActions(
-      { stateManager, event, message, gateway },
+      { stateManager, event, message, ai },
       [
         [
           {
@@ -151,7 +151,7 @@ describe('scene.ask-ai', () => {
     );
     // message.reply reads this property to decide where the answer goes: a
     // scene only storing the answer in a variable must not text the user
-    expect(gateway.forwardMessageToAiChat.firstCall.args[0].message).to.have.property(
+    expect(ai.forwardMessageToAiChat.firstCall.args[0].message).to.have.property(
       'service',
       MESSAGE_GLADYS_ONLY_SERVICE,
     );

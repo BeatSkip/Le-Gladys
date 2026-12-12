@@ -67,12 +67,6 @@ const IntegrationTags = ({ integration, alwaysShowStatus }) => (
         <Text id="integration.tags.cloud" />
       </span>
     )}
-    {integration.gladysPlus && (
-      <span class="badge badge-info integration-tag">
-        <i class="fe fe-plus mr-1" />
-        <Text id="integration.tags.gladysPlus" />
-      </span>
-    )}
   </div>
 );
 

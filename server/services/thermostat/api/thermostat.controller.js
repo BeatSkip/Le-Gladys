@@ -185,8 +185,7 @@ module.exports = function ThermostatController(thermostatHandler) {
       authenticated: true,
       controller: asyncMiddleware(getSchedule),
     },
-    // POST rather than PUT: neither the front's HttpClient nor the Gladys Plus
-    // gateway client sends PUT, so a PUT route is unreachable from either.
+    // POST rather than PUT: the front's HttpClient does not send PUT.
     'post /api/v1/service/thermostat/schedule/:selector/device/:device_selector': {
       authenticated: true,
       controller: asyncMiddleware(attachScheduleToDevice),

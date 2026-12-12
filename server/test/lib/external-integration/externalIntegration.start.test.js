@@ -264,7 +264,7 @@ describe('externalIntegration.start', () => {
     }
   });
 
-  // migration to a new machine through a Gladys Plus backup: the t_service
+  // migration to a new machine through a backup: the t_service
   // row is back, neither the containers nor the images are on the new machine
   it('should pull the missing images in the background and stay LOADING (backup restored on a new machine)', async () => {
     const service = await seedExternalService({ container_id: null, manifest: TEST_CONTAINERS_MANIFEST });

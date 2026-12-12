@@ -71,6 +71,16 @@ module.exports = function SystemController(gladys) {
   }
 
   /**
+   * @api {post} /api/v1/system/refresh-latest-gladys-version Check the latest Gladys version now
+   * @apiName refreshLatestGladysVersion
+   * @apiGroup System
+   */
+  async function refreshLatestGladysVersion(req, res) {
+    const latestGladysVersion = await gladys.system.refreshLatestGladysVersion();
+    res.json({ latest_gladys_version: latestGladysVersion });
+  }
+
+  /**
    * @api {post} /api/v1/system/upgrade Install the latest Gladys version
    * @apiName installUpgrade
    * @apiGroup System
@@ -156,6 +166,7 @@ module.exports = function SystemController(gladys) {
 
   return Object.freeze({
     installUpgrade: asyncMiddleware(installUpgrade),
+    refreshLatestGladysVersion: asyncMiddleware(refreshLatestGladysVersion),
     getSystemInfos: asyncMiddleware(getSystemInfos),
     getClock: asyncMiddleware(getClock),
     getTimeSyncStatus: asyncMiddleware(getTimeSyncStatus),

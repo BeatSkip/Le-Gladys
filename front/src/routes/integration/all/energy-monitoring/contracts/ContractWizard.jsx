@@ -15,6 +15,69 @@ import {
 
 const CONTRACTS_PATH = '/dashboard/integration/device/energy-monitoring/contracts';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_BILL_SIZE_BYTES = 14 * 1024 * 1024;
+
+const readFileAsDataUrl = file =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+
+const buildTariffFromBill = bill => {
+  const components = [];
+  if (
+    bill.tariff_option === 'peak-off-peak' &&
+    typeof bill.peak_price_per_kwh === 'number' &&
+    typeof bill.off_peak_price_per_kwh === 'number'
+  ) {
+    const intervals = Array.isArray(bill.off_peak_hours)
+      ? bill.off_peak_hours.filter(slot => slot && slot.start && slot.end)
+      : [];
+    const rules =
+      intervals.length > 0
+        ? [
+            {
+              when: { time_in: intervals.map(slot => ({ from: slot.start, to: slot.end })) },
+              price: bill.off_peak_price_per_kwh
+            }
+          ]
+        : [];
+    components.push({
+      key: 'energy',
+      kind: 'consumption',
+      rules,
+      fallback: { price: bill.peak_price_per_kwh }
+    });
+  } else if (typeof bill.base_price_per_kwh === 'number') {
+    components.push({
+      key: 'energy',
+      kind: 'consumption',
+      rules: [],
+      fallback: { price: bill.base_price_per_kwh }
+    });
+  } else if (typeof bill.peak_price_per_kwh === 'number') {
+    components.push({
+      key: 'energy',
+      kind: 'consumption',
+      rules: [],
+      fallback: { price: bill.peak_price_per_kwh }
+    });
+  }
+  if (typeof bill.subscription_price_per_month === 'number') {
+    components.push({
+      key: 'subscription',
+      kind: 'fixed',
+      amount: bill.subscription_price_per_month,
+      per: 'month'
+    });
+  }
+  if (components.length === 0) {
+    return null;
+  }
+  return { tariff_version: 1, components };
+};
 const DEFAULT_MANUAL_TARIFF = {
   tariff_version: 1,
   components: [
@@ -57,6 +120,10 @@ class ContractWizard extends Component {
     saveError: null,
     loadingContract: false,
     contractId: null,
+    mistralOcrAvailable: false,
+    billOcrLoading: false,
+    billOcrError: null,
+    billOcrApplied: false,
     // edit mode: the contract as loaded, serialized (null while it loads, and when creating)
     savedSnapshot: null,
     form: {
@@ -80,10 +147,102 @@ class ContractWizard extends Component {
 
   componentDidMount() {
     this.loadTemplates();
+    this.checkMistralOcr();
     if (this.props.selector) {
       this.loadContract(this.props.selector);
     }
   }
+
+  checkMistralOcr = async () => {
+    try {
+      const config = await this.props.httpClient.get('/api/v1/service/mistral/config');
+      if (config && config.connected) {
+        this.setState({ mistralOcrAvailable: true });
+      }
+    } catch (e) {
+      // non-admin or Mistral not configured: keep the OCR action hidden
+    }
+  };
+
+  importFromBill = async e => {
+    const file = e.target && e.target.files && e.target.files[0];
+    if (e.target) {
+      e.target.value = '';
+    }
+    if (!file) {
+      return;
+    }
+    if (file.size > MAX_BILL_SIZE_BYTES) {
+      this.setState({ billOcrError: 'tooLarge', billOcrApplied: false });
+      return;
+    }
+    this.setState({ billOcrLoading: true, billOcrError: null, billOcrApplied: false });
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const bill = await this.props.httpClient.post('/api/v1/service/mistral/ocr/electricity-bill', {
+        data_url: dataUrl
+      });
+      this.applyExtractedBill(bill || {});
+    } catch (err) {
+      console.error(err);
+      this.setState({ billOcrError: 'failed' });
+    } finally {
+      this.setState({ billOcrLoading: false });
+    }
+  };
+
+  applyExtractedBill = bill => {
+    this.setState(({ form, template, jsonMode, tariffJson }) => {
+      const nextForm = { ...form, inputs: { ...form.inputs } };
+      const titleParts = [bill.supplier, bill.offer_name].filter(Boolean);
+      if (titleParts.length > 0) {
+        nextForm.name = titleParts.join(' — ');
+      }
+      if (bill.currency && /^[A-Za-z]{3}$/.test(bill.currency)) {
+        nextForm.currency = bill.currency.toUpperCase();
+      }
+      if (typeof bill.subscribed_power_kva === 'number') {
+        nextForm.subscribed_power = bill.subscribed_power_kva;
+        nextForm.power_unit = 'kVA';
+      }
+      const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(bill.billing_period_start || ''));
+      if (dateMatch) {
+        nextForm.valid_from = bill.billing_period_start;
+        nextForm.billing_period_start_day = Number(dateMatch[3]);
+      }
+
+      // prefill matching template inputs when a template is selected
+      const templateInputs = (template && template.inputs) || [];
+      templateInputs.forEach(input => {
+        if (input.type === 'time_intervals' && Array.isArray(bill.off_peak_hours) && bill.off_peak_hours.length > 0) {
+          nextForm.inputs[input.key] = bill.off_peak_hours
+            .filter(slot => slot && slot.start && slot.end)
+            .map(slot => ({ from: slot.start, to: slot.end }));
+        } else if (input.key === 'subscribed_power' && typeof bill.subscribed_power_kva === 'number') {
+          nextForm.inputs[input.key] = bill.subscribed_power_kva;
+        }
+      });
+
+      const billTariff = buildTariffFromBill(bill);
+      const isManualOrNoTemplate = !template || template.key === MANUAL_TEMPLATE.key;
+      const nextTemplate = template || { ...MANUAL_TEMPLATE, inputs: [] };
+      const nextJsonMode = isManualOrNoTemplate ? true : jsonMode;
+      const nextTariffJson =
+        isManualOrNoTemplate && billTariff
+          ? JSON.stringify(billTariff, null, 2)
+          : tariffJson || JSON.stringify(DEFAULT_MANUAL_TARIFF, null, 2);
+
+      return {
+        step: 2,
+        template: nextTemplate,
+        jsonMode: nextJsonMode,
+        tariffJson: nextTariffJson,
+        jsonError: null,
+        form: nextForm,
+        billOcrApplied: true
+      };
+    });
+  };
 
   language() {
     return (this.props.user && this.props.user.language) || 'en';
@@ -415,7 +574,8 @@ class ContractWizard extends Component {
       isDirty: this.isDirty,
       dismissSaveError: this.dismissSaveError,
       dismissPreviewError: this.dismissPreviewError,
-      dismissTemplatesError: this.dismissTemplatesError
+      dismissTemplatesError: this.dismissTemplatesError,
+      importFromBill: this.importFromBill
     };
   }
 

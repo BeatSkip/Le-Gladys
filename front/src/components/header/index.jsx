@@ -6,13 +6,9 @@ import { connect } from 'unistore/preact';
 import { isUrlInArray } from '../../utils/url';
 import { USER_ROLE } from '../../../../server/utils/constants';
 import DarkModeToggle from '../darkmode/DarkModeToggle';
-import GatewayTrialIndicator from './GatewayTrialIndicator';
-import InstanceUpdateNotice from './InstanceUpdateNotice';
-import GatewaySubscriptionNotice from './GatewaySubscriptionNotice';
 import ClockOffsetNotice from './ClockOffsetNotice';
 import SurveyNotice from './SurveyNotice';
 import FeedbackLink from '../feedback/FeedbackLink';
-import { isInstanceBehindFront, isUpdateNoticeDismissed } from '../../utils/instanceVersion';
 import { shouldShowSurveyNotice } from '../../utils/survey';
 import sidebarActions from '../../actions/sidebar';
 import style from './style.css';
@@ -21,20 +17,11 @@ export const PAGES_WITHOUT_HEADER = [
   '/login',
   '/signup',
   '/signup/create-account-local',
-  '/signup/create-account-gladys-gateway',
   '/signup/preference',
   '/signup/configure-house',
   '/signup/success',
   '/forgot-password',
   '/reset-password',
-  '/reset-two-factor',
-  '/link-gateway-user',
-  '/signup-gateway',
-  '/subscribe-gateway',
-  '/gateway-configure-two-factor',
-  '/confirm-email',
-  '/dashboard/integration/device/google-home/authorize',
-  '/dashboard/integration/device/alexa/authorize',
   '/locked'
 ];
 
@@ -172,31 +159,16 @@ class Header extends Component {
 
   isHidden = () => isUrlInArray(this.props.currentUrl, PAGES_WITHOUT_HEADER) || this.props.fullScreen;
 
-  // the dismissal is written to localStorage by the notice itself: this only
-  // forces the re-render that reads it back, hiding the notice and the
-  // mobile dot echoing it in the same pass
-  handleInstanceNoticeDismiss = () => {
-    this.setState({});
-  };
-
   // same for the survey notice: it writes its dismissal, the header re-reads it
   handleSurveyNoticeDismiss = () => {
     this.setState({});
   };
 
-  // The instance version is normally loaded at session check, but a
-  // client-side login never gets there: /login is an open page checkSession
-  // returns early from, and finishing the login routes here without
-  // remounting the app. The header is the consumer of the version, so it
-  // asks for it whenever it renders for a signed-in user — the action guards
-  // itself (gateway mode only, settled marker, one call a minute), so these
-  // calls are almost always a no-op, and double as the retry path when the
-  // instance was unreachable on the first attempt.
-  maybeRefreshInstanceVersion = () => {
+  // A client-side login never runs the session check (/login is an open
+  // page): the header measures the server clock whenever it renders for a
+  // signed-in user (throttled, so almost always a no-op).
+  maybeRefreshClockOffset = () => {
     if (!this.isHidden() && this.props.user && this.props.user.id) {
-      this.props.refreshInstanceVersionState();
-      // same for the server clock: a client-side login never runs the
-      // session check that measures it (throttled, so almost always a no-op)
       this.props.refreshClockOffsetState();
     }
   };
@@ -236,7 +208,7 @@ class Header extends Component {
     document.addEventListener('mousedown', this.handleClickOutside);
     document.addEventListener('keydown', this.handleKeyDown);
     this.syncBodyClass();
-    this.maybeRefreshInstanceVersion();
+    this.maybeRefreshClockOffset();
   }
 
   componentDidUpdate(prevProps) {
@@ -245,7 +217,7 @@ class Header extends Component {
       this.startSidebarAnimation();
     }
     this.syncBodyClass();
-    this.maybeRefreshInstanceVersion();
+    this.maybeRefreshClockOffset();
     // Toggling always takes away the control that was just pressed —
     // collapsing rides the footer chevron off-canvas, expanding unmounts the
     // floating button — so the keyboard would be dropped back to the top of
@@ -275,14 +247,12 @@ class Header extends Component {
     }
     // The forum is bilingual: one URL whatever the user's language
     const forumUrl = 'https://community.gladysassistant.com/';
-    const showInstanceUpdateNotice =
-      isInstanceBehindFront(props.instanceGladysVersion) && !isUpdateNoticeDismissed(props.instanceGladysVersion);
     const showClockOffsetNotice = Number.isFinite(props.clockOffset);
     // not echoed by the dot below: a survey never needs the user's attention
     const showSurveyNotice = shouldShowSurveyNotice({ user: props.user, session: props.session });
     // a notice waiting in a menu that is closed — the mobile drawer, or the
     // rail collapsed on desktop — is echoed by a dot on the button opening it
-    const showTogglerDot = showInstanceUpdateNotice || props.gatewayPaymentRequired || showClockOffsetNotice;
+    const showTogglerDot = showClockOffsetNotice;
 
     return (
       <div>
@@ -392,29 +362,11 @@ class Header extends Component {
               </li>
             ))}
           </ul>
-          {showInstanceUpdateNotice && (
-            <InstanceUpdateNotice
-              instanceVersion={props.instanceGladysVersion}
-              user={props.user}
-              refreshInstanceVersionState={props.refreshInstanceVersionState}
-              onDismiss={this.handleInstanceNoticeDismiss}
-            />
-          )}
-          {props.gatewayPaymentRequired && <GatewaySubscriptionNotice user={props.user} />}
           {showClockOffsetNotice && (
             <ClockOffsetNotice
               clockOffset={props.clockOffset}
               user={props.user}
               refreshClockOffsetState={props.refreshClockOffsetState}
-            />
-          )}
-          {Number.isInteger(props.gatewayTrialDaysLeft) && (
-            <GatewayTrialIndicator
-              daysLeft={props.gatewayTrialDaysLeft}
-              hasPaymentMethod={props.gatewayTrialHasPaymentMethod}
-              stripePortalKey={props.gatewayTrialStripePortalKey}
-              session={props.session}
-              refreshGatewayTrialState={props.refreshGatewayTrialState}
             />
           )}
           {showSurveyNotice && <SurveyNotice user={props.user} onDismiss={this.handleSurveyNoticeDismiss} />}

@@ -7,20 +7,12 @@ const { buildTts, registerFakeTtsProvider } = require('./testUtils.test');
 const { NotFoundError, BadParameters } = require('../../../utils/coreErrors');
 const { MAX_TTS_AUDIO_SIZE_BYTES } = require('../../../lib/external-integration/constants');
 const { SYSTEM_VARIABLE_NAMES } = require('../../../utils/constants');
-const { GLADYS_PLUS_PROVIDER, TTS_AUDIO_TTL_MS, TTS_AUDIO_MAX_ENTRIES } = require('../../../lib/tts/constants');
+const { TTS_AUDIO_TTL_MS, TTS_AUDIO_MAX_ENTRIES } = require('../../../lib/tts/constants');
 
 describe('tts.getSpeechUrl', () => {
-  it('should dispatch to Gladys Plus by default (no variable set)', async () => {
-    const { tts, gateway } = buildTts();
-    const result = await tts.getSpeechUrl({ text: 'Bonjour !' });
-    expect(result).to.deep.equal({ url: 'https://plus.test/audio.mp3', provider: GLADYS_PLUS_PROVIDER });
-    assert.calledWith(gateway.getTTSApiUrl, { text: 'Bonjour !' });
-  });
-
-  it('should return a null url on an empty Gladys Plus response', async () => {
-    const { tts } = buildTts({ gateway: { getTTSApiUrl: fake.resolves({}) } });
-    const result = await tts.getSpeechUrl({ text: 'Bonjour !' });
-    expect(result).to.deep.equal({ url: null, provider: GLADYS_PLUS_PROVIDER });
+  it('should throw NO_TTS_PROVIDER when no provider is available', async () => {
+    const { tts } = buildTts();
+    await expect(tts.getSpeechUrl({ text: 'Bonjour !' })).to.be.rejectedWith(NotFoundError, 'NO_TTS_PROVIDER');
   });
 
   it('should synthesize through the active provider and mint a LAN audio URL', async () => {

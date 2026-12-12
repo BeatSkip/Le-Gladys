@@ -15,7 +15,7 @@ const {
 const SceneManager = require('../../../lib/scene');
 const StateManager = require('../../../lib/state');
 const { NotFoundError, ServiceNotConfiguredError, BadParameters, AbortScene } = require('../../../utils/coreErrors');
-const { Error402, Error403, Error429 } = require('../../../utils/httpErrors');
+const { Error429 } = require('../../../utils/httpErrors');
 
 const event = new EventEmitter();
 
@@ -514,7 +514,6 @@ describe('scene.executeSingleAction, a text to read out loud on a device', () =>
     };
     sceneManager = new SceneManager(stateManager, eventFake, device);
     sceneManager.tts = tts;
-    sceneManager.gateway = { getStatus: fake.resolves({ configured: true }) };
   });
 
   it('should send the clip of the text, said in the language of its author, to the device (feature selector)', async () => {
@@ -589,19 +588,14 @@ describe('scene.executeSingleAction, a text to read out loud on a device', () =>
       activeProvider: 'tts-piper',
     },
     {
-      name: 'a voice integration throws what Gladys Plus would',
-      getSpeechUrl: fake.rejects(new Error429('Too many requests')),
-      activeProvider: 'tts-piper',
-    },
-    {
-      name: 'Gladys Plus fails otherwise',
+      name: 'the voice provider fails otherwise',
       getSpeechUrl: fake.rejects(new Error('socket hang up')),
-      activeProvider: 'gladys-plus',
+      activeProvider: 'mistral',
     },
     {
-      name: 'Gladys Plus gives no URL',
-      getSpeechUrl: fake.resolves({ url: null, provider: 'gladys-plus' }),
-      activeProvider: 'gladys-plus',
+      name: 'the voice provider gives no URL',
+      getSpeechUrl: fake.resolves({ url: null, provider: 'mistral' }),
+      activeProvider: 'mistral',
     },
   ].forEach(({ name, getSpeechUrl, activeProvider }) => {
     it(`should tell the user that the voice is not available when ${name}`, async () => {
@@ -628,27 +622,24 @@ describe('scene.executeSingleAction, a text to read out loud on a device', () =>
   });
 
   [
-    { error: new Error402('Payment required'), cause: DEVICE_SET_VALUE_ERROR_CAUSES.VOICE_SUBSCRIPTION_REQUIRED },
-    { error: new Error403('Forbidden'), cause: DEVICE_SET_VALUE_ERROR_CAUSES.VOICE_SUBSCRIPTION_REQUIRED },
-    { error: new Error429('Too many requests'), cause: DEVICE_SET_VALUE_ERROR_CAUSES.VOICE_QUOTA_REACHED },
-  ].forEach(({ error, cause }) => {
-    it(`should tell the user what to do when Gladys Plus is the voice and answers ${error.status}`, async () => {
+    {
+      name: 'no voice is configured',
+      error: new NotFoundError('NO_TTS_PROVIDER'),
+      cause: DEVICE_SET_VALUE_ERROR_CAUSES.VOICE_NOT_CONFIGURED,
+    },
+    {
+      name: 'the voice provider is rate limited',
+      error: new Error429('Too many requests'),
+      cause: DEVICE_SET_VALUE_ERROR_CAUSES.VOICE_QUOTA_REACHED,
+    },
+  ].forEach(({ name, error, cause }) => {
+    it(`should tell the user what to do when ${name}`, async () => {
       tts.getSpeechUrl = fake.rejects(error);
-      tts.getActiveProvider = fake.resolves('gladys-plus');
+      tts.getActiveProvider = fake.resolves('mistral');
       await sceneManager.executeSingleAction({ ...command, value: 'Hello' });
       assert.notCalled(device.setValue);
       expect(causesSentToTheUser()).to.deep.equal([cause]);
     });
-  });
-
-  it('should tell the user what to do when Gladys Plus is the voice of an instance not linked to it', async () => {
-    // what the call to Gladys Plus throws without an account
-    tts.getSpeechUrl = fake.rejects(new Error('Request failed with status code 401'));
-    tts.getActiveProvider = fake.resolves('gladys-plus');
-    sceneManager.gateway.getStatus = fake.resolves({ configured: false });
-    await sceneManager.executeSingleAction({ ...command, value: 'Hello' });
-    assert.notCalled(device.setValue);
-    expect(causesSentToTheUser()).to.deep.equal([DEVICE_SET_VALUE_ERROR_CAUSES.VOICE_SUBSCRIPTION_REQUIRED]);
   });
 
   it('should tell the user that the device is unreachable when it could not play the clip', async () => {

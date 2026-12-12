@@ -130,7 +130,7 @@ async function exportStatesToCsv(deviceFeatureSelectors, startAt, endAt, { maxSt
   const featuresById = new Map(deviceFeatures.map((deviceFeature) => [deviceFeature.id, deviceFeature]));
 
   // The chunk size stays bounded whatever the caller asks: the chunk is what
-  // keeps the memory of the server (and of a gateway payload) small.
+  // keeps the memory of the server small.
   const requestedMaxStates = Number.isFinite(maxStates) ? Math.floor(maxStates) : this.MAX_STATES_PER_CSV_EXPORT_CHUNK;
   const limit = Math.min(Math.max(requestedMaxStates, 1), this.MAX_STATES_PER_CSV_EXPORT_CHUNK);
 

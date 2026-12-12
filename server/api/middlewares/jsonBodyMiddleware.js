@@ -28,10 +28,23 @@ const HOST_API_JSON_BODY_LIMIT = '20mb';
 // unauthenticated caller never gets the core to buffer that much.
 const DASHBOARD_ASSET_PREFIX = '/api/v1/dashboard_asset/';
 const LARGE_JSON_BODY_LIMIT = '6mb';
+// Mistral: an electricity bill to read (largeJsonBody) and the documents of
+// the house library (manuals, up to MAX_DOCUMENT_SIZE_BYTES = 50 MB, ~67 MB
+// once base64-encoded). Admin routes, parsed per route behind authentication.
+const MISTRAL_UPLOAD_PREFIXES = ['/api/v1/service/mistral/documents', '/api/v1/service/mistral/ocr/'];
+const DOCUMENT_JSON_BODY_LIMIT = '70mb';
+
+// public inbound webhooks of external integrations: any content type, read
+// raw per route (see webhookBodyMiddleware), bounded like the integration
+// contract (MAX_WEBHOOK_BODY_BYTES)
+const WEBHOOK_PREFIX = '/api/v1/webhook/';
+const WEBHOOK_BODY_LIMIT = '256kb';
 
 const defaultJsonBodyParser = express.json({ limit: DEFAULT_JSON_BODY_LIMIT });
+const webhookRawBodyParser = express.raw({ type: () => true, limit: WEBHOOK_BODY_LIMIT });
 const hostApiJsonBodyParser = express.json({ limit: HOST_API_JSON_BODY_LIMIT });
 const largeJsonBodyParser = express.json({ limit: LARGE_JSON_BODY_LIMIT });
+const documentJsonBodyParser = express.json({ limit: DOCUMENT_JSON_BODY_LIMIT });
 
 /**
  * @description Parse the JSON body of the routes serving the frontend. The
@@ -51,10 +64,42 @@ function jsonBodyMiddleware(req, res, next) {
     return next();
   }
   // Parsed per route behind authentication with the bigger bound (see largeJsonBodyMiddleware)
-  if (req.path.startsWith(DASHBOARD_ASSET_PREFIX)) {
+  if (req.path.startsWith(DASHBOARD_ASSET_PREFIX) || req.path.startsWith(WEBHOOK_PREFIX)) {
+    return next();
+  }
+  if (MISTRAL_UPLOAD_PREFIXES.some((prefix) => req.path.startsWith(prefix))) {
     return next();
   }
   return defaultJsonBodyParser(req, res, next);
+}
+
+/**
+ * @description Read the body of a public webhook call as text (JSON bodies
+ * are parsed), whatever its content type.
+ * @param {object} req - Express request.
+ * @param {object} res - Express response.
+ * @param {Function} next - Express next middleware.
+ * @example
+ * router.post('/api/v1/webhook/...', webhookBodyMiddleware, controller);
+ */
+function webhookBodyMiddleware(req, res, next) {
+  webhookRawBodyParser(req, res, (err) => {
+    if (err) {
+      next(err);
+      return;
+    }
+    const text = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : '';
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    req.body = text;
+    if (contentType.includes('json') && text) {
+      try {
+        req.body = JSON.parse(text);
+      } catch (e) {
+        // not JSON after all: relayed as text
+      }
+    }
+    next();
+  });
 }
 
 /**
@@ -71,6 +116,20 @@ function jsonBodyMiddleware(req, res, next) {
  */
 function largeJsonBodyMiddleware(req, res, next) {
   return largeJsonBodyParser(req, res, next);
+}
+
+/**
+ * @description Parse the JSON body of the routes flagged documentJsonBody
+ * (documents of the Mistral house library). Mounted after authentication.
+ * @param {object} req - Express request.
+ * @param {object} res - Express response.
+ * @param {Function} next - Express next middleware.
+ * @returns {any} The result of the JSON body parser.
+ * @example
+ * router.post(path, authMiddleware, documentJsonBodyMiddleware, controller);
+ */
+function documentJsonBodyMiddleware(req, res, next) {
+  return documentJsonBodyParser(req, res, next);
 }
 
 /**
@@ -93,4 +152,6 @@ module.exports = {
   jsonBodyMiddleware,
   integrationHostJsonBodyMiddleware,
   largeJsonBodyMiddleware,
+  documentJsonBodyMiddleware,
+  webhookBodyMiddleware,
 };

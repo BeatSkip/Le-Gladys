@@ -248,9 +248,9 @@ describe('Dashboard Devices Box: a text to read out loud', () => {
     sendButton().should('not.be.disabled');
   });
 
-  it('Should say what to do when the voice of Gladys Plus needs a subscription or reached its quota', () => {
+  it('Should say what to do when no voice is configured or the voice quota is reached', () => {
     [
-      ['voice-subscription-required', i18n.setValueError.voiceSubscriptionRequired],
+      ['voice-not-configured', i18n.setValueError.voiceNotConfigured],
       ['voice-quota-reached', i18n.setValueError.voiceQuotaReached]
     ].forEach(([cause, sentence]) => {
       openSheet();

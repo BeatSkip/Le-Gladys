@@ -90,7 +90,7 @@ class MusicPlayNotificationDeviceFeature extends Component {
     this.textsOnTheirWay = [...this.textsOnTheirWay.slice(1 - MAX_TEXTS_ON_THEIR_WAY), text];
     this.setState({ open: false, text: '', sent: false });
     const sent = await this.props.updateValue(this.props.deviceFeature, text, { speak: true });
-    // the failure can be known already: Gladys Plus refuses at once
+    // the failure can be known already: the speech provider refuses at once
     if (sent === true && this.textsOnTheirWay.includes(text)) {
       this.setState(({ toastKey }) => ({ sent: true, toastKey: toastKey + 1 }));
     }

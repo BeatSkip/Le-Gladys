@@ -39,15 +39,12 @@ describe('TTS API', () => {
   });
 
   describe('GET /api/v1/tts/provider', () => {
-    it('should return the default configuration', async () => {
+    it('should return an empty configuration without any provider', async () => {
       const res = await authenticatedRequest
         .get('/api/v1/tts/provider')
         .expect('Content-Type', /json/)
         .expect(200);
-      expect(res.body).to.deep.equal({
-        active: 'gladys-plus',
-        providers: [{ provider: 'gladys-plus', name: 'Gladys Plus' }],
-      });
+      expect(res.body).to.deep.equal({ active: null, providers: [] });
     });
 
     it('should list registered TTS provider services, readable by a non-admin', async () => {
@@ -58,7 +55,6 @@ describe('TTS API', () => {
         .expect('Content-Type', /json/)
         .expect(200);
       expect(res.body.providers).to.deep.equal([
-        { provider: 'gladys-plus', name: 'Gladys Plus' },
         // no installed t_service row in this test: raw selector fallback
         { provider: 'ext-piper-tts', name: 'ext-piper-tts', selector: 'ext-piper-tts', status: null },
       ]);
@@ -89,7 +85,7 @@ describe('TTS API', () => {
       await seedNonAdminUser();
       await nonAdminRequest
         .post('/api/v1/tts/provider')
-        .send({ provider: 'gladys-plus' })
+        .send({ provider: 'ext-piper-tts' })
         .expect(403);
     });
   });

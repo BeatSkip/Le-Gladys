@@ -1,4 +1,3 @@
-module.exports.alexa = require('./alexa');
 module.exports.example = require('./example');
 module.exports.caldav = require('./caldav');
 module.exports.callmebot = require('./callmebot');
@@ -18,7 +17,6 @@ module.exports.bluetooth = require('./bluetooth');
 module.exports.ewelink = require('./ewelink');
 module.exports['tp-link'] = require('./tp-link');
 module.exports.zigbee2mqtt = require('./zigbee2mqtt');
-module.exports['google-actions'] = require('./google-actions');
 module.exports.homekit = require('./homekit');
 module.exports.broadlink = require('./broadlink');
 module.exports['lan-manager'] = require('./lan-manager');
@@ -37,3 +35,4 @@ module.exports.airplay = require('./airplay');
 module.exports['free-mobile'] = require('./free-mobile');
 module.exports.mcp = require('./mcp');
 module.exports.thermostat = require('./thermostat');
+module.exports.mistral = require('./mistral');

@@ -1,8 +1,5 @@
 const { Error400 } = require('../../utils/httpErrors');
 
-/** @description JSON body flag when audio is sent through the Gladys Gateway WebSocket. */
-const GLADYS_GATEWAY_BINARY_BODY = 'gladys_binary_body';
-
 /**
  * @description Read raw audio from the request body.
  * @param {object} req - Express request.
@@ -14,16 +11,6 @@ function getAudioBufferFromRequest(req) {
   if (Buffer.isBuffer(req.body) && req.body.length > 0) {
     return req.body;
   }
-
-  if (
-    req.body &&
-    req.body[GLADYS_GATEWAY_BINARY_BODY] === true &&
-    typeof req.body.data === 'string' &&
-    req.body.data.length > 0
-  ) {
-    return Buffer.from(req.body.data, 'base64');
-  }
-
   throw new Error400('Missing audio body');
 }
 
@@ -53,17 +40,13 @@ function normalizeAudioContentType(raw) {
 }
 
 /**
- * @description Read audio Content-Type from the request (forwarded to Gladys Plus STT).
+ * @description Read audio Content-Type from the request (forwarded to the STT provider).
  * @param {object} req - Express request.
  * @returns {string} MIME type for the audio body.
  * @example
  * getAudioContentTypeFromRequest(req);
  */
 function getAudioContentTypeFromRequest(req) {
-  if (req.body && req.body[GLADYS_GATEWAY_BINARY_BODY] === true && req.body.content_type) {
-    return normalizeAudioContentType(req.body.content_type);
-  }
-
   const raw = req.headers && req.headers['content-type'];
   return normalizeAudioContentType(raw);
 }
@@ -72,5 +55,4 @@ module.exports = {
   getAudioBufferFromRequest,
   getAudioContentTypeFromRequest,
   DEFAULT_AUDIO_CONTENT_TYPE,
-  GLADYS_GATEWAY_BINARY_BODY,
 };

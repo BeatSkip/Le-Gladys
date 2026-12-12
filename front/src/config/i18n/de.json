@@ -138,8 +138,8 @@
       "notConfigured": "Der Befehl wurde nicht an „{{name}}“ gesendet: Die Integration ist nicht konfiguriert oder nicht verbunden.",
       "refused": "Der an „{{name}}“ gesendete Befehl wurde abgelehnt.",
       "voiceUnavailable": "„{{name}}“ konnte die Durchsage nicht machen: Die Stimme von Gladys ist nicht verfügbar.",
-      "voiceSubscriptionRequired": "„{{name}}“ konnte die Durchsage nicht machen: Die Stimme von Gladys Plus erfordert ein Abonnement. Sie können in der Integration Künstliche Intelligenz eine andere Stimme wählen.",
-      "voiceQuotaReached": "„{{name}}“ konnte die Durchsage nicht machen: Die Stimme von Gladys Plus hat ihr Kontingent erreicht. Versuchen Sie es später erneut.",
+      "voiceNotConfigured": "„{{name}}“ konnte die Ansage nicht machen: Es ist kein Sprach-Anbieter eingerichtet. Wählen Sie einen in den KI-Einstellungen.",
+      "voiceQuotaReached": "„{{name}}“ konnte die Ansage nicht machen: Der Sprach-Anbieter hat sein Kontingent erschöpft. Versuchen Sie es später erneut.",
       "textKept": "Ihr Text wartet unter „Durchsage…“.",
       "notFound": "Der Befehl wurde nicht gesendet: Dieses Gerät oder seine Integration existiert in Gladys nicht mehr.",
       "gladysUnreachable": "Gladys ist nicht erreichbar: Der Befehl wurde möglicherweise nicht gesendet.",
@@ -231,7 +231,6 @@
     "houseStep": "Zuhause konfigurieren",
     "success": "Fertig!",
     "cardTitle": "Mit deinem Account anmelden",
-    "loginWithGladysGatewayButton": "Mit Gladys Gateway anmelden",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "Gib deine E-Mail-Adresse ein",
     "passwordLabel": "Passwort",
@@ -263,7 +262,7 @@
   "signup": {
     "mobile": {
       "welcomeLead": "Gladys ist ein Assistent für Ihr Zuhause, der Ihre Privatsphäre respektiert. Die Einrichtung dauert etwa zwei Minuten.",
-      "restoreHint": "Bereits Gladys-Plus-Nutzer? Stellen Sie eine frühere Installation wieder her.",
+      "restoreHint": "Sie haben bereits eine Sicherung einer früheren Installation? Stellen Sie sie wieder her.",
       "distanceKilometers": "Kilometer",
       "distanceMiles": "Meilen",
       "historyHelp": "Wie lange Gladys die Werte Ihrer Sensoren aufbewahrt. Sie können es später in den Einstellungen ändern.",
@@ -272,8 +271,7 @@
       "savePreferencesError": "Ihre Einstellungen konnten nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "restoreTitle": "Backup wiederherstellen",
       "restoreConfirmTitle": "Dieses Backup wiederherstellen?",
-      "restoreConfirmText": "Gladys startet mit den Daten dieses Backups neu. Das kann einige Minuten dauern.",
-      "backupKeyHelp": "Der Schlüssel, den Sie bei der Einrichtung von Gladys Plus auf Ihrer früheren Installation erhalten haben."
+      "restoreConfirmText": "Gladys startet mit den Daten dieses Backups neu. Das kann einige Minuten dauern."
     },
     "welcome": {
       "title": "Willkommen bei Gladys!",
@@ -281,9 +279,8 @@
       "introTimeToCreateAccount": "Nun ist an der Zeit, einen lokalen Account für dein Gladys zu erstellen.",
       "introDontWorryLocal": "Sei unbesorgt: Gladys ist vollständig selbst gehostet und alle von dir eingegebenen Daten werden ausschließlich in der lokalen Datenbank von Gladys gesichert.",
       "introInCaseOfIssues": "Falls Probleme bei der Installation von Gladys auftreten, schaue in unsere <a href=\"https://gladysassistant.com/docs\" target=\"_blank\" rel=\"noopener noreferrer\">Dokumentation</a> (Englisch) oder stelle eine Frage in der <a href=\"https://community.gladysassistant.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Gladys-Community</a> (Englisch).",
-      "introReadMoreGladysGateway": "Erfahre mehr über <a href=\"https://gladysassistant.com/plus\" target=\"_blank\" rel=\"noopener noreferrer\">Gladys Plus.</a>",
-      "buttonCreateAccountGladysGateway": "Gladys-Plus-Backup wiederherstellen",
-      "buttonCreateAccountWithEmail": "Lokalen Account erstellen"
+      "buttonCreateAccountWithEmail": "Lokalen Account erstellen",
+      "buttonRestoreBackup": "Eine Sicherung wiederherstellen"
     },
     "createLocalAccount": {
       "title": "Erstelle deinen lokalen Gladys-Account",
@@ -327,35 +324,6 @@
       "emailAlreadyExistError": "Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.",
       "selectorAlreadyExistError": "Ein Benutzer mit diesem Vornamen existiert bereits.",
       "createAccountButton": "Account erstellen"
-    },
-    "restoreBackupSetBackupKey": {
-      "title": "Gib deinen Backup-Schlüssel ein",
-      "description": "Da Gladys-Plus-Backups Ende-zu-Ende-verschlüsselt sind, benötigen wir deinen Backup-Schlüssel. Deine lokale Instanz kann das Backup nur mit diesem Backup-Schlüssel entschlüsseln.",
-      "backupKeyLabel": "Backup-Schlüssel",
-      "backupKeyPlaceholder": "Gib deinen Backup-Schlüssel ein",
-      "cancelButton": "Abbrechen",
-      "saveButton": "Backup-Schlüssel speichern",
-      "error": "Der Backup-Schlüssel konnte nicht gespeichert werden. Bitte überprüfe, ob deine Instanz mit dem Internet verbunden ist, und versuche es erneut."
-    },
-    "restoreBackupInProgress": {
-      "title": "Wiederherstellung läuft …",
-      "description": "Am Ende des Wiederherstellungsprozesses wird Gladys automatisch neu gestartet.",
-      "errored": "Backup-Wiederherstellung fehlgeschlagen. Möglicherweise ist der Wiederherstellungsschlüssel ungültig.",
-      "erroredHelp": "Wenn du dein Backup nicht wiederherstellen kannst, kannst du jetzt ein lokales Konto erstellen, Gladys Plus später in den Einstellungen verbinden und dein Backup dann wiederherstellen.",
-      "updateRestoreKeyButton": "Wiederherstellungsschlüssel aktualisieren",
-      "createLocalAccountButton": "Lokales Konto erstellen"
-    },
-    "gatewayBackup": {
-      "title": "Wähle ein Backup aus",
-      "description": "Wähle in der Liste das Backup aus, das du wiederherstellen möchtest.",
-      "changeKeyButton": "Backup-Schlüssel ändern",
-      "refreshButton": "Aktualisieren",
-      "noBackupsFound": "Auf diesem Gladys-Plus-Konto wurden keine Backups gefunden.",
-      "error": "Deine Backups konnten nicht abgerufen werden. Bitte überprüfe, ob deine Instanz mit dem Internet verbunden ist, und versuche es erneut."
-    },
-    "restoreLocalAccountAlternative": {
-      "text": "Du kannst auch jetzt ein lokales Konto erstellen, Gladys Plus später in den Einstellungen verbinden und dein Backup dann wiederherstellen.",
-      "linkText": "Lokales Konto erstellen"
     },
     "preferences": {
       "title": "Deine Einstellungen",
@@ -427,6 +395,10 @@
       "openSourceText": "Gladys ist 100 % <a href=\"https://github.com/GladysAssistant/Gladys\" target=\"_blank\" rel=\"noopener noreferrer\">Open Source</a> und offen für Entwicklungen: Baue eigene Integrationen, bring deine Ideen ein, werde Teil der <a href=\"https://community.gladysassistant.com\" target=\"_blank\" rel=\"noopener noreferrer\">Community</a>.",
       "closing": "Wir sind gespannt, was du mit Gladys machen wirst!",
       "goToDashboardButton": "Zum Dashboard gehen"
+    },
+    "restore": {
+      "title": "Eine Sicherung wiederherstellen",
+      "description": "Ein Gladys auf diese Maschine umziehen: Laden Sie ein Archiv hoch, das Sie auf der Sicherungsseite der anderen Instanz heruntergeladen haben, und melden Sie sich dann mit den enthaltenen Konten an."
     }
   },
   "dashboard": {
@@ -457,12 +429,9 @@
     "editDashboardSaveButton": "Sichern",
     "editDashboardSavedButton": "Gesichert",
     "editDashboardDoneButton": "Fertig",
-    "gatewayInstanceNotFoundError": "Dein Gladys ist nicht mit dem Gladys Gateway verbunden",
     "loadError": "Das Dashboard konnte nicht geladen werden.",
     "tabletModeParamError": "Der Tablet-Modus konnte nicht aktiviert werden: Kein Zuhause entspricht „{{value}}“ im URL-Parameter ?tablet_mode_house=. Verwende die im Menü „Tablet-Modus“ angezeigte URL.",
     "tabletModeActivationError": "Der Tablet-Modus konnte wegen eines Netzwerk- oder Serverfehlers nicht aktiviert werden. Lade die Seite neu, um es erneut zu versuchen.",
-    "gatewayRecoveryCodesMissing": "Dein Gladys Plus Konto hat keine Wiederherstellungscodes: Wenn du den Zugriff auf deine Zwei-Faktor-App verlierst, kannst du dich nicht mehr anmelden. Erzeuge sie und bewahre sie an einem sicheren Ort auf.",
-    "gatewayRecoveryCodesMissingButton": "Meine Wiederherstellungscodes erhalten",
     "editDashboardNameLabel": "Name",
     "editDashboardVisibility": "Sichtbarkeit",
     "editDashboardVisibilityDescription": "Öffentliche Dashboards sind für alle Mitglieder der Gladys-Installation sichtbar.",
@@ -683,7 +652,6 @@
         "editBoxNamePlaceholder": "Name der Box",
         "latencyBoxName": "Latenz",
         "latencyBoxDescription": "Je niedriger die Latenz, die du auswählst, desto schneller wird der Livestream starten. Um jedoch eine niedrige Latenz zu haben, benötigst du eine sehr schnelle Internetverbindung mit einem Mindest-Ping, da das Video sonst ruckelig wird. Wir empfehlen mittlere oder niedrige Latenz.",
-        "upgradeGladysPlusPlanError": "Die Kameraübertragung ist in deinem Gladys-Plus-Plan nicht enthalten. Du musst ihn in unter Einstellungen -> Abrechnung aktualisieren.",
         "liveStartError": "Beim Starten dieses Livestreams ist ein Fehler aufgetreten. Bist du sicher, dass die URL deiner Kamera ein Video-Feed und kein Bild ist?",
         "notNotSupportedBrowser": "Dieser Browser wird nicht unterstützt. Um eine End-to-End-Verschlüsselung dieses Videostreams zu ermöglichen, verwenden wir die MediaSource-API, die in diesem Browser möglicherweise nicht unterstützt wird. Wir empfehlen Ihnen Firefox, Safari oder einen auf Chromium basierenden Browser.",
         "tooManyRequests": "Du hast dein monatliches Videobandbreitenlimit erreicht. Kontaktiere uns per E-Mail oder im Forum, um mehr Bandbreite zu erhalten!",
@@ -859,7 +827,7 @@
         }
       },
       "photo": {
-        "description": "Zeige ein oder mehrere Fotos auf deinem Dashboard an. Bilder werden von deiner Gladys-Instanz geladen (nicht vom Browser), sodass Fotos auf einem lokalen NAS auch per Gladys Plus aus der Ferne funktionieren.",
+        "description": "Zeigen Sie ein oder mehrere Fotos auf Ihrem Dashboard an. Die Bilder werden von Ihrer Gladys-Instanz geladen (nicht von Ihrem Browser), daher funktionieren Fotos auf einem lokalen NAS auch von außerhalb Ihres Netzwerks.",
         "editNameLabel": "Widget-Name (optional)",
         "editNamePlaceholder": "z. B. Sommerurlaub 2025",
         "photosLabel": "Fotos",
@@ -1011,17 +979,28 @@
         "speaking": "Antwort...",
         "transcriptionLabel": "Sie sagten",
         "responseLabel": "Antwort",
-        "error": "Ein Fehler ist aufgetreten. Prüfen Sie, ob Gladys Plus verbunden ist.",
-        "errorInsecureContext": "Das Mikrofon erfordert eine sichere Verbindung. Öffnen Sie Gladys über Gladys Plus unter <a href=\"https://plus.gladysassistant.com\" target=\"_blank\" rel=\"noopener noreferrer\">plus.gladysassistant.com</a>.",
+        "error": "Etwas ist schiefgelaufen. Prüfen Sie, ob ein KI-Anbieter und ein Sprach-Anbieter eingerichtet sind.",
+        "errorInsecureContext": "Das Mikrofon braucht eine sichere Verbindung (HTTPS). Öffnen Sie Gladys über seine öffentliche HTTPS-Adresse statt über seine lokale IP.",
         "errorPermissionDenied": "Erlauben Sie Safari den Mikrofonzugriff unter Einstellungen > Safari > Mikrofon.",
         "errorNotSupported": "Sprachaufnahme ist in diesem Browser nicht verfügbar.",
         "errorNoMicrophone": "Kein Mikrofon erkannt. Schließen Sie eines an oder aktivieren Sie es in den Systemeinstellungen.",
         "errorMicrophoneUnavailable": "Das Mikrofon ist nicht verfügbar. Prüfen Sie, ob es von einer anderen App verwendet wird.",
         "errorNoSpeech": "Keine Stimme erkannt. Prüfen Sie, ob Ihr Mikrofon aktiviert ist, und versuchen Sie es erneut.",
         "errorNoTranscription": "Ich habe Ihre Nachricht nicht verstanden. Sprechen Sie näher ans Mikrofon und versuchen Sie es erneut.",
-        "errorPaymentRequired": "Dein Gladys-Plus-Abonnement ist ausgesetzt: Eine Zahlung ist erforderlich. Der Sprachassistent ist bis zur Zahlung pausiert.",
-        "configDescription": "Dieses Widget nutzt Gladys Plus für Spracherkennung, KI und Sprachausgabe. Verbinden Sie Ihre Instanz mit Gladys Plus, um es zu nutzen.",
-        "plusRequiredHint": "Gladys Plus verbinden, um das Mikrofon zu aktivieren."
+        "configDescription": "Dieses Widget transkribiert Ihre Sprache, fragt die KI und liest die Antwort vor, über die auf dieser Instanz eingerichteten Anbieter.",
+        "liveBadge": "Live-Gespräch",
+        "modeLabel": "Modus",
+        "modeConversation": "Live-Gespräch",
+        "modePushToTalk": "Push-to-talk",
+        "modeHelp": "Im Live-Gespräch bleibt das Mikrofon offen und der Mistral-Sprachagent antwortet, während Sie sprechen. Bei Push-to-talk wird eine Frage aufgenommen und dann die Antwort abgespielt.",
+        "roomLabel": "Raum",
+        "roomHelp": "Der Raum, auf den sich die Sprachbefehle beziehen.",
+        "notConfiguredHint": "Es ist kein Sprach-Anbieter eingerichtet.",
+        "configureLink": "Die Stimme einrichten",
+        "errorNotConfigured": "Der Sprachagent braucht einen Mistral-API-Schlüssel: Fügen Sie ihn in den KI-Einstellungen hinzu.",
+        "errorConversationEnded": "Das Gespräch ist beendet. Starten Sie ein neues.",
+        "startConversation": "Gespräch starten",
+        "endConversation": "Gespräch beenden"
       },
       "chips": {
         "editDescription": "Eine kompakte Leiste mit Status-Chips. Chips hinzufügen und auswählen, was jeder anzeigt.",
@@ -1220,7 +1199,6 @@
   },
   "integration": {
     "tags": {
-      "gladysPlus": "Gladys Plus",
       "cloud": "Cloud",
       "local": "Lokal",
       "external": "Community",
@@ -1290,10 +1268,6 @@
         "stale": "Gladys konnte den Store nicht erreichen: Dies ist weiterhin der zwischengespeicherte Katalog.",
         "error": "Der Katalog konnte nicht aktualisiert werden. Überprüfe deine Internetverbindung."
       },
-      "gatewayBanner": {
-        "title": "Dein Gerät ist nicht in der Liste?",
-        "description": "Viele Geräte können über <a href=\"/dashboard/integration/device/matter\">Matter</a> (Universalprotokoll) verbunden werden. Dein Gerät kann auch von einer externen <b>Community-Integration</b> unterstützt werden: Jeder kann eine erstellen und im Store veröffentlichen, sie erscheint dann in dieser Liste. Siehe die <a href=\"https://gladysassistant.com/docs/dev/external-integrations/\" target=\"_blank\" rel=\"noopener noreferrer\">Dokumentation zu externen Integrationen</a>."
-      },
       "orderDirNewest": "Neueste zuerst",
       "orderDirUpdated": "Zuletzt aktualisiert",
       "clearFilters": "Filter zurücksetzen",
@@ -1352,7 +1326,7 @@
       },
       "config": {
         "aiProviderActive": "Diese Integration ist der KI-Anbieter des Assistenten: Die Unterhaltungen mit dem Assistenten werden an sie gesendet.",
-        "aiProviderInactive": "Diese Integration ist installiert, aber der Assistent verwendet sie noch nicht: Wählen Sie sie als KI-Anbieter der Instanz aus, damit der Chat, die „KI fragen“-Aktionen der Szenen und der Wochenrückblick über sie statt über Gladys Plus laufen.",
+        "aiProviderInactive": "Diese Integration ist installiert, wird vom Assistenten aber noch nicht verwendet: Wählen Sie sie als KI-Anbieter der Instanz, um Chat, die Szenenaktionen „KI fragen“ und die wöchentliche Zusammenfassung darüber laufen zu lassen.",
         "aiProviderUseButton": "Als KI-Anbieter verwenden",
         "aiProviderSettingsLink": "KI-Einstellungen öffnen",
         "aiProviderError": "Der KI-Anbieter der Instanz konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
@@ -1448,8 +1422,8 @@
         "uninstallWarning": "Bist du sicher, dass du diese Integration deinstallieren möchtest? Ihr Container und ihre Konfiguration werden entfernt. Von dieser Integration erstellte Geräte bleiben in Gladys, bis du sie löschst.",
         "uninstallCalendarWarning": "Bist du sicher, dass du diese Integration deinstallieren möchtest? Ihr Container und ihre Konfiguration werden entfernt, und die von ihr erstellten Kalender werden mit ihren Terminen gelöscht, für alle Benutzer des Haushalts – nicht nur deine.",
         "uninstallEnergyWarning": "Diese Integration berechnet die Kosten von Energieverträgen selbst: Die von ihr berechneten Verträge werden nach der Deinstallation nicht mehr berechnet (ihre bestehenden Kosten bleiben erhalten).",
-        "uninstallAiProviderWarning": "Diese Integration ist der KI-Anbieter des Assistenten: Nach der Deinstallation wechselt der Assistent zurück zu Gladys Plus (oder antwortet ohne Gladys Plus nicht mehr, bis ein Anbieter verfügbar ist).",
-        "uninstallAiProviderUnknownWarning": "Gladys konnte nicht prüfen, ob diese Integration der KI-Anbieter des Assistenten ist: Falls ja, wechselt der Assistent nach der Deinstallation zurück zu Gladys Plus (oder antwortet ohne Gladys Plus nicht mehr, bis ein Anbieter verfügbar ist).",
+        "uninstallAiProviderWarning": "Diese Integration ist der KI-Anbieter des Assistenten: Nach der Deinstallation beantwortet der Assistent keine KI-Anfragen mehr, bis ein anderer Anbieter gewählt ist.",
+        "uninstallAiProviderUnknownWarning": "Gladys konnte nicht prüfen, ob diese Integration der KI-Anbieter des Assistenten ist: Ist sie es, beantwortet der Assistent nach der Deinstallation keine KI-Anfragen mehr, bis ein anderer Anbieter gewählt ist.",
         "uninstallAiProviderCheckingWarning": "Es wird geprüft, ob diese Integration der KI-Anbieter des Assistenten ist …",
         "confirmUninstallButton": "Ja, deinstallieren",
         "cancelUninstallButton": "Abbrechen",
@@ -1556,8 +1530,8 @@
         "documentationLink": "Dokumentation",
         "duplicateWarningTitle": "Eine andere Instanz ist bereits installiert",
         "duplicateWarningText": "„{name}“ scheint eine weitere Instanz dieser Integration zu sein. Zwei Instanzen können sich um dasselbe Cloud-Konto oder dieselben Geräte streiten — stoppen Sie die bestehende Instanz während Ihrer Tests. Die Installation ist dennoch möglich (z. B. eine Dev-Version neben der Produktion).",
-        "webhooksTitle": "Internet-Webhooks (Gladys Plus)",
-        "webhooksText": "Diese Integration kann die folgenden Ereignisse aus dem Internet über das Gladys-Plus-Relais empfangen (erfordert ein Gladys-Plus-Abonnement und einen Open-API-Schlüssel).",
+        "webhooksTitle": "Internet-Webhooks",
+        "webhooksText": "Diese Integration kann die folgenden Ereignisse aus dem Internet über die öffentliche URL Ihrer Instanz empfangen (ein Open-API-Schlüssel ist erforderlich).",
         "notificationWarningText": "Diese Integration ist ein Benachrichtigungskanal: Sie kann Ihnen Nachrichten senden, aber niemals Nachrichten empfangen oder in Ihrem Namen handeln (serverseitige Garantie).",
         "weatherInfoText": "Diese Integration ist ein Wetteranbieter: Nach der Installation liefert sie das in Gladys angezeigte Wetter (Dashboard-Widget und Assistent).",
         "calendarInfoText": "Diese Integration ist ein Kalenderanbieter: Nach der Installation erstellt sie Kalender und Termine in Gladys für die Benutzer, die sie mit ihrem eigenen Konto aktivieren.",
@@ -1645,15 +1619,17 @@
         }
       },
       "webhooks": {
-        "title": "Gladys-Plus-Webhooks",
-        "plusRequiredText": "Diese Integration kann Ereignisse aus dem Internet über Gladys Plus empfangen. Verknüpfen Sie Ihr Gladys-Plus-Konto in den Einstellungen, um Webhooks zu aktivieren; andernfalls arbeitet die Integration nur im Abfragemodus.",
-        "explanationText": "Erstellen Sie einen Open-API-Schlüssel in Gladys Plus (Einstellungen → Open API) und fügen Sie ihn hier ein. Gladys erstellt die Webhook-URLs und die Integration registriert sie beim Drittanbieterdienst.",
-        "openApiKeyLabel": "Gladys-Plus-Open-API-Schlüssel",
+        "title": "Webhooks",
+        "explanationText": "Erzeugen Sie hier einen Open-API-Schlüssel und fügen Sie ihn ein: Gladys baut die Webhook-URLs aus der öffentlichen URL der Instanz und die Integration registriert sie beim Drittanbieter.",
+        "openApiKeyLabel": "Open-API-Schlüssel",
         "openApiKeyPlaceholder": "Fügen Sie Ihren Open-API-Schlüssel ein",
         "saveKeyButton": "Speichern",
         "saveKeyError": "Beim Speichern des Open-API-Schlüssels ist ein Fehler aufgetreten.",
         "notAvailableText": "Die Webhooks sind noch nicht aktiv: Speichern Sie Ihren Open-API-Schlüssel, um sie zu aktivieren.",
-        "urlsText": "Webhook-URLs (die Integration registriert sie automatisch, wenn möglich; manche Dienste verlangen das Einfügen in die Anbieterkonsole). Diese URLs enthalten Ihren Schlüssel: Teilen Sie sie nur mit dem Drittanbieterdienst."
+        "urlsText": "Webhook-URLs (die Integration registriert sie automatisch, wenn möglich; manche Dienste verlangen das Einfügen in die Anbieterkonsole). Diese URLs enthalten Ihren Schlüssel: Teilen Sie sie nur mit dem Drittanbieterdienst.",
+        "publicUrlRequiredText": "Die Webhooks brauchen die öffentliche URL Ihrer Instanz.",
+        "publicUrlLink": "Öffentliche URL festlegen",
+        "generateKeyButton": "Erzeugen"
       },
       "myCalendars": {
         "title": "Meine Kalender",
@@ -2030,6 +2006,17 @@
           "recalculateFrom": "Kosten neu berechnen ab",
           "recalculate": "Neu berechnen",
           "recalculated": "Die Neuberechnung wurde gestartet. Sie können den Fortschritt in den Hintergrundaufgaben verfolgen."
+        },
+        "billOcr": {
+          "title": "Aus einer Stromrechnung vorausfüllen",
+          "description": "Laden Sie ein PDF oder Foto Ihrer Stromrechnung hoch: Mistral OCR liest die Vertragsdaten zur Prüfung aus.",
+          "button": "Rechnung importieren",
+          "reading": "Rechnung wird gelesen…",
+          "applied": "Rechnung gelesen. Prüfen Sie die vorausgefüllten Felder und den Tarif vor dem Speichern.",
+          "error": {
+            "tooLarge": "Diese Datei ist zu groß (maximal 14 MB).",
+            "failed": "Diese Stromrechnung konnte nicht gelesen werden. Prüfen Sie Ihre Mistral-AI-Einstellungen und versuchen Sie es erneut."
+          }
         }
       },
       "hierarchy": {
@@ -2850,7 +2837,7 @@
       "setup": {
         "title": "Node-RED-Konfiguration",
         "description": "Dieser Dienst verwendet einen Docker-Container. Aktiviere Node-RED, um diesen Container bereitzustellen.\nWeitere Informationen findest du in der Node-RED-Dokumentation.",
-        "descriptionBackup": "Derzeit werden für Node-RED keine Backups in Gladys Plus erstellt.\nWenn du ein Backup für Node-RED erstellen möchtest, folge bitte dieser <a href=\"https://community.gladysassistant.com/t/mini-tuto-backup-par-email-des-flows-node-red/8402\" target=\"_blank\" rel=\"noopener noreferrer\">Anleitung</a>.",
+        "descriptionBackup": "Node-RED ist nicht in den Sicherungen von Gladys enthalten. Wenn Sie eine Sicherung Ihrer Flows möchten, folgen Sie dieser <a href=\"https://community.gladysassistant.com/t/mini-tuto-backup-par-email-des-flows-node-red/8402\" target=\"_blank\" rel=\"noopener noreferrer\">Anleitung</a>.",
         "error": "Beim Starten von Node-RED ist ein Fehler aufgetreten.",
         "enableLabel": "Node-RED-Aktivierung",
         "enableNodeRed": "Aktivieren",
@@ -2867,7 +2854,7 @@
         "gladys": "Gladys",
         "usernameLabel": "Benutzername",
         "passwordLabel": "Passwort",
-        "urlLabel": "URL der Node-RED-Oberfläche: <a href=\"{{nodeRedUrl}}\" target=\"_blank\">{{nodeRedUrl}}</a> (nicht von Gladys Plus aus zugänglich)",
+        "urlLabel": "Node-RED-Oberfläche: <a href=\"{{nodeRedUrl}}\" target=\"_blank\">{{nodeRedUrl}}</a> (nur in Ihrem lokalen Netzwerk erreichbar)",
         "majorVersionLabel": "Node-RED-Hauptversion",
         "majorVersionHelp": "Wähle die Hauptversion von Node-RED aus. Bestehende Installationen bleiben standardmäßig bei Version 3. Neue Installationen verwenden Version 5.",
         "majorVersionUpdateWarning": "Das Ändern der Node-RED-Version erstellt den Container neu. Deine Flows und deine Konfiguration bleiben erhalten, aber erstelle vor dem Upgrade unbedingt ein Backup.",
@@ -2902,7 +2889,7 @@
         "status": "Status",
         "matterbridge": "Matterbridge",
         "gladys": "Gladys",
-        "urlLabel": "URL der Matterbridge-Oberfläche: <a href=\"{{matterbridgeUrl}}\" target=\"_blank\">{{matterbridgeUrl}}</a> (nicht von Gladys Plus aus zugänglich)"
+        "urlLabel": "Matterbridge-Oberfläche: <a href=\"{{matterbridgeUrl}}\" target=\"_blank\">{{matterbridgeUrl}}</a> (nur in Ihrem lokalen Netzwerk erreichbar)"
       }
     },
     "googleHome": {
@@ -2954,7 +2941,6 @@
         "longDescription3": "Um deine Zustimmung zu geben, musst du einen persönlichen Enedis-Account erstellen, sofern du noch keinen hast. Dieser ermöglicht dir, deine Stromverbrauchsdaten zu überwachen und zu verwalten. Um einen Account zu erstellen, benötigst du deine Stromrechnung.",
         "buttonDescription": "Durch Klicken auf diese Schaltfläche gelangst du zu deinem persönlichen Enedis-Account, wo du deine Zustimmung geben kannst, damit Enedis uns deine Daten übermittelt:",
         "error": "Beim Verknüpfen mit deinem Enedis-Account ist ein Fehler aufgetreten. Bitte versuche es erneut.",
-        "notOnGladysGateway": "Diese Integration ist in Gladys Plus enthalten. Um dich zu verbinden bzw. neu zu verbinden, gehe zur Gladys-Plus-Benutzeroberfläche:",
         "connectedToUsagePointds": "Du hast dich erfolgreich mit Enedis verbunden! Die erste Synchronisierung dauert je nach Anzahl der Anfragen an die Enedis-API zwei bis drei Stunden. Du musst diesen Tab während dieser Zeit nicht geöffnet lassen.",
         "reconnectInfo": "Wenn du deinen Zugriffsschlüssel aktualisieren möchtest, kannst du den Login-Vorgang wiederholen. Du musst dich alle zwei Jahre erneut einloggen.",
         "dailyConsumptionFeatureName": "Täglicher Verbrauch",
@@ -2979,16 +2965,35 @@
         "firstValueLabel": "1. Wert: ",
         "lastValueLabel": "Letzter Wert: ",
         "numberOfStatesLabel": "Anzahl synchronisierter Zustände:",
-        "gladysPlusRefreshProgressLabel": "Synchronieren …",
-        "gladysPlusRefreshProgressDescription": "Gladys Plus aktualisiert derzeit den Cache über die Enedis-API. Diese Synchronisierung kann einige Zeit in Anspruch nehmen, da Enedis Abfragegrenzen festlegt. Du musst diesen Tab nicht geöffnet lassen.",
-        "refreshLocal": "Mit Gladys Plus synchronisieren",
-        "explanation": "Die Synchronisierung zwischen Gladys Plus und Enedis erfolgt automatisch täglich zwischen 8:30 Uhr und 11:30 Uhr. Es ist möglich, dass an einigen Tagen die Daten erst spät verfügbar sind. Auf der Gladys-Seite synchronisiert sich Gladys jede Stunde automatisch mit Gladys Plus.",
+        "refreshLocal": "Jetzt synchronisieren",
+        "explanation": "Der Verbrauch wird von Conso API abgerufen, das die Enedis-Daten weiterleitet: einmal täglich morgens, plus eine Synchronisierung hier auf Anfrage.",
         "saveButton": "Sichern",
         "deleteButton": "Löschen",
         "recreateButton": "Aktualisieren",
         "mobile": {
           "lastSync": "Letzte Synchronisierung",
           "numberOfStates": "Synchronisierte Zustände"
+        },
+        "syncProgressLabel": "Synchronisierung",
+        "syncProgressDescription": "Gladys ruft den Verlauf dieses Zählers ab: Das kann einige Minuten dauern."
+      },
+      "consoApi": {
+        "description": "Ihr Linky-Verbrauch kommt von <a href=\"https://conso.boris.sh\" target=\"_blank\" rel=\"noopener noreferrer\">Conso API</a>, einem freien Open-Source-Relais der Enedis data connect API. Das Token und die Daten bleiben auf dieser Instanz.",
+        "step1": "Erstellen Sie ein Konto auf",
+        "step2": "Verknüpfen Sie dort Ihren Zähler: Sie stimmen auf der Enedis-Website zu und Conso API gibt Ihnen ein Token.",
+        "step3": "Fügen Sie dieses Token unten ein und speichern Sie: Ihre Zähler werden angelegt und der Verlauf beginnt zu synchronisieren.",
+        "tokenLabel": "Conso API-Token",
+        "tokenPlaceholder": "Fügen Sie das Token von conso.boris.sh ein",
+        "tokenReplacePlaceholder": "Fügen Sie ein neues Token ein, um das aktuelle zu ersetzen",
+        "save": "Token speichern",
+        "connected": "Verbunden: {{count}} Zähler ({{usagePoints}}).",
+        "syncStarted": "{{created}} Zähler angelegt und die erste Synchronisierung gestartet.",
+        "jobsLink": "Den Fortschritt im Aufgabenverlauf verfolgen",
+        "seeMeters": "Meine Zähler ansehen",
+        "error": {
+          "load": "Die Konfiguration konnte nicht geladen werden.",
+          "save": "Das Token wurde abgelehnt. Prüfen Sie, ob es vollständig und nicht abgelaufen ist.",
+          "invalidToken": "Conso API hat dieses Token abgelehnt: Erstellen Sie ein neues auf conso.boris.sh."
         }
       }
     },
@@ -4140,8 +4145,7 @@
       "title": "Künstliche Intelligenz",
       "documentation": "KI-Dokumentation",
       "description": "Gib Gladys die Kraft der künstlichen Intelligenz.",
-      "firstExplanation": "Gladys kann künstliche Intelligenz (Open-Weight-KI-Modelle über Gladys Plus) nutzen, um dir bei der Kommunikation mit deinem vernetzten Zuhause zu helfen.",
-      "firstExplanationExternalProvider": "Gladys nutzt künstliche Intelligenz, um dir bei der Kommunikation mit deinem vernetzten Zuhause zu helfen. Auf dieser Instanz läuft der Assistent über die von einem Administrator ausgewählte KI-Anbieter-Integration „{{name}}“ statt über Gladys Plus: Die Unterhaltungen mit dem Assistenten werden an sie gesendet.",
+      "firstExplanation": "Gladys kann künstliche Intelligenz nutzen, um Ihnen die Kommunikation mit Ihrem vernetzten Zuhause zu erleichtern. Fügen Sie unten einen Mistral-AI-Schlüssel hinzu oder installieren Sie eine KI-Anbieter-Integration.",
       "examplesIntro": "Das kannst du mit der KI machen:",
       "examplesChatTitle": "Im Gladys-Chat",
       "examplesChatHint": "Verfügbare Aktionen: Licht und Steckdosen pro Raum, Kameras, Szenen, Temperatur, Luftfeuchtigkeit und Wetter.",
@@ -4176,16 +4180,16 @@
       "aiProvider": {
         "activeNotice": "Der Assistent verwendet derzeit den KI-Anbieter „{{name}}“: Die Unterhaltungen mit dem Assistenten werden an ihn gesendet.",
         "title": "KI-Anbieter",
-        "description": "Gladys verwendet standardmäßig Gladys Plus als KI-Anbieter. Sie können den Assistenten (Chat, Absichtserkennung, „KI fragen“-Aktionen der Szenen, Wochenrückblick) stattdessen über eine installierte KI-Anbieter-Integration leiten: Claude, DeepSeek, OpenAI, ein lokales Modell... Die Anbieter-Einstellungen (API-Schlüssel, Modell) finden Sie auf der Seite der Integration.",
+        "description": "Gladys wird mit dem Mistral-AI-Dienst als KI-Anbieter ausgeliefert. Sie können den Assistenten (Chat, Absichtserkennung, Szenenaktionen „KI fragen“, wöchentliche Zusammenfassung) stattdessen über eine installierte KI-Anbieter-Integration laufen lassen: Claude, OpenAI, ein lokales Modell... Die eigenen Einstellungen des Anbieters (API-Schlüssel, Modell) stehen auf seiner Integrationsseite.",
         "selectLabel": "Für KI-Anfragen verwendeter Anbieter",
-        "gladysPlusOption": "Gladys Plus (Standard)",
-        "trustWarning": "Alle Unterhaltungen mit dem Assistenten (Nachrichten, Verlauf, von Werkzeugen zurückgegebene Gerätezustände, Chat-Bilder) werden an diesen Anbieter gesendet, und seine Antworten steuern die Aktionen des Assistenten in Ihrem Zuhause. Ist der Anbieter nicht erreichbar, schlagen KI-Anfragen fehl: Sie werden nie an Gladys Plus umgeleitet.",
-        "noProvider": "Keine KI-Anbieter-Integration installiert. Installieren Sie eine aus dem Integrationskatalog, um einen anderen Anbieter als Gladys Plus zu verwenden.",
+        "trustWarning": "Alle Gespräche des Assistenten (Nachrichten, Verlauf, von Werkzeugen zurückgegebene Gerätezustände, Chat-Bilder) gehen an diesen Anbieter, und seine Antworten steuern die Aktionen des Assistenten in Ihrem Zuhause. Ist der Anbieter nicht erreichbar, schlagen KI-Anfragen fehl: Sie werden nicht an einen anderen Anbieter umgeleitet.",
+        "noProvider": "Keine KI-Anbieter-Integration installiert. Installieren Sie eine aus dem Integrationskatalog oder fügen Sie oben einen Mistral-AI-Schlüssel hinzu.",
         "loadError": "Die KI-Anbieter-Einstellungen konnten nicht geladen werden.",
         "retry": "Erneut versuchen",
         "saveError": "Der KI-Anbieter konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
         "providerNotRunning": "Diese KI-Anbieter-Integration läuft nicht: KI-Anfragen schlagen fehl, solange sie nicht gestartet ist.",
-        "providerNotRunningLink": "Integrationsseite öffnen"
+        "providerNotRunningLink": "Integrationsseite öffnen",
+        "noneOption": "Kein KI-Anbieter"
       },
       "weeklyDigest": {
         "title": "Wöchentlicher Hausbericht",
@@ -4205,20 +4209,34 @@
         "daySaturday": "Samstag"
       },
       "rateLimit": "Da die KI-API nicht kostenlos ist, ist diese Integration auf 3.000 Textanfragen und 500 Bildanfragen pro Monat und Konto begrenzt.",
-      "notOnGladysPlus": "Da die KI-API nicht kostenlos ist, ist diese Integration nur für Gladys-Plus-Benutzer verfügbar.",
-      "subscribeToGladysPlus": "<a href=\"https://gladysassistant.com/plus/\"  target=\"_blank\" rel=\"noopener noreferrer\">Klicke hier</a>, um Gladys Plus zu abonnieren.",
-      "ttsProvider": "Stimme (Sprachsynthese-Anbieter)",
-      "ttsProviderText": "Der Anbieter, der zum Sprechen verwendet wird: Szenen-Ansagen auf Ihren Lautsprechern und die Antworten des Sprachassistenten. Gladys Plus funktioniert überall (auch beim Fernzugriff); eine TTS-Anbieter-Integration erzeugt die Stimme lokal und stellt sie über Ihr lokales Netzwerk bereit.",
+      "ttsProvider": {
+        "title": "Stimme (Anbieter für Sprachausgabe)",
+        "description": "Der Anbieter, der spricht: die Szenenansagen auf Ihren Lautsprechern und die Antworten des Sprachassistenten. Mistral AI (Voxtral) funktioniert sofort, sobald der Schlüssel gesetzt ist; eine Sprachausgabe-Integration erzeugt die Stimme stattdessen lokal.",
+        "none": "Es ist kein Anbieter für Sprachausgabe installiert.",
+        "selectLabel": "Anbieter, der spricht"
+      },
       "ttsProviderSelectLabel": "Anbieter für die Sprachausgabe",
-      "ttsProviderPlusNotConnected": "Gladys Plus ist nicht verbunden: Ansagen und Sprachantworten werden nicht abgespielt.",
-      "ttsProviderPlusSettingsLink": "Gladys Plus verbinden",
       "ttsProviderPlusNotConnectedOr": "oder installieren Sie eine Sprachsynthese-Integration und wählen Sie sie hier aus:",
       "ttsProviderNotRunning": "„{{name}}“ läuft nicht: Ansagen und Sprachantworten schlagen fehl, bis sie wieder gestartet ist.",
       "ttsProviderUnavailable": "Der ausgewählte Anbieter „{{provider}}“ ist nicht mehr verfügbar: Wählen Sie eine andere Stimme.",
       "ttsProviderUnavailableOption": "{{provider}} (nicht mehr verfügbar)",
-      "ttsProviderInstallHint": "Nur Gladys Plus ist verfügbar. Eine Sprachsynthese-Integration aus dem Katalog kann die Stimme lokal erzeugen, ohne Abonnement.",
       "ttsProviderOpenIntegration": "Integration öffnen",
-      "ttsProviderBrowseCatalog": "Sprachassistenten-Integrationen durchsuchen"
+      "ttsProviderBrowseCatalog": "Sprachassistenten-Integrationen durchsuchen",
+      "browseCatalog": "Integrationskatalog durchsuchen",
+      "openIntegration": "Integration öffnen",
+      "providerNotRunning": "„{{name}}“ läuft nicht: Anfragen schlagen fehl, bis es wieder gestartet ist.",
+      "providerUnavailable": "Der ausgewählte Anbieter „{{provider}}“ ist nicht mehr verfügbar: Wählen Sie einen anderen.",
+      "providerUnavailableOption": "{{provider}} (nicht mehr verfügbar)",
+      "speechProviderLoadError": "Die Einstellungen des Sprach-Anbieters konnten nicht geladen werden.",
+      "noProviderAdmin": "Es ist kein KI-Anbieter installiert. Fügen Sie oben einen Mistral-AI-Schlüssel hinzu oder installieren Sie eine KI-Integration aus dem Katalog.",
+      "noProviderUser": "Auf dieser Instanz ist kein KI-Anbieter installiert: Ein Administrator muss einen einrichten.",
+      "firstExplanationProvider": "Der Assistent antwortet über {{name}}: Die Gespräche, die Absichtserkennung und die Szenenaktionen laufen über diesen Anbieter.",
+      "sttProvider": {
+        "title": "Ohren (Anbieter für Transkription)",
+        "description": "Der Anbieter für die Transkription: das Diktat im Chat und die Frage des Sprachassistenten. Mistral AI (Voxtral) funktioniert sofort, sobald der Schlüssel gesetzt ist; jede installierte Integration mit Transkription funktioniert ebenfalls.",
+        "none": "Es ist kein Anbieter für Transkription installiert.",
+        "selectLabel": "Anbieter für Transkription"
+      }
     },
     "callmebot": {
       "title": "CallMeBot",
@@ -4490,7 +4508,7 @@
       "urlInstruction": "Kopiere diese URL in die Konfiguration deines Agenten.",
       "apiKeyLabel": "MCP-Server-API-Schlüssel",
       "apiKeyInstruction": "Generiere einen API-Schlüssel, um deinen MCP-Client zu authentifizieren. Füge in der Konfiguration deines MCP-Clients einen \"Authorization\"-Header mit diesem Schlüssel als Wert hinzu.",
-      "apiKeyDifference": "Diese API-Schlüssel sind lokal und funktionieren nur in deinem lokalen Netzwerk. Wenn du von außerhalb deines Netzwerks auf deinen MCP-Server zugreifen möchtest, verwende einen Gladys-Plus-API-Schlüssel und die über die Open API verfügbare Route.",
+      "apiKeyDifference": "Diese API-Schlüssel sind lokal und funktionieren nur in Ihrem lokalen Netzwerk. Um Ihren MCP-Server von außerhalb zu erreichen, legen Sie die öffentliche URL der Instanz fest (Einstellungen → Fernzugriff) und verwenden Sie einen Open-API-Schlüssel.",
       "warningKeyDisappear": "Warnung: Du siehst den Schlüssel nur einmal. Kopiere deinen Schlüssel und speichere ihn an einem sicheren Ort.",
       "keyName": "Details",
       "revoke": "Widerrufen",
@@ -4769,6 +4787,57 @@
         "confirmSlotButton": "Hinzufügen",
         "confirmEditButton": "Übernehmen"
       }
+    },
+    "mistral": {
+      "title": "Mistral AI",
+      "description": "Ein Mistral-AI-Schlüssel liefert dem Assistenten seine Modelle: Chat und Absichtserkennung, Voxtral-Transkription und -Sprache, der Echtzeit-Sprachagent, Websuche, OCR und die Dokumentbibliothek des Hauses. Schlüssel und Anfragen gehen direkt von dieser Instanz an Mistral, nichts läuft über Dritte.",
+      "status": {
+        "connected": "Verbunden",
+        "error": "Schlüssel abgelehnt",
+        "notConfigured": "Nicht eingerichtet"
+      },
+      "apiKeyLabel": "Mistral-API-Schlüssel",
+      "apiKeyPlaceholder": "Fügen Sie Ihren API-Schlüssel ein",
+      "apiKeyKeepPlaceholder": "Leer lassen, um den aktuellen Schlüssel zu behalten",
+      "apiKeyHelp": "Erstellen Sie einen Schlüssel auf",
+      "euHelp": "Standardmäßig gehen die Anfragen an den europäischen Endpunkt von Mistral. Ändern Sie ihn nur für einen kompatiblen Endpunkt, den Sie selbst betreiben.",
+      "customEndpointLabel": "Eigener API-Endpunkt",
+      "webSearchLabel": "Websuche",
+      "webSearchHelp": "Lässt den Assistenten aktuelle Informationen (Wetter, Nachrichten, Preise) nachschlagen, statt aus dem Gedächtnis zu antworten.",
+      "voiceLabel": "Standardstimme",
+      "voicePlaceholder": "Standardstimme des Modells",
+      "advanced": "Erweitert: Modelle",
+      "models": {
+        "chat": "Chat",
+        "router": "Absichtserkennung",
+        "vision": "Bilder",
+        "ocr": "OCR (Dokumente)",
+        "stt": "Transkription (Sprache zu Text)",
+        "tts": "Stimme (Text zu Sprache)",
+        "voiceAgentStt": "Sprachagent: Transkription",
+        "voiceAgentLlm": "Sprachagent: Modell"
+      },
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "savedNotConnected": "Gespeichert, aber Mistral hat den Schlüssel abgelehnt: Prüfen Sie ihn und versuchen Sie es erneut.",
+      "saveError": "Die Einstellungen konnten nicht gespeichert werden.",
+      "test": "Schlüssel testen",
+      "testSuccess": "Schlüssel akzeptiert: {{models}} Modelle und {{voices}} Stimmen verfügbar.",
+      "testError": "Der Test ist fehlgeschlagen.",
+      "loadError": "Die Mistral-AI-Einstellungen konnten nicht geladen werden.",
+      "documents": {
+        "title": "Dokumente des Hauses",
+        "description": "Dokumente, die der Assistent lesen kann, um Fragen zum Haus zu beantworten: Anleitungen, Verträge, Garantien. Sie gehen an das OCR von Mistral und bleiben in Ihrem Arbeitsbereich.",
+        "empty": "Noch kein Dokument.",
+        "upload": "Dokument hinzufügen",
+        "uploading": "Wird hochgeladen…",
+        "error": {
+          "load": "Die Dokumente des Hauses konnten nicht geladen werden.",
+          "tooLarge": "Diese Datei ist zu groß (maximal 50 MB).",
+          "upload": "Dieses Dokument konnte nicht hochgeladen werden.",
+          "delete": "Dieses Dokument konnte nicht gelöscht werden."
+        }
+      }
     }
   },
   "editScene": {
@@ -4841,13 +4910,14 @@
         "explanationText": "Um eine Variable in den Text einzufügen, gib \"{{\" ein. Eine Variable stammt aus einem vorherigen Block, zum Beispiel \"Eine Variable definieren\" oder \"Gerätewert abrufen\", oder vom Auslöser der Szene, wenn dieser Informationen übermittelt."
       },
       "askAi": {
-        "description": "Diese Aktion sendet eine Nachricht an die KI über Gladys Plus und antwortet Ihnen mit einer Nachricht. Wenn Sie ein Kamerabild anhängen, kann die KI sehen, was auf dem Bild ist, und sogar entsprechend handeln.",
+        "description": "Diese Aktion sendet eine Nachricht an den auf der Instanz eingerichteten KI-Anbieter und antwortet Ihnen mit einer Nachricht. Wenn Sie ein Kamerabild anhängen, kann die KI sehen, was auf dem Bild ist, und entsprechend handeln.",
         "descriptionExternalProvider": "Diese Aktion sendet eine Nachricht an den in den KI-Einstellungen ausgewählten KI-Anbieter „{{name}}“ und antwortet Ihnen mit einer Nachricht. Wenn Sie ein Kamerabild anhängen, kann die KI sehen, was auf dem Bild ist, und sogar entsprechend handeln.",
         "userLabel": "Gladys wird antworten an",
         "cameraLabel": "Ein Kamerabild anhängen (optional)",
         "textLabel": "Meine Frage an die KI",
         "textPlaceholder": "Nachrichtentext",
-        "explanationText": "Um eine Variable einzufügen, geben Sie '{{' ein. Eine Variable stammt aus einem vorherigen Block, zum Beispiel 'Eine Variable definieren' oder 'Gerätewert abrufen', oder vom Auslöser der Szene, wenn dieser Informationen übermittelt."
+        "explanationText": "Um eine Variable einzufügen, geben Sie '{{' ein. Eine Variable stammt aus einem vorherigen Block, zum Beispiel 'Eine Variable definieren' oder 'Gerätewert abrufen', oder vom Auslöser der Szene, wenn dieser Informationen übermittelt.",
+        "noProvider": "Diese Aktion braucht einen KI-Anbieter."
       },
       "smsSend": {
         "deprecatedTitle": "Veraltete Aktion",
@@ -5122,7 +5192,8 @@
         "valueTypeComputed": "Berechnet",
         "computedExplanationText": "Anstelle einer festen Lautstärke kannst du hier eine Berechnung auf Basis einer Szenenvariable eingeben, zum Beispiel um nachts leiser zu sprechen. Um eine Variable einzufügen, gib \"{{\" ein. Eine Variable stammt aus einem vorherigen Block, zum Beispiel \"Eine Variable definieren\" oder \"Gerätewert abrufen\", oder vom Auslöser der Szene, wenn dieser Informationen übermittelt.",
         "textLabel": "Nachricht zum Sprechen auf dem Lautsprecher",
-        "variablesExplanation": "Um eine Variable einzufügen, gib \"{{\" ein. Eine Variable stammt aus einem vorherigen Block, zum Beispiel \"Eine Variable definieren\" oder \"Gerätewert abrufen\", oder vom Auslöser der Szene, wenn dieser Informationen übermittelt."
+        "variablesExplanation": "Um eine Variable einzufügen, gib \"{{\" ein. Eine Variable stammt aus einem vorherigen Block, zum Beispiel \"Eine Variable definieren\" oder \"Gerätewert abrufen\", oder vom Auslöser der Szene, wenn dieser Informationen übermittelt.",
+        "noTtsProvider": "Diese Aktion braucht einen Sprach-Anbieter zum Sprechen."
       },
       "energyCurrentPrice": {
         "description": "Die Szene wird nur fortgesetzt, wenn der aktuelle kWh-Preis des auf dem ausgewählten Zähler aktiven Vertrags die folgende Bedingung erfüllt. Ohne aktiven Vertrag wird die Szene angehalten.",
@@ -5851,14 +5922,13 @@
     "sessionsTab": "Sitzungen",
     "securityTab": "Sicherheit",
     "systemTab": "System",
-    "gatewayTab": "Gladys Plus",
     "backupTab": "Backups",
     "serviceTab": "Dienste",
     "billingTab": "Abrechnung",
-    "gatewayOpenApiTab": "Open API",
     "jobsTab": "Aufgaben",
     "scrollLeft": "Menü nach links scrollen",
-    "scrollRight": "Menü nach rechts scrollen"
+    "scrollRight": "Menü nach rechts scrollen",
+    "remoteAccessTab": "Fernzugriff"
   },
   "housesSettings": {
     "title": "Zuhause",
@@ -5896,7 +5966,7 @@
       "subtitle": "Ein Haus enthält Räume, und jedes Gerät gehört zu einem Raum. Tippen Sie auf ein Haus, um es zu bearbeiten.",
       "useMyLocation": "Meinen aktuellen Standort verwenden",
       "locationError": {
-        "insecure": "Ihr Browser gibt Ihren Standort nur über eine sichere Verbindung frei (HTTPS, zum Beispiel über Gladys Plus). Suchen Sie stattdessen Ihre Adresse oder platzieren Sie das Haus auf der Karte.",
+        "insecure": "Ihr Browser teilt Ihren Standort nur über eine sichere Verbindung (HTTPS) mit. Suchen Sie stattdessen Ihre Adresse oder setzen Sie das Haus auf die Karte.",
         "denied": "Der Zugriff auf Ihren Standort wurde verweigert. Erlauben Sie ihn in den Einstellungen Ihres Browsers oder suchen Sie stattdessen Ihre Adresse.",
         "unavailable": "Ihr Standort konnte nicht ermittelt werden. Suchen Sie stattdessen Ihre Adresse oder platzieren Sie das Haus auf der Karte."
       },
@@ -5951,7 +6021,6 @@
   "usersSettings": {
     "title": "Benutzer",
     "subtitle": "Die Personen, die sich bei dieser Gladys-Instanz anmelden können.",
-    "subtitlePlus": "Die Personen, die sich bei dieser Gladys-Instanz anmelden können, und ihr Fernzugriff über Gladys Plus.",
     "userCount": "{{count}} Benutzer",
     "oneUserCount": "1 Benutzer",
     "you": "du",
@@ -5960,108 +6029,6 @@
       "user": "Benutzer"
     },
     "deleteUserError": "Dieser Benutzer konnte nicht gelöscht werden.",
-    "plus": {
-      "title": "Fernzugriff mit Gladys Plus",
-      "description": "Um Gladys von außerhalb zu steuern, braucht eine Person ein Gladys-Plus-Konto, das mit ihrem Gladys-Benutzer verknüpft ist, und du musst ihre Verschlüsselungsschlüssel hier, bei dir zu Hause, autorisieren. Alles passiert auf dieser Seite: einladen, verfolgen, autorisieren. Diese Konten sind in deinem Abonnement enthalten: Es fallen keine zusätzlichen Kosten pro Person an.",
-      "whyTitle": "Warum muss ich Schlüssel autorisieren?",
-      "whyText": "Jeder Gladys-Plus-Benutzer besitzt eigene Verschlüsselungsschlüssel. Indem du einen Benutzer autorisierst, bestätigst du lokal auf deiner Instanz, dass seine Schlüssel akzeptiert werden: Diese lokale Validierung schützt dein Zuhause vor Man-in-the-Middle-Angriffen. <b>Niemand, nicht einmal die Gladys-Plus-Server, kann ohne diese bei dir zu Hause durchgeführte Validierung Zugriff auf deine Instanz gewähren.</b>",
-      "whyKeysChangedText": "Die Schlüssel eines Benutzers ändern sich, wenn er sein Gladys-Plus-Passwort zurücksetzt: Sein Zugriff wird dann aus Sicherheitsgründen automatisch widerrufen und er wird als \"Schlüssel geändert\" angezeigt. Prüfe mit ihm, dass die neuen Fingerabdrücke mit denen auf seiner Gladys-Plus-Seite übereinstimmen, und autorisiere ihn dann erneut.",
-      "statAuthorized": "Autorisiert",
-      "statActionNeeded": "Zu autorisieren",
-      "statInvited": "Eingeladen",
-      "actionNeededOne": "1 Person wartet auf deine Autorisierung: Prüfe unten die Fingerabdrücke ihrer Schlüssel und aktiviere dann ihren Schalter.",
-      "actionNeededMany": "{{count}} Personen warten auf deine Autorisierung: Prüfe unten die Fingerabdrücke ihrer Schlüssel und aktiviere dann ihre Schalter.",
-      "notConnected": "Deine Gladys-Instanz ist gerade nicht mit Gladys Plus verbunden: Der Fernzugriff kann nicht angezeigt werden. Prüfe deine Internetverbindung und lade diese Seite neu.",
-      "loadError": "Die Benutzer deines Gladys-Plus-Kontos konnten nicht geladen werden. Prüfe deine Internetverbindung und lade diese Seite neu.",
-      "sectionLabel": "Fernzugriff · Gladys Plus",
-      "status": {
-        "authorized": "Autorisiert",
-        "pending": "Wartet auf deine Autorisierung",
-        "keys_changed": "Schlüssel geändert",
-        "linked": "Verknüpft",
-        "not_linked": "Noch nicht verknüpft",
-        "invited": "Einladung gesendet",
-        "none": "Kein Fernzugriff"
-      },
-      "statusText": {
-        "authorized": "Kann diese Gladys-Instanz von überall über Gladys Plus steuern.",
-        "pending": "Das Gladys-Plus-Konto ist bereit. Prüfe, dass die Schlüssel-Fingerabdrücke unten mit denen auf der Gladys-Plus-Seite dieser Person übereinstimmen, und aktiviere dann den Schalter, um sie zu autorisieren.",
-        "keys_changed": "Die Verschlüsselungsschlüssel haben sich geändert, seit du sie autorisiert hast: Der Zugriff wurde aus Sicherheitsgründen widerrufen. Prüfe die neuen Fingerabdrücke unten und autorisiere die Person dann erneut.",
-        "linked": "Mit diesem Gladys-Benutzer verknüpft. Die Verschlüsselungsschlüssel erscheinen hier, sobald sich das Gladys-Plus-Konto mit dieser Gladys-Instanz verbunden hat; ein Administrator dieser Instanz autorisiert sie dann.",
-        "not_linked": "Diese Person hat ein Gladys-Plus-Konto, das noch keinem Gladys-Benutzer zugeordnet ist: Verknüpfe es hier, oder lass sie ihren Benutzer bei ihrer nächsten Anmeldung bei Gladys Plus wählen.",
-        "invited": "Einladung gesendet am {{date}}. Sobald die Person ihr Gladys-Plus-Konto erstellt hat, wird es mit diesem Benutzer verknüpft und du autorisierst hier ihre Schlüssel.",
-        "none": "Kein Gladys-Plus-Konto: Dieser Benutzer kann Gladys nur von zu Hause aus nutzen."
-      },
-      "statusUnavailable": "Der Fernzugriff kann nicht geprüft werden, solange deine Instanz nicht mit Gladys Plus verbunden ist.",
-      "invitedNotReceived": "Nicht angekommen? Bitte die Person, ihre Ordner Spam, Werbung und Soziale Netzwerke zu prüfen.",
-      "memberSince": "Bei Gladys Plus seit {{date}}",
-      "online": "Gerade verbunden",
-      "plusRole": {
-        "admin": "Gladys-Plus-Administrator",
-        "user": "Gladys-Plus-Benutzer"
-      },
-      "unknownName": "Gladys-Plus-Benutzer",
-      "authorizeSwitchLabel": "Autorisiert",
-      "fingerprintsSummary": "Fingerabdrücke der Verschlüsselungsschlüssel",
-      "fingerprintsHint": "Vergleiche sie vor der Autorisierung mit denen auf der Gladys-Plus-Seite des Benutzers (Einstellungen → Gladys Plus).",
-      "rsaKey": "RSA",
-      "ecdsaKey": "ECDSA",
-      "keysChangedNote": "Das passiert nach dem <b>Zurücksetzen des Gladys-Plus-Passworts</b>: Neue Schlüssel werden erzeugt und deine Instanz lehnt sie ab, bis du sie selbst validiert hast.",
-      "inviteThisUser": "Zu Gladys Plus einladen",
-      "inviteFromPlus": "Über Gladys Plus einladen",
-      "revokeButton": "Aus Gladys Plus entfernen",
-      "cancelInvitationButton": "Einladung zurückziehen",
-      "confirmRevokeText": "Diese Person verliert ihren Fernzugriff und wird aus deinem Gladys-Plus-Konto entfernt. Ihr Gladys-Benutzer und seine Daten bleiben erhalten.",
-      "confirmCancelInvitationText": "Der Einladungslink, den sie erhalten hat, funktioniert dann nicht mehr.",
-      "confirmRevokeButton": "Bestätigen",
-      "cancel": "Abbrechen",
-      "revokeError": "Diese Person konnte nicht aus Gladys Plus entfernt werden.",
-      "switchError": "Die Autorisierung konnte nicht gespeichert werden: Sie wurde auf den vorherigen Zustand zurückgesetzt.",
-      "unlinkedTitle": "Gladys-Plus-Konten ohne verknüpften Benutzer",
-      "unlinkedHint": "Diese Personen gehören zu deinem Gladys-Plus-Konto, sind aber noch keinem Gladys-Benutzer zugeordnet: Ihre Einladung ist ausstehend, oder sie haben ihren Gladys-Benutzer bei Gladys Plus noch nicht gewählt.",
-      "invite": {
-        "description": "{{name}} erhält eine E-Mail, um ein Gladys-Plus-Konto zu erstellen. Dieses Konto wird automatisch mit diesem Gladys-Benutzer verknüpft: Es muss kein Benutzer gewählt werden, und niemand kann den eines anderen wählen. Es ist in deinem Abonnement enthalten, ohne Zusatzkosten. Es muss über den Link in dieser E-Mail erstellt werden: Eine Registrierung auf der Gladys-Plus-Website würde ein separates Konto mit eigenem Abonnement erstellen.",
-        "emailLabel": "E-Mail",
-        "emailPlaceholder": "name@beispiel.de",
-        "invalidEmail": "Diese E-Mail-Adresse ist ungültig.",
-        "roleLabel": "Rolle bei Gladys Plus",
-        "roleHelp": "Ein Gladys-Plus-Administrator kann Personen einladen und entfernen sowie das Abonnement verwalten. Die Rolle bei Gladys Plus ist unabhängig von der Rolle auf dieser Gladys-Instanz.",
-        "button": "Einladung senden",
-        "error": "Die Einladung konnte nicht gesendet werden. Prüfe die E-Mail-Adresse und versuche es erneut."
-      },
-      "link": {
-        "selectLabel": "Mit einem Gladys-Benutzer verknüpfen",
-        "selectPlaceholder": "Gladys-Benutzer wählen…",
-        "button": "Verknüpfen",
-        "toThisUser": "Mit {{name}} verknüpfen",
-        "help": "Das Gladys-Plus-Konto wird diesem Benutzer zugeordnet: Sein Fernzugriff erscheint dann auf der Karte des Benutzers, und er steuert Gladys als dieser Benutzer.",
-        "error": "Dieses Gladys-Plus-Konto konnte nicht verknüpft werden. Prüfe, dass der Gladys-Benutzer nicht bereits mit einem anderen Konto verknüpft ist."
-      },
-      "recoveryCodes": {
-        "button": "Wiederherstellungscodes",
-        "confirmText": "{{name}} hat die Zwei-Faktor-App und die Wiederherstellungscodes verloren? Deine Gladys, physisch bei dir zu Hause, ersetzt die App: Ein neuer Satz einmalig verwendbarer Wiederherstellungscodes wird für das Gladys-Plus-Konto erzeugt und hier einmal angezeigt. Die bisherigen Codes funktionieren sofort nicht mehr, und Gladys Plus versucht, die Person per E-Mail zu informieren: Sag es ihr auch selbst. Das Passwort bleibt für die Anmeldung erforderlich. Gib zur Bestätigung dein eigenes Gladys-Passwort ein.",
-        "passwordLabel": "Dein Gladys-Passwort",
-        "passwordPlaceholder": "Gib dein Gladys-Passwort ein",
-        "confirmButton": "Erzeugen",
-        "doneButton": "Ich habe die Wiederherstellungscodes gespeichert",
-        "errorWrongPassword": "Falsches Passwort.",
-        "errorTwoFactorNotEnabled": "Diese Person hat die Zwei-Faktor-Authentifizierung bei Gladys Plus nicht aktiviert: Sie braucht keine Wiederherstellungscodes.",
-        "errorUserNotFound": "Diese Person gehört nicht mehr zu deinem Gladys-Plus-Konto. Lade die Seite neu und versuche es erneut.",
-        "errorNetwork": "Deine Gladys ist nicht mit Gladys Plus verbunden: Prüfe ihre Internetverbindung und versuche es erneut.",
-        "error": "Die Wiederherstellungscodes konnten nicht erzeugt werden. Bitte versuche es erneut."
-      },
-      "twoFactor": {
-        "button": "Zwei-Faktor-Authentifizierung zurücksetzen",
-        "confirmText": "{{name}} braucht weder die Authentifizierungs-App noch die Wiederherstellungscodes mehr: Die Anmeldung erfolgt mit dem Passwort, danach wird sofort eine neue App eingerichtet. Die Verschlüsselungsschlüssel und der Zugriff auf diese Gladys-Instanz ändern sich nicht. Die Person wird per E-Mail informiert. Gib zur Bestätigung den Code deiner eigenen Authentifizierungs-App ein.",
-        "codeLabel": "Dein Zwei-Faktor-Code",
-        "codePlaceholder": "123456",
-        "confirmButton": "Zurücksetzen",
-        "success": "Zwei-Faktor-Authentifizierung zurückgesetzt. Die Person kann sich mit ihrem Passwort anmelden und eine neue Authentifizierungs-App einrichten.",
-        "errorWrongCode": "Falscher Code. Gib den aktuellen Code deiner eigenen Authentifizierungs-App ein.",
-        "errorTooManyAttempts": "Zu viele falsche Codes: Warte einige Minuten, bevor du es erneut versuchst.",
-        "error": "Die Zwei-Faktor-Authentifizierung dieses Benutzers konnte nicht zurückgesetzt werden."
-      }
-    },
     "searchPlaceholder": "Benutzer suchen",
     "noUsersFound": "Keine Benutzer gefunden mit dieser Suche.",
     "newUserButton": "Neu",
@@ -6247,8 +6214,9 @@
       "daily-device-state-aggregate": "Tägliche Sensorenaggregation",
       "hourly-device-state-aggregate": "Stündliche Sensorenaggregation",
       "device-state-purge": "Alte Gerätestatus aufräumen",
-      "gladys-gateway-backup": "Gladys-Plus-Backup",
       "device-state-purge-single-feature": "Zustände einzelner Gerätemerkmale aufräumen",
+      "gladys-gateway-backup": "Sicherung (alt)",
+      "backup": "Sicherung",
       "vacuum": "Datenbank reinigen",
       "service-zigbee2mqtt-backup": "Zigbee2MQTT-Backup",
       "service-zigbee2mqtt-install": "Zigbee2MQTT-Installation",
@@ -6391,7 +6359,7 @@
     "batteryLevel": "Batteriestandswarnung",
     "batteryLevelDescription": "Jeden Samstag um 9:00 Uhr wird eine Nachricht an alle Administratoren gesendet, wenn der Batteriestand eines Geräts unter den gewählten Schwellenwert fällt.",
     "systemMessageService": "Kanal für Systemnachrichten",
-    "systemMessageServiceDescription": "Wähle, wohin Gladys seine Systemnachrichten an die Administratoren sendet (Gladys-Update, fehlgeschlagene Sicherung, schwache Batterien, Gladys Plus-Abonnement, wöchentliche KI-Zusammenfassung). Sie bleiben immer in der Gladys-Unterhaltung sichtbar.",
+    "systemMessageServiceDescription": "Wählen Sie, wohin Gladys seine Systemnachrichten an Administratoren sendet (Gladys-Aktualisierung, fehlgeschlagene Sicherung, schwache Batterien, wöchentliche KI-Zusammenfassung). Sie bleiben immer im Gladys-Gespräch sichtbar.",
     "duckDbMigrationTitle": "Migration zu DuckDB",
     "duckDbMigrationDescription": "Wir migrieren zu einem neuen Datenbanksystem für Sensordaten. Gladys wird Ihre Daten automatisch migrieren, aber Ihre Daten in Ihrer SQLite-Datenbank nicht löschen, um Datenverlust zu vermeiden.",
     "duckDbMigrationProgressTitle": "Migrationsfortschritt",
@@ -6527,356 +6495,6 @@
       "runScene": "„{{name}}“ ausführen",
       "allTags": "Alle",
       "swipeHint": "Tipp: Wische eine Szene nach links, um sie zu deaktivieren oder zu duplizieren."
-    }
-  },
-  "gateway": {
-    "instanceConfiguredTitle": "Gladys Plus",
-    "yourGatewayIsConfigured": "Dein Gladys-Plus-Account ist konfiguriert.",
-    "yourGatewayIsConnected": "Dein Gladys ist mit dem entfernten Gateway verbunden.",
-    "yourGatewayIsNotConnected": "Dein Gladys ist derzeit nicht mit dem entfernten Gateway verbunden.",
-    "instanceRsaKey": "RSA-Schlüssel-Fingerabdruck deines Gladys",
-    "instanceEcdsaKey": "ECDSA-Schlüssel-Fingerabdruck deines Gladys",
-    "backupKeyTitle": "Backup-Schlüssel",
-    "backupKeyDescription": "Dein Backup-Schlüssel wird verwendet, um deine Gladys-Backups sicher zu verschlüsseln. Bitte bewahre diesen Schlüssel außerhalb von Gladys auf, um Gladys wiederherstellen zu können. Wir empfehlen dafür die Verwendung eines Passwortmanagers.",
-    "backupKeyLabel": "Dein Backup-Schlüssel",
-    "backupKeyPlaceholder": "Backup-Schlüssel eingeben/wiederherstellen",
-    "toggleBackupKeyVisibility": "Backup-Schlüssel anzeigen oder verbergen",
-    "saveBackupKeyButton": "Speichern",
-    "remoteUsersTitle": "Remote-Benutzer",
-    "remoteUsersDescription": "Die Personen, die diese Gladys-Instanz über Gladys Plus steuern können, werden zusammen mit deinen Gladys-Benutzern verwaltet: Einladungen, Gladys-Plus-Konten und die Autorisierung ihrer Verschlüsselungsschlüssel, alles auf der Seite Benutzer.",
-    "remoteUsersAuthorizedOne": "1 Benutzer autorisiert",
-    "remoteUsersAuthorized": "{{count}} Benutzer autorisiert",
-    "remoteUsersPendingOne": "1 wartet auf Autorisierung",
-    "remoteUsersPending": "{{count}} warten auf Autorisierung",
-    "remoteUsersManageButton": "Benutzer verwalten",
-    "disconnectTitle": "Trenne deinen Plus-Account",
-    "disconnectButton": "Trennen",
-    "disconnectConfirmTitle": "Gladys Plus trennen?",
-    "disconnectConfirmText": "Dieses Gladys ist dann nicht mehr aus der Ferne erreichbar und seine Backups werden gestoppt, ebenso alles, was über Gladys Plus läuft. Die Schlüssel, die es mit deinem Account verbinden, werden von dieser Instanz gelöscht: Um Gladys Plus wieder zu nutzen, musst du dich hier erneut bei deinem Account anmelden.",
-    "disconnectConfirmBackupKey": "Auch dein Backup-Schlüssel wird von dieser Instanz gelöscht. Bewahre ihn vorher an einem anderen Ort auf: Ohne ihn können die bereits bei Gladys Plus gespeicherten Backups nicht mehr wiederhergestellt werden.",
-    "disconnectError": "Gladys Plus konnte nicht getrennt werden. Versuche es erneut.",
-    "gatewayConnectedSuccessTitle": "Erfolgreich mit Gladys Plus verbunden!",
-    "gatewayConnectedSuccessDescription": "Dein Gladys wurde erfolgreich verbunden.",
-    "gatewayConnectedSuccessBackupKey": "Es wird täglich automatisch ein Backup erstellt, verschlüsselt mit dem folgenden Schlüssel. Damit du dein Gladys später wiederherstellen kannst, bewahre bitte diesen Verschlüsselungsschlüssel an einem sicheren Ort außerhalb von Gladys auf. Ohne diesen Schlüssel kannst du Gladys nicht wiederherstellen.",
-    "gatewayConnectedSuccessButton": "Ich habe den Backup-Schlüssel sicher aufbewahrt!",
-    "accountExpired": "Dein Gladys-Plus-Account ist abgelaufen. Um dein Abonnement zu verlängern, gehe zum Tab \"<a href=\"/dashboard/settings/billing\">Abrechnung</a>\".",
-    "subscriptionPaymentRequiredTitle": "Gladys-Plus-Abonnement ausgesetzt: Zahlung erforderlich",
-    "subscriptionPaymentRequiredText": "Gladys Plus hat die letzten Anfragen deiner Instanz abgelehnt, weil dein Abonnement nicht bezahlt ist. Backups, die Enedis-Synchronisation und die KI-Funktionen sind so lange pausiert. Es geht nichts verloren: Aktualisiere deine Zahlungsmethode in deinem Gladys-Plus-Konto und prüfe dann hier erneut. Deine Instanz prüft außerdem einmal täglich von selbst.",
-    "subscriptionOpenBilling": "Zahlungsmethode aktualisieren",
-    "subscriptionCheckAgain": "Erneut prüfen",
-    "subscriptionStillNotPaid": "Gladys Plus meldet weiterhin, dass eine Zahlung erforderlich ist. Nach Zahlungseingang kann es einige Minuten dauern, bis sie berücksichtigt wird.",
-    "subscriptionCheckError": "Das Abonnement konnte bei Gladys Plus nicht geprüft werden: Bitte überprüfe deine Internetverbindung und versuche es erneut.",
-    "instanceOfflineAlertTitle": "Benachrichtigung, wenn Gladys offline ist",
-    "instanceOfflineAlertDescription": "Gladys Plus sieht, wann sich deine Instanz verbindet und trennt: Bleibt sie länger als die gewählte Zeit unerreichbar (Stromausfall, abgestürzter Internetrouter, defekte SD-Karte …), schickt Gladys Plus den Administratoren deines Gladys-Plus-Kontos eine E-Mail und eine weitere, sobald sie wieder online ist.",
-    "instanceOfflineAlertLocalModeNotice": "Diese Einstellung gehört zu deinem Gladys-Plus-Konto: Öffne diese Seite über Gladys Plus, um sie zu ändern.",
-    "instanceOfflineAlertOpenGladysPlus": "Gladys Plus öffnen",
-    "instanceOfflineAlertLoadError": "Deine Gladys-Plus-Einstellungen konnten nicht geladen werden: Bitte überprüfe deine Internetverbindung und versuche es erneut.",
-    "instanceOfflineAlertEnabledLabel": "Den Administratoren meines Gladys-Plus-Kontos eine E-Mail schicken, wenn meine Gladys offline ist",
-    "instanceOfflineAlertAdminOnly": "Nur ein Administrator des Gladys-Plus-Kontos kann diese Einstellung ändern.",
-    "instanceOfflineAlertDelayLabel": "Benachrichtigen nach",
-    "instanceOfflineAlertDelayHelp": "Kurz genug, um nützlich zu sein, lang genug, um nicht von einem neu startenden Router geweckt zu werden. Gladys Plus prüft alle paar Minuten, die E-Mail kann also einige Minuten nach dieser Zeit verschickt werden.",
-    "instanceOfflineAlertSaved": "Gespeichert.",
-    "instanceOfflineAlertSaveError": "Diese Einstellung konnte nicht gespeichert werden: Bitte überprüfe deine Internetverbindung und versuche es erneut."
-  },
-  "gatewayPricing": {
-    "pricingTitle": "Gladys Plus",
-    "pricingSentence": "Gladys Assistant ist kostenlos. Du kannst jedoch Gladys Plus abonnieren, um zusätzliche Premium-Funktionen wie Ende-zu-Ende-verschlüsselten Remote-Zugriff, automatische Backups und Zugriff auf eine von überall auf der Welt zugängliche REST-API zu erhalten.",
-    "heroTitle": "Steuere dein Zuhause von überall, sicher",
-    "heroSubtitle": "Gladys Plus schaltet verschlüsselten Fernzugriff, automatische Backups und erweiterte Integrationen für deine Gladys-Instanz frei.",
-    "heroReassurance": "1 Monat kostenlos testen · Ohne Kreditkarte · Jederzeit kündbar",
-    "startFreeTrialButton": "Kostenlose Testphase starten",
-    "alreadySubscriberButton": "Ich habe bereits ein Konto",
-    "newBadge": "Neu",
-    "offlineAlert": {
-      "title": "Erhalte eine E-Mail, wenn deine Gladys ausfällt",
-      "description": "Stromausfall, abgestürzter Internetrouter, defekte SD-Karte, ein missglücktes Docker-Update: Bleibt deine Instanz unerreichbar, schickt dir Gladys Plus eine E-Mail. So erfährst du es noch am selben Tag und nicht erst abends, wenn du nach Hause kommst.",
-      "delay": "Du wählst die Wartezeit, von 10 Minuten bis 24 Stunden",
-      "backOnline": "Eine zweite E-Mail, sobald deine Gladys wieder online ist",
-      "onByDefault": "Standardmäßig aktiviert, in beiden Tarifen enthalten: nichts einzurichten"
-    },
-    "featuresTitle": "Alles, was enthalten ist",
-    "featuresSubtitle": "Ein komplettes Paket, um dein Smart Home wirklich nützlich zu machen.",
-    "features": {
-      "remoteAccess": {
-        "title": "Verschlüsselter Fernzugriff",
-        "description": "Steuere dein Zuhause von überall, Ende-zu-Ende-verschlüsselt, ohne offene Ports."
-      },
-      "backups": {
-        "title": "Tägliche Backups",
-        "description": "Verschlüsselte tägliche Backups, Wiederherstellung mit einem Klick."
-      },
-      "voiceAssistants": {
-        "title": "Google Home & Alexa",
-        "description": "Steuere Gladys per Sprache mit Google Home und Amazon Alexa."
-      },
-      "ai": {
-        "title": "Open-Weight-KI",
-        "description": "Sprich mit deinem Zuhause dank Open-Weight-KI-Modellen, in Gladys Plus enthalten."
-      },
-      "cameraStreaming": {
-        "title": "Kamera-Streaming",
-        "description": "Sieh deine Kameras aus der Ferne, live, Ende-zu-Ende-verschlüsselt."
-      },
-      "enedis": {
-        "title": "Enedis-Integration",
-        "description": "Verfolge deinen Stromverbrauch direkt in Gladys."
-      },
-      "mcp": {
-        "title": "MCP-Server",
-        "description": "Verbinde deine bevorzugten KIs (Claude, Mistral…) mit Gladys über das MCP-Protokoll."
-      },
-      "openApi": {
-        "title": "Offene REST-API",
-        "description": "Integriere Gladys mit deinen eigenen Tools über eine offene, dokumentierte API."
-      }
-    },
-    "plansTitle": "Zwei Tarife, ohne Überraschung",
-    "plansSubtitle": "Ein Abonnement pro Zuhause, für den ganzen Haushalt. Lite für das Wesentliche, Plus für die volle Erfahrung. Du kannst jederzeit zwischen den Tarifen wechseln.",
-    "perMonth": "/ Monat",
-    "litePlan": {
-      "name": "Lite",
-      "tagline": "Das Wesentliche für den Fernzugriff",
-      "price": "5,83 €",
-      "priceDetail": "69,99 € jährlich (17 % sparen)",
-      "features": {
-        "remoteAccess": "Ende-zu-Ende-verschlüsselter Fernzugriff",
-        "offlineAlert": "E-Mail-Benachrichtigung, wenn deine Gladys offline ist",
-        "voiceAssistants": "Google Home & Amazon Alexa",
-        "openApi": "Offene REST-API",
-        "familyAccounts": "Konten für die ganze Familie, ohne Zusatzkosten"
-      }
-    },
-    "plusPlan": {
-      "name": "Plus",
-      "tagline": "Alle erweiterten Integrationen",
-      "price": "8,33 €",
-      "priceDetail": "99,99 € jährlich (17 % sparen)",
-      "popularBadge": "Am beliebtesten",
-      "features": {
-        "everythingInLite": "Alles aus Lite, und zusätzlich:",
-        "backups": "Verschlüsselte tägliche Backups",
-        "cameraStreaming": "Kamera-Streaming aus der Ferne",
-        "ai": "KI-Integration (Open-Weight-Modelle)",
-        "enedis": "Enedis-Integration (Stromverbrauch)",
-        "mcp": "MCP-Server für deine bevorzugten KIs"
-      }
-    },
-    "reassuranceBar": "1 Monat kostenlos · ohne Kreditkarte · Geld-zurück-Garantie · jederzeit kündbar",
-    "privacyTitle": "Privacy-first, in Europa gehostet",
-    "privacySubtitle": "Deine Daten bleiben deine. Das nehmen wir sehr ernst.",
-    "privacy": {
-      "aiTitle": "Datenschutzfreundliche KI",
-      "aiDescription": "Gladys Plus nutzt Open-Weight-KI-Modelle für KI-Funktionen. Deine Daten werden nicht weiterverkauft oder für Werbung genutzt.",
-      "infraTitle": "Infrastruktur in Europa",
-      "infraDescription": "Die Gladys-Plus-Infrastruktur (API, Backups, Relays) läuft in europäischen Rechenzentren, DSGVO-konform.",
-      "e2eTitle": "Ende-zu-Ende-Verschlüsselung",
-      "e2eDescription": "Deine Befehle und Backups werden mit Schlüsseln verschlüsselt, die nur deine lokale Instanz besitzt."
-    },
-    "whyIsGladysPlusPaid": "Warum ist Gladys Plus kostenpflichtig und nicht kostenlos wie Gladys?",
-    "whyIsGladysPlusPaidAnswer": "Gladys und der gesamte Quellcode sind und bleiben kostenlos und Open-Source. Aber Open-Source heißt nicht kostenlos im Betrieb: Server, Bandbreite, Speicher, Community, Hardware und vor allem Entwicklungszeit. Statt Werbung einzublenden oder deine Daten zu verkaufen, ziehen wir eine kleine monatliche Gebühr vor. Keine Investoren, keine Werbung, keine weiterverkauften Daten.",
-    "supportOpenSource": "Durch das Abonnieren von Gladys Plus unterstützt du die Entwicklung einer datenschutzfreundlichen Open-Source-Alternative. Danke für deine Unterstützung! 🙂",
-    "knowMoreButton": "Erfahre mehr über Gladys Plus",
-    "alreadyGladysPlusSubscriber": "Bereits Gladys-Plus-Abonnent? Klicke hier, um dich anzumelden!"
-  },
-  "gladysPlusUpsell": {
-    "freeTrialNotice": "1 Monat kostenlos, ohne Kreditkarte, jederzeit kündbar.",
-    "tryFreeButton": "Kostenlose Testphase starten",
-    "upgradeButton": "Abo upgraden",
-    "learnMoreButton": "Mehr erfahren",
-    "backup": {
-      "subscribeTitle": "Aktiviere automatische Backups mit Gladys Plus",
-      "subscribeDescription": "Sichere deine Gladys-Instanz täglich Ende-zu-Ende-verschlüsselt und stelle sie mit einem Klick von überall wieder her.",
-      "feature1": "Ende-zu-Ende-verschlüsselte tägliche Backups",
-      "feature2": "Wiederherstellung mit einem Klick auf jeder Installation",
-      "feature3": "Sicherer Fernzugriff inklusive",
-      "upgradeTitle": "Wechsle zum Plus-Tarif, um Backups zu aktivieren",
-      "upgradeDescription": "Verschlüsselte Backups sind im Plus-Tarif enthalten. Du kannst den Tarif mit einem Klick in der Abrechnung wechseln."
-    },
-    "openai": {
-      "title": "Sprich mit deinem Zuhause dank Open-Weight-KI",
-      "description": "Gladys Plus enthält eine KI, um per Nachricht im Gladys-Chat mit deinem Zuhause zu kommunizieren. Open-Weight-KI-Modelle in Frankreich gehostet.",
-      "feature1": "Licht an, Ventilator aus, per Nachricht im Chat",
-      "feature2": "Proaktive KI in Szenen: führt regelmäßig Smart-Home-Abfragen aus (Kennzeichen lesen, CO₂-Wert prüfen, eine Kamera überwachen…)",
-      "feature3": "Open-Weight-KI-Modelle · keine weiterverkauften Daten"
-    },
-    "chat": {
-      "title": "Chatte mit deinem Zuhause dank Gladys-Plus-KI",
-      "description": "Gladys Plus schaltet den Chat frei: Stelle Fragen in natürlicher Sprache, steuere deine Geräte und erfahre, was bei dir zu Hause los ist. Open-Weight-KI-Modelle, in Frankreich gehostet.",
-      "feature1": "„Mach das Licht im Wohnzimmer aus“, „Ist das Garagentor zu?“ – einfach eine Nachricht senden",
-      "feature2": "In deinen Szenen analysiert die KI, was deine Kameras sehen, und antwortet dir",
-      "feature3": "Erhalte eine wöchentliche Übersicht deines Zuhauses: Temperaturen, Verbrauch, eingeschaltete Geräte",
-      "feature4": "Open-Weight-KI-Modelle · keine weiterverkauften Daten"
-    },
-    "enedis": {
-      "title": "Verfolge deinen Stromverbrauch mit Enedis",
-      "description": "Gladys Plus enthält die offizielle Enedis-Integration, um deinen Stromverbrauch abzurufen, in Dashboards anzuzeigen und Szenen darauf basierend auszulösen.",
-      "feature1": "Offizielle Enedis-Anbindung (Data Hub)",
-      "feature2": "Automatische, täglich aktualisierte Historie",
-      "feature3": "Szenen basierend auf deinem Verbrauch"
-    },
-    "camera": {
-      "upgradeTitle": "Kamera-Streaming aus der Ferne aktivieren",
-      "upgradeDescription": "Das Kamera-Streaming aus der Ferne ist im Plus-Tarif enthalten. Du kannst den Tarif mit einem Klick in der Abrechnung wechseln."
-    },
-    "alexa": {
-      "title": "Verbinde Amazon Alexa mit Gladys über Gladys Plus",
-      "description": "Gladys Plus enthält die offizielle Amazon-Alexa-Integration, um deine Gladys-Geräte per Sprache von jedem Alexa-Lautsprecher zu steuern.",
-      "feature1": "Licht an, durch Sprache",
-      "feature2": "Funktioniert mit allen Echo-Lautsprechern und Alexa-Geräten",
-      "feature3": "Keine Portfreigabe, alles läuft über das verschlüsselte Gladys Plus"
-    },
-    "googleHome": {
-      "title": "Verbinde Google Home mit Gladys über Gladys Plus",
-      "description": "Gladys Plus enthält die offizielle Google-Home-Integration, um deine Gladys-Geräte per Sprache über den Google Assistant zu steuern.",
-      "feature1": "Licht an, durch Sprache",
-      "feature2": "Funktioniert mit Google Nest, Google Home und der Google-Assistant-App",
-      "feature3": "Keine Portfreigabe, alles läuft über das verschlüsselte Gladys Plus"
-    },
-    "voiceAssistant": {
-      "title": "Gladys-Sprachassistent mit Gladys Plus",
-      "description": "Gladys Plus betreibt den Sprachassistenten im Dashboard: Spracherkennung, Open-Weight-KI-Antworten und Sprachausgabe.",
-      "compactDescription": "Spracherkennung, KI und Sprachausgabe laufen über Gladys Plus.",
-      "feature1": "Sprich mit Gladys vom Dashboard",
-      "feature2": "Live-Transkription und Antwort",
-      "feature3": "Antwort wird auf deinem Gerät vorgelesen"
-    },
-    "askAi": {
-      "title": "Diese Aktion erfordert Gladys Plus",
-      "description": "Die Aktion „KI fragen“ nutzt Open-Weight-KI-Modelle über Gladys Plus, um Fragen zu beantworten und Kamerabilder in deinen Szenen zu analysieren.",
-      "compactDescription": "Diese Aktion nutzt Open-Weight-KI-Modelle über Gladys Plus.",
-      "feature1": "Stelle der KI in einer Szene eine offene Frage",
-      "feature2": "Hänge ein Kamerabild an und die KI kann beschreiben, was sie sieht",
-      "feature3": "Open-Weight-KI-Modelle · keine weiterverkauften Daten"
-    },
-    "tts": {
-      "title": "Diese Aktion erfordert Gladys Plus",
-      "providerTitle": "Diese Aktion braucht eine Stimme",
-      "providerCompactDescription": "Gladys Plus gibt Gladys eine natürliche Stimme, die überall funktioniert, auch beim Fernzugriff. Ohne Abonnement können Sie auch eine Sprachsynthese-Integration installieren und sie als Stimme Ihrer Instanz auswählen.",
-      "description": "Die Aktion „Auf einem Lautsprecher abspielen“ nutzt Text-to-Speech-APIs über Gladys Plus, damit Gladys auf deinen Lautsprechern (Sonos, Google Cast usw.) mit einer natürlichen Stimme spricht.",
-      "compactDescription": "Diese Aktion nutzt die Text-to-Speech-APIs über Gladys Plus.",
-      "feature1": "Natürliche, mehrsprachige Stimmen",
-      "feature2": "Funktioniert mit Sonos, Google Cast, Chromecast…",
-      "feature3": "In jeder Gladys-Szene verwendbar"
-    }
-  },
-  "gatewayLogin": {
-    "cardTitle": "In deinen Gladys-Plus-Account einloggen",
-    "emailLabel": "E-Mail-Adresse",
-    "emailPlaceholder": "Gib deine E-Mail-Adresse ein",
-    "passwordLabel": "Passwort",
-    "forgotPasswordLabel": "Ich habe mein Passwort vergessen",
-    "passwordPlaceholder": "Gib dein Passwort ein",
-    "loginButtonText": "Einloggen",
-    "wrongCredentials": "Die Kombination aus E-Mail-Adresse und Passwort ist falsch.",
-    "invalidEmail": "Die E-Mail-Adresse ist ungültig",
-    "networkError": "Netzwerkfehler: Bist du sicher, dass dein Gladys mit dem Internet verbunden ist?",
-    "gatewayNoInstanceFound": "Keine Instanz gefunden. Du musst zuerst deine Instanz mit Gladys verbinden.",
-    "gatewayAccessBilling": "Um auf die Abrechnung zuzugreifen, klicke hier.",
-    "unknownError": "Ein unbekannter Fehler ist aufgetreten. Bitte versuche es später erneut.",
-    "twoFactorCodeLabel": "Zwei-Faktor-Code",
-    "twoFactorCodePlaceholder": "6-stelliger Code",
-    "loginTwoFactorButtonText": "Login abschließen",
-    "invalidTwoFactorCode": "Der Zwei-Faktor-Code ist ungültig. Versuche es erneut mit einem neuen Code aus deiner App.",
-    "invalidRecoveryCode": "Dieser Wiederherstellungscode ist ungültig oder wurde bereits verwendet.",
-    "lostTwoFactor": "Hast du den Zugriff auf deine Zwei-Faktor-App verloren?",
-    "useRecoveryCodeLink": "Einen Wiederherstellungscode verwenden",
-    "noRecoveryCode": "Keinen Wiederherstellungscode mehr? Ein Administrator deiner Gladys kann unter Einstellungen › Benutzer neue erzeugen.",
-    "resetTwoFactorLink": "Keine Gladys verbunden? Setze deine Zwei-Faktor-Authentifizierung per E-Mail zurück.",
-    "resetTwoFactorEmailSent": "Wir haben dir eine E-Mail mit einem Link zum Zurücksetzen deiner Zwei-Faktor-Authentifizierung geschickt. Er funktioniert einmal und läuft in einer Stunde ab.",
-    "resetTwoFactorInstanceConnected": "Deine Gladys ist mit Gladys Plus verbunden: Ein Administrator deiner Gladys kann unter Einstellungen › Benutzer neue Wiederherstellungscodes erzeugen. Das Zurücksetzen per E-Mail ist nur möglich, wenn keine Gladys verbunden ist.",
-    "resetTwoFactorExpired": "Deine Anmeldesitzung ist abgelaufen: Melde dich erneut mit deinem Passwort an und fordere dann das Zurücksetzen an.",
-    "resetTwoFactorTooMany": "Vor weniger als einer Minute wurde eine E-Mail gesendet: Prüfe dein Postfach (und den Spam-Ordner), bevor du es erneut anforderst.",
-    "resetTwoFactorError": "Die E-Mail zum Zurücksetzen konnte nicht gesendet werden. Bitte versuche es später erneut.",
-    "twoFactorHelp": "Code abgelehnt, neues Handy? <a href=\"https://gladysassistant.com/de/docs/plus/two-factor-authentication/\" target=\"_blank\" rel=\"noopener noreferrer\">Lies unsere 2FA-Hilfe zur Fehlerbehebung</a>.",
-    "useTwoFactorCodeLink": "Stattdessen einen Code aus deiner Zwei-Faktor-App verwenden",
-    "recoveryCodeLabel": "Wiederherstellungscode",
-    "recoveryCodePlaceholder": "Gib einen deiner Wiederherstellungscodes ein",
-    "twoFactorEnabledSuccess": "Die Zwei-Faktor-Authentifizierung ist jetzt aktiviert! Gib einen neuen Code aus deiner App ein, um den Login abzuschließen.",
-    "mobile": {
-      "resetTwoFactorTitle": "Per E-Mail zurücksetzen"
-    }
-  },
-  "gatewayRecoveryCodes": {
-    "cardTitle": "Deine Wiederherstellungscodes",
-    "description": "Wenn du den Zugriff auf deine Zwei-Faktor-App verlierst, kannst du dich mit einem dieser Einmal-Codes bei deinem Gladys Plus Konto anmelden.",
-    "saveThemNow": "Speichere diese Codes jetzt an einem sicheren Ort: Sie werden nie wieder angezeigt.",
-    "downloadButton": "Herunterladen",
-    "copyButton": "Kopieren",
-    "copiedButton": "Kopiert!",
-    "generationError": "Wir konnten deine Wiederherstellungscodes nicht erzeugen. Ohne sie kannst du dich nicht anmelden, wenn du deine Zwei-Faktor-App verlierst.",
-    "retryButton": "Erneut versuchen",
-    "generateButton": "Wiederherstellungscodes erzeugen",
-    "confirmGenerateButton": "Neue Codes erzeugen",
-    "rotationWarning": "Ein neuer Satz macht die Wiederherstellungscodes, die du eventuell schon hast, sofort ungültig. Nur die neuen funktionieren.",
-    "continueButton": "Weiter",
-    "twoFactorCodeRequired": "Gib einen Code aus deiner Zwei-Faktor-App ein: Das Gateway verlangt ihn, um Wiederherstellungscodes zu erzeugen."
-  },
-  "gatewayTwoFactorApp": {
-    "cardTitle": "Deine Zwei-Faktor-App",
-    "description": "Neues Handy oder neue Zwei-Faktor-App? Registriere darin ein neues Geheimnis: Dein Gladys Plus Konto akzeptiert danach nur noch die Codes dieser neuen App.",
-    "changeButton": "Meine Zwei-Faktor-App wechseln",
-    "replaceWarning": "Nach der Bestätigung werden die Codes deiner aktuellen App nicht mehr akzeptiert. Deine übrigen Wiederherstellungscodes bleiben gültig.",
-    "newCodeLabel": "Von deiner neuen App angezeigter Code",
-    "currentCodeLabel": "Von deiner aktuellen App angezeigter Code",
-    "currentCodeHelp": "Das Gateway verlangt einen Code der aktuell registrierten App, um sie zu ersetzen.",
-    "useRecoveryCodeLink": "Deine aktuelle App verloren? Verwende stattdessen einen Wiederherstellungscode.",
-    "useCurrentCodeLink": "Stattdessen einen Code deiner aktuellen App verwenden.",
-    "currentRecoveryCodeLabel": "Einer deiner Wiederherstellungscodes",
-    "currentRecoveryCodeHelp": "Dieser Wiederherstellungscode wird durch den Austausch verbraucht. Sobald deine neue App eingerichtet ist, erzeuge oben einen neuen Satz Wiederherstellungscodes.",
-    "invalidRecoveryCode": "Der Wiederherstellungscode ist ungültig oder bereits verwendet, oder der Code deiner neuen App ist falsch oder abgelaufen. Versuche es erneut mit einem neuen Code deiner neuen App.",
-    "confirmButton": "Meine Zwei-Faktor-App ersetzen",
-    "replacedSuccess": "Deine Zwei-Faktor-App wurde ersetzt. Melde dich ab jetzt mit deiner neuen App bei Gladys Plus an.",
-    "invalidCode": "Einer der Codes ist ungültig oder abgelaufen. Versuche es erneut mit neuen Codes aus deinen Apps.",
-    "tooManyAttempts": "Zu viele fehlgeschlagene Versuche. Warte ein paar Minuten, bevor du es erneut versuchst.",
-    "loadError": "Wir konnten kein neues Geheimnis erzeugen. Prüfe deine Verbindung und versuche es erneut.",
-    "updateError": "Wir konnten deine Zwei-Faktor-App nicht ersetzen. Versuche es erneut."
-  },
-  "gatewayConfigureTwoFactor": {
-    "cardTitle": "Zwei-Faktor-Authentifizierung (2FA) konfigurieren",
-    "twoFactorNotConfigured": "Die Zwei-Faktor-Authentifizierung (2FA) ist auf deinem Gladys-Plus-Account noch nicht konfiguriert. Sie ist erforderlich, um deine Instanz zu verbinden.",
-    "scanInstructions": "Scanne diesen QR-Code mit deiner Zwei-Faktor-App oder kopiere das Secret manuell in deine App.",
-    "secretLabel": "Secret",
-    "copy": "Kopieren",
-    "confirmCodeLabel": "Gib den in deiner App angezeigten Code ein",
-    "enableButton": "2FA aktivieren",
-    "invalidCode": "Der Zwei-Faktor-Code ist ungültig. Versuche es erneut mit einem neuen Code aus deiner App."
-  },
-  "gatewayBackup": {
-    "title": "Backups",
-    "youNeedToUpgrade": "Diese Funktion ist in deinem Gladys-Plus-Plan nicht verfügbar. Du musst zu einen höheren Plan wechseln, um auf Backups zugreifen zu können.",
-    "description": "Wenn du für Gladys Plus angemeldet bist, erstellt Gladys alle 24 Stunden eine verschlüsselte Sicherung deines Gladys. Nur du kannst die Backups entschlüsseln. Du kannst diese Backups in dieser Installation oder in einer neuen Installation mit einem Klick wiederherstellen.",
-    "createdAtColumn": "Datum",
-    "sizeColumn": "Größe",
-    "restoreColumn": "Wiederherstellen",
-    "restoreButton": "Backup wiederherstellen",
-    "confirmRestore": "Bestätigen",
-    "cancelRestore": "Abbrechen",
-    "restoreInProgressTitle": "Wiederherstellung des Backups läuft …",
-    "gladysRestartingTitle": "Gladys Assistant startet neu …",
-    "backupNowButton": "Jetzt sichern",
-    "backupStarted": "Sicherung gestartet …",
-    "notConfigured": "Um Backups zu aktivieren, muss Gladys Plus konfiguriert werden. Gehe dazu zum Tab \"Gladys Plus.\"",
-    "restoreFailed": "Die Wiederherstellung des Backups ist fehlgeschlagen. Bist du sicher, dass du denselben Schlüssel wie während des Backups verwendest? Du kannst zum Tab \"Gladys Plus\" in den Einstellungen gehen, um einen anderen Backup-Schlüssel festzulegen.",
-    "health": {
-      "failingTitle": "Deine Backups schlagen fehl",
-      "failingSince": "Seit dem {{date}} ist kein Gladys Plus Backup mehr gelungen.",
-      "lastSuccess": "Letztes erfolgreiches Backup: {{date}}.",
-      "noSuccessYet": "Auf dieser Instanz ist noch kein Backup gelungen.",
-      "lastError": "Letzter Fehler: {{error}}",
-      "retry": "Gladys versucht es jede Nacht und einige Minuten nach jedem Start erneut. Die Administratoren werden ab der zweiten fehlgeschlagenen Nacht im Chat gewarnt, danach einmal pro Woche, solange es fehlschlägt; einmal gewarnt, erfahren sie es, sobald ein Backup wieder gelingt. Details im Tab \"Aufgaben\"."
-    },
-    "mobile": {
-      "backupError": "Die Sicherung konnte nicht gestartet werden. Versuchen Sie es erneut.",
-      "loadError": "Die Sicherungen konnten nicht geladen werden. Versuchen Sie es erneut.",
-      "backupsTitle": {
-        "one": "1 Sicherung",
-        "other": "{{count}} Sicherungen"
-      },
-      "restoreHint": "Tippen Sie auf eine Sicherung, um sie wiederherzustellen.",
-      "empty": "Noch keine Sicherung. Gladys erstellt alle 24 Stunden eine.",
-      "restoreTitle": "Diese Sicherung wiederherstellen?",
-      "restoreText": "Gladys kehrt zum Stand vom {{date}} zurück und startet neu. Alle Änderungen seitdem gehen verloren.",
-      "restoreError": "Die Wiederherstellung konnte nicht gestartet werden. Versuchen Sie es erneut."
     }
   },
   "alarmModes": {
@@ -7313,7 +6931,6 @@
     "category": {
       "button": {
         "click": {
-          "unknown": "{{value}} (unbekannter Wert)",
           "1": "Einfacher Klick",
           "2": "Doppelter Klick",
           "3": "Langer Klick (drücken)",
@@ -7417,7 +7034,8 @@
           "101": "Taste 4 einfacher Klick",
           "102": "Taste 4 doppelter Klick",
           "103": "Taste 4 langer Klick",
-          "104": "Taste 4 dreifacher Klick"
+          "104": "Taste 4 dreifacher Klick",
+          "unknown": "{{value}} (unbekannter Wert)"
         }
       },
       "fan": {
@@ -7463,16 +7081,16 @@
       },
       "shutter": {
         "state": {
-          "-1": "Geschlossen",
           "0": "Gestoppt",
-          "1": "Geöffnet"
+          "1": "Geöffnet",
+          "-1": "Geschlossen"
         }
       },
       "curtain": {
         "state": {
-          "-1": "Geschlossen",
           "0": "Gestoppt",
-          "1": "Geöffnet"
+          "1": "Geöffnet",
+          "-1": "Geschlossen"
         }
       },
       "lock": {
@@ -7537,19 +7155,19 @@
           "5": "Komfort"
         },
         "active-preset": {
-          "unknown": "{{value}} (unbekannt)",
           "0": "Aus",
           "1": "Frostschutz",
           "2": "Abwesend",
           "3": "Eco",
           "4": "Nacht",
-          "5": "Komfort"
+          "5": "Komfort",
+          "unknown": "{{value}} (unbekannt)"
         },
         "operating-state": {
-          "unknown": "{{value}} (unbekannt)",
           "0": "Inaktiv",
           "1": "Heizt",
-          "2": "Kühlt"
+          "2": "Kühlt",
+          "unknown": "{{value}} (unbekannt)"
         }
       },
       "siren": {
@@ -7569,11 +7187,11 @@
           "3": "Ton und Licht"
         },
         "alarm-state": {
-          "unknown": "{{value}} (unbekannt)",
           "0": "Inaktiv",
           "1": "Ton",
           "2": "Licht",
-          "3": "Ton und Licht"
+          "3": "Ton und Licht",
+          "unknown": "{{value}} (unbekannt)"
         }
       },
       "battery": {
@@ -7727,21 +7345,21 @@
       },
       "charging-station": {
         "connector-status": {
-          "unknown": "{{value}} (unbekannt)",
           "0": "Verfügbar",
           "1": "Belegt",
           "2": "Reserviert",
           "3": "Nicht verfügbar",
-          "4": "Fehler"
+          "4": "Fehler",
+          "unknown": "{{value}} (unbekannt)"
         },
         "charging-state": {
-          "unknown": "{{value}} (unbekannt)",
           "0": "Lädt",
           "1": "Fahrzeug verbunden",
           "2": "Angehalten (Fahrzeug)",
           "3": "Angehalten (Ladestation)",
           "4": "Inaktiv",
-          "5": "Entlädt"
+          "5": "Entlädt",
+          "unknown": "{{value}} (unbekannt)"
         }
       },
       "voc-matter-index-sensor": {
@@ -7772,30 +7390,30 @@
       },
       "vacuum-cleaner": {
         "state": {
-          "unknown": "{{value}} (unbekannt)",
           "0": "Gestoppt",
           "1": "Läuft",
           "2": "Pausiert",
           "3": "Fehler",
           "4": "Kehrt zur Ladestation zurück",
           "5": "Lädt",
-          "6": "Angedockt"
+          "6": "Angedockt",
+          "unknown": "{{value}} (unbekannt)"
         },
         "run-mode": {
-          "unknown": "{{value}} (unbekannt)",
           "0": "Leerlauf",
           "1": "Reinigen",
-          "2": "Kartieren"
+          "2": "Kartieren",
+          "unknown": "{{value}} (unbekannt)"
         },
         "clean-mode": {
-          "unknown": "{{value}} (unbekannt)",
           "0": "Auto",
           "1": "Schnell",
           "2": "Leise",
           "3": "Geräuscharm",
           "4": "Tiefenreinigung",
           "5": "Saugen",
-          "6": "Wischen"
+          "6": "Wischen",
+          "unknown": "{{value}} (unbekannt)"
         }
       },
       "water-heater": {
@@ -8472,14 +8090,20 @@
       "startListening": "Nachricht diktieren",
       "stopListening": "Diktat beenden",
       "cancelListening": "Diktat abbrechen",
-      "error": "Das Diktat ist fehlgeschlagen. Prüfe, ob Gladys Plus verbunden ist, und versuche es erneut.",
+      "error": "Das Diktat ist fehlgeschlagen. Prüfen Sie, ob ein Anbieter für Transkription eingerichtet ist, und versuchen Sie es erneut.",
       "errorNoSpeech": "Keine Stimme erkannt. Prüfe, ob dein Mikrofon aktiviert ist, und versuche es erneut.",
       "errorPermissionDenied": "Der Mikrofonzugriff wurde verweigert. Erlaube ihn in den Einstellungen deines Browsers, um eine Nachricht zu diktieren.",
       "errorNoMicrophone": "Kein Mikrofon erkannt. Schließe eines an oder aktiviere es in den Systemeinstellungen.",
       "errorMicrophoneUnavailable": "Das Mikrofon ist nicht verfügbar. Prüfe, ob es von einer anderen App verwendet wird.",
       "errorNoTranscription": "Ich habe deine Nachricht nicht verstanden. Sprich näher ans Mikrofon und versuche es erneut.",
-      "errorPaymentRequired": "Dein Gladys-Plus-Abonnement ist ausgesetzt: Eine Zahlung ist erforderlich. Der Sprachassistent ist bis zur Zahlung pausiert.",
+      "errorNotConfigured": "Es ist kein Spracherkennungsanbieter konfiguriert. Wählen Sie einen in den KI-Einstellungen.",
       "errorNotSupported": "Sprachaufnahme ist in diesem Browser nicht verfügbar."
+    },
+    "noAiProvider": {
+      "title": "Kein KI-Anbieter eingerichtet",
+      "descriptionAdmin": "Wählen Sie einen KI-Anbieter, Mistral AI oder eine installierte Integration, um mit Gladys zu sprechen.",
+      "descriptionUser": "Ein Administrator muss einen KI-Anbieter einrichten, bevor der Assistent antworten kann.",
+      "button": "KI-Anbieter einrichten"
     }
   },
   "history": {
@@ -8627,19 +8251,11 @@
     "scenes": "Szenen",
     "profile": "Profil",
     "settings": "Einstellungen",
-    "trialDaysLeft": {
-      "zero": "Gladys-Plus-Testphase endet heute",
-      "one": "Gladys-Plus-Testphase: noch 1 Tag",
-      "other": "Gladys-Plus-Testphase: noch {{count}} Tage"
-    },
     "trialAddPaymentMethod": "Zahlungsmethode hinzufügen",
-    "subscriptionNoticeTitle": "Gladys Plus ausgesetzt",
     "subscriptionNoticeText": "Eine Zahlung ist erforderlich: Backups, die Enedis-Synchronisation und die KI-Funktionen sind pausiert, bis das Abonnement bezahlt ist.",
     "subscriptionNoticeButton": "Zahlungsmethode aktualisieren",
     "subscriptionNoticeCheck": "Abonnement prüfen",
-    "subscriptionNoticeContactAdmin": "Bitte wende dich an den Administrator deines Gladys-Plus-Kontos.",
     "instanceUpdateNoticeTitle": "Update verfügbar",
-    "instanceUpdateNoticeText": "Gladys Plus wurde auf {{latestVersion}} aktualisiert, deine Instanz ist aber noch auf {{instanceVersion}}. Einige Funktionen können fehlerhaft sein, bis deine Instanz aktualisiert ist.",
     "instanceUpdateNoticeButton": "Meine Instanz aktualisieren",
     "instanceUpdateNoticeDismiss": "Diese Meldung ausblenden",
     "surveyNoticeTitle": "Umfrage 2026",
@@ -8653,41 +8269,6 @@
     "expandMenu": "Menü anzeigen",
     "signOut": "Abmelden",
     "signingOut": "Abmeldung läuft…"
-  },
-  "gatewayLinkUser": {
-    "title": "Gladys Plus konfigurieren",
-    "label": "Wähle deinen Gladys-Benutzer aus",
-    "description": "Wähle den Gladys-Benutzer, mit dem du dein Gladys-Plus-Konto verknüpfen möchtest. Dieser Benutzer muss lokal auf deiner Instanz autorisiert sein: in den Einstellungen deiner Instanz, Tab \"Benutzer\", Abschnitt \"Fernzugriff\" deines Benutzers.",
-    "noInstanceFoundTitle": "Nur noch ein Schritt!",
-    "noInstanceFoundIntro": "Dein Gladys-Plus-Account ist aktiv 🙂 Es bleibt nur noch, deine Gladys-Instanz (die bei dir zu Hause installierte) mit deinem Gladys-Plus-Account zu verbinden. Das ist ein normaler Schritt bei der ersten Nutzung von Gladys Plus, nichts ist kaputt! Folge diesen Schritten:",
-    "noInstanceFoundStepOpenLocalInstance": "Öffne deine Gladys-Instanz <b>lokal</b>, von deinem Heimnetzwerk aus, über ihre übliche lokale Adresse (zum Beispiel <code>http://ip-adresse-deines-geräts</code>).",
-    "noInstanceFoundStepGoToSettings": "Melde dich an und gehe dann in die <b>Einstellungen</b>, Tab \"<b>Gladys Plus</b>\".",
-    "noInstanceFoundStepLogin": "Klicke auf \"<b>Ich habe bereits ein Konto</b>\" und melde dich mit deinem Gladys-Plus-Account an (dieselbe E-Mail-Adresse und dasselbe Passwort wie hier).",
-    "noInstanceFoundStepAcceptUser": "Gehe zum Tab \"<b>Benutzer</b>\": <b>Autorisiere deinen Fernzugriff</b> unter deinem Benutzer, indem du den Schalter aktivierst. Diese lokale Validierung garantiert, dass nur die bei dir zu Hause genehmigten Verschlüsselungsschlüssel auf deine Instanz zugreifen können (Schutz vor Man-in-the-Middle-Angriffen).",
-    "noInstanceFoundStepComeBack": "Komm zurück auf diese Seite und klicke auf den Button unten.",
-    "noInstanceFoundRetryButton": "Ich habe meine Instanz verbunden, erneut versuchen",
-    "noInstanceFoundTutorialLink": "Brauchst du eine Schritt-für-Schritt-Anleitung mit Screenshots? <a href=\"https://gladysassistant.com/docs/plus/connect-gladys-plus/\" target=\"_blank\" rel=\"noopener noreferrer\">Schau dir das Tutorial in unserer Dokumentation an</a>.",
-    "noInstanceFoundNote": "Hast du diesen Schritt in der Vergangenheit bereits durchgeführt? Manchmal muss er wiederholt werden, zum Beispiel wenn deine Zwei-Faktor-Authentifizierung (2FA) zurückgesetzt wurde: Melde dich einfach erneut im Tab \"Gladys Plus\" deiner Instanz an.",
-    "error": "Ein Fehler ist aufgetreten. Ist dein Benutzer lokal in deiner Gladys-Instanz akzeptiert?",
-    "keysChangedTitle": "Dein Zugriff muss erneut autorisiert werden",
-    "keysChangedIntro": "Deine Gladys-Plus-Verschlüsselungsschlüssel haben sich geändert, seit deine Gladys-Instanz sie autorisiert hat. Das ist normal, nachdem du dein Gladys-Plus-Passwort zurückgesetzt hast (\"Passwort vergessen\"): Dabei werden neue Schlüssel erzeugt. Aus Sicherheitsgründen lehnt deine Instanz jeden Schlüssel ab, den sie nicht selbst validiert hat. Nichts ist kaputt: Du musst deinen Benutzer nur erneut autorisieren, von zu Hause aus.",
-    "notAcceptedTitle": "Dein Zugriff muss autorisiert werden",
-    "notAcceptedIntro": "Dein Gladys-Plus-Konto ist mit deiner Gladys-Instanz verbunden, aber dein Benutzer ist (noch nicht oder nicht mehr) für den Fernzugriff autorisiert. Aus Sicherheitsgründen muss jeder Gladys-Plus-Benutzer über die Instanz selbst, bei dir zu Hause, autorisiert werden: Niemand, nicht einmal die Gladys-Plus-Server, kann ohne diese Validierung auf dein Zuhause zugreifen.",
-    "notAcceptedUnknownReasonIntro": "Deine Gladys-Instanz hat deinen Benutzer (noch nicht oder nicht mehr) für den Fernzugriff autorisiert. Das ist beim ersten Mal normal, aber auch nachdem du dein Gladys-Plus-Passwort zurückgesetzt hast: Dabei werden neue Verschlüsselungsschlüssel erzeugt, die deine Instanz erneut validieren muss. Aus Sicherheitsgründen kann diese Autorisierung nur über die Instanz selbst, bei dir zu Hause, erfolgen.",
-    "notAcceptedAskAdmin": "Nur ein Administrator deiner Gladys-Instanz kann deinen Zugriff autorisieren. Wenn du keiner bist, bitte die Person, die Gladys bei dir zu Hause verwaltet, diese Schritte auszuführen.",
-    "notAcceptedStepGoToUsers": "Melde dich an und gehe dann zu <b>Einstellungen</b>, Tab \"<b>Benutzer</b>\".",
-    "notAcceptedStepAcceptUser": "Prüfe unter deinem Benutzer im Abschnitt \"<b>Fernzugriff</b>\", dass die angezeigten Schlüssel-Fingerabdrücke mit den unten stehenden übereinstimmen, und <b>aktiviere dann den Schalter</b>.",
-    "notAcceptedFingerprintsLabel": "Fingerabdrücke deiner Verschlüsselungsschlüssel:",
-    "rsaKeyFingerprint": "RSA-Schlüssel:",
-    "ecdsaKeyFingerprint": "ECDSA-Schlüssel:",
-    "stillNotAccepted": "Dein Benutzer ist immer noch nicht autorisiert. Prüfe, ob der Schalter neben deinem Namen in deiner Instanz aktiviert ist, und versuche es dann erneut.",
-    "notAcceptedRetryButton": "Mein Benutzer ist autorisiert, erneut versuchen",
-    "saveButton": "Speichern",
-    "manageBillingLink": "Mein Abo und meine Rechnungen verwalten",
-    "logoutButton": "Abmelden",
-    "mobile": {
-      "accountTitle": "Mein Gladys-Plus-Account"
-    }
   },
   "deviceFeatureHistorySize": {
     "size": {
@@ -8743,180 +8324,8 @@
       "every1Seconds": "Jede Sekunde"
     }
   },
-  "gatewaySignup": {
-    "title": "Gladys Assistant",
-    "alreadyHaveAccount": "Hast du bereits ein Account?",
-    "signin": "Anmelden",
-    "createAccount": "Erstelle dein Gladys-Plus-Account",
-    "emailAlreadyExistError": "Ein Account mit dieser E-Mail-Adresse existiert bereits",
-    "browserNotCompatibleError": "Dein Browser ist leider nicht mit dem Gladys Gateway kompatibel. Dein Browser muss die WebCrypto-API unterstützen.",
-    "tokenError": "Du musst zuerst das Gladys Community Package auf der Gladys-Website abonnieren!",
-    "unknownError": "Ein unbekannter Fehler ist aufgetreten. Bitte versuche es später erneut.",
-    "invalidInvitationError": "Dieser Einladungslink ist ungültig, wurde bereits verwendet oder wurde zurückgezogen. Wenn du dein Konto bereits erstellt hast, melde dich einfach an. Andernfalls bitte die Person, die dich eingeladen hat, dir eine neue Einladung zu senden.",
-    "invitationUnreachableError": "Gladys Plus konnte nicht erreicht werden, um deine Einladung abzurufen. Überprüfe deine Verbindung und lade die Seite neu: Deine Einladung ist möglicherweise noch gültig."
-  },
-  "gatewaySubscribe": {
-    "registerGladysPlus": "Für Gladys Plus anmelden",
-    "emailAddress": "E-Mail-Adresse",
-    "emailAddressPlaceholder": "E-Mail-Adresse eingeben",
-    "cardInformations": "Kartendaten",
-    "paymentSecuredByStripe": "🔒 Zahlung durch <a href=\"https://stripe.com/docs/security/stripe\" target=\"_blank\" rel=\"noopener noreferrer\">Stripe</a> gesichert",
-    "subscribeButton": "Abonnieren (9,99 €/Monat)",
-    "priceButton": "9,99 €/Monat",
-    "invalidEmailAddress": "Ungültige E-Mail-Adresse",
-    "emailAlreadyExist": "Ein Account mit dieser E-Mail-Adresse existiert bereits.",
-    "paymentFailed": "Zahlung fehlgeschlagen. Bitte versuche es erneut oder versuche es mit einer anderen Karte.",
-    "paymentSuccess": "Herzlichen Glückwunsch, du hast gerade Gladys Plus abonniert. Überprüfe deine E-Mails, um Zugang zum Slack und zum Gladys Gateway zu erhalten. Vielen Dank für deine Unterstützung!"
-  },
-  "gatewayForgotPassword": {
-    "pageTitle": "Gladys Assistant",
-    "formTitle": "Gladys Plus - Passwort vergessen",
-    "success": "Wenn dieser Account existiert, erhältst du eine E-Mail mit einem Link zum Zurücksetzen des Passworts.",
-    "emailAddress": "E-Mail-Adresse",
-    "sendEmailButton": "E-Mail zum Zurücksetzen des Passworts senden",
-    "emailAddressPlaceholder": "E-Mail-Adresse eingeben",
-    "dontHaveAccount": "Du hast noch keinen Account?",
-    "signupLink": "Registrieren"
-  },
-  "gatewayResetTwoFactor": {
-    "pageTitle": "Gladys Assistant",
-    "formTitle": "Gladys Plus - Zwei-Faktor-Authentifizierung zurücksetzen",
-    "description": "Du hast das Zurücksetzen der Zwei-Faktor-Authentifizierung deines Gladys-Plus-Kontos angefordert. Danach funktionieren deine Authentifizierungs-App und deine Wiederherstellungscodes nicht mehr: Bei deiner nächsten Anmeldung bittet dich Gladys Plus, eine neue App einzurichten und neue Wiederherstellungscodes zu speichern.",
-    "descriptionFromPasswordReset": "Du hast das Zurücksetzen der Zwei-Faktor-Authentifizierung deines Gladys-Plus-Kontos auf der Seite zum Zurücksetzen deines Passworts angefordert. Danach funktionieren deine Authentifizierungs-App und deine Wiederherstellungscodes nicht mehr: Du wählst anschließend dein neues Passwort, und bei deiner nächsten Anmeldung bittet dich Gladys Plus, eine neue App einzurichten.",
-    "button": "Meine Zwei-Faktor-Authentifizierung zurücksetzen",
-    "success": "Deine Zwei-Faktor-Authentifizierung wurde zurückgesetzt. Melde dich mit deinem Passwort an: Gladys Plus bittet dich, eine neue Authentifizierungs-App einzurichten.",
-    "successFromPasswordReset": "Deine Zwei-Faktor-Authentifizierung wurde zurückgesetzt. Wähle jetzt dein neues Passwort: Gladys Plus bittet dich danach, eine neue Authentifizierungs-App einzurichten.",
-    "loginLink": "Anmelden",
-    "newPasswordLink": "Mein neues Passwort wählen",
-    "errorLink": "Dieser Link ist ungültig, bereits verwendet oder abgelaufen. Fordere auf der Anmeldeseite einen neuen an.",
-    "instanceConnected": "Deine Gladys ist wieder mit Gladys Plus verbunden: Ein Administrator deiner Gladys kann stattdessen unter Einstellungen › Benutzer neue Wiederherstellungscodes erzeugen. Dieser Link bleibt gültig, solange keine Gladys verbunden ist.",
-    "error": "Deine Zwei-Faktor-Authentifizierung konnte nicht zurückgesetzt werden. Bitte versuche es später erneut."
-  },
-  "gatewayResetPassword": {
-    "pageTitle": "Gladys Assistant",
-    "formTitle": "Gladys Plus - Passwort zurücksetzen",
-    "incompatibleBrowserLabel": "Dein Browser ist leider nicht mit dem Gladys Gateway kompatibel. Dein Browser muss die WebCrypto-API sowie IndexedDB-Datenbanken unterstützen.",
-    "errorLinkLabel": "Wir können deinen Link zum Zurücksetzen des Passworts nicht abrufen. Vielleicht wurde er bereits verwendet oder ist abgelaufen.",
-    "requestNewLink": "Neuen Link anfordern",
-    "errorUnknownLabel": "Gladys Plus ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut: Dein Link zum Zurücksetzen ist vielleicht noch gültig.",
-    "invalidRecoveryCodeLabel": "Dieser Wiederherstellungscode ist ungültig oder wurde bereits verwendet. Dein Link zum Zurücksetzen des Passworts ist weiterhin gültig, versuche es mit einem anderen Wiederherstellungscode.",
-    "invalidTwoFactorCodeLabel": "Dieser 2FA-Code ist ungültig. Dein Link zum Zurücksetzen ist weiterhin gültig: Versuche es mit einem neuen Code aus deiner App erneut.",
-    "tooManyTwoFactorAttemptsLabel": "Zu viele ungültige 2FA-Codes: Warte ein paar Minuten, bevor du es erneut versuchst. Dein Link zum Zurücksetzen ist weiterhin gültig.",
-    "passwordNotMatchingLabel": "Passwörter stimmen nicht überein.",
-    "passwordLabel": "Passwort (mindestens 8 Zeichen)",
-    "passwordPlaceholder": "Passwort",
-    "passwordInvalid": "Das Passwort muss 8 Zeichen lang sein",
-    "repeatPasswordLabel": "Passwort wiederholen",
-    "twoFactorCodeLabel": "Zwei-Faktor-Code",
-    "twoFactorCodePlaceholder": "6-stelliger Zwei-Faktor-Code",
-    "lostTwoFactor": "Hast du den Zugriff auf deine Zwei-Faktor-App verloren?",
-    "useRecoveryCodeLink": "Einen Wiederherstellungscode verwenden",
-    "useTwoFactorCodeLink": "Stattdessen einen Code aus deiner Zwei-Faktor-App verwenden",
-    "recoveryCodeLabel": "Wiederherstellungscode",
-    "recoveryCodePlaceholder": "Gib einen deiner Wiederherstellungscodes ein",
-    "resetPasswordButton": "Passwort zurücksetzen",
-    "resetTwoFactorThenComeBack": "Sobald deine Zwei-Faktor-Authentifizierung zurückgesetzt ist, bringt dich der Link dieser E-Mail auf diese Seite zurück, um dein neues Passwort zu wählen (er bleibt zwei Stunden gültig).",
-    "twoFactorResetDone": "Deine Zwei-Faktor-Authentifizierung wurde zurückgesetzt: Wähle dein neues Passwort."
-  },
-  "gatewayOpenApi": {
-    "title": "Offene API",
-    "description": "Die offene API ermöglicht es dir, Informationen an Gladys außerhalb deines Netzwerks zu senden.",
-    "moreInformations": "<a href=\"https://gladysassistant.com/docs/plus/open-api\">Weitere Informationen</a>",
-    "warningKeyDisappear": "Warnung: Du siehst den Schlüssel nur einmal. Kopiere deinen Schlüssel und speichere ihn an einem sicheren Ort.",
-    "keyName": "Name",
-    "keyLastUsed": "Zuletzt verwendet",
-    "revoke": "Zugriff entziehen",
-    "generateButton": "Generieren",
-    "registered": "Registriert",
-    "keyNameLabel": "Name:",
-    "registeredLabel": "Registriert:",
-    "neverUsed": "Nie",
-    "mobile": {
-      "createButton": "API-Schlüssel erstellen",
-      "createTitle": "Neuer API-Schlüssel",
-      "keyTitle": "Ihr API-Schlüssel",
-      "namePlaceholder": "z. B. Kurzbefehl auf dem Handy",
-      "nameHelp": "Ein Name, um zu erkennen, was diesen Schlüssel verwendet.",
-      "nameRequired": "Geben Sie dem Schlüssel einen Namen.",
-      "createError": "Der Schlüssel konnte nicht erstellt werden. Versuchen Sie es erneut.",
-      "copy": "Schlüssel kopieren",
-      "copied": "Schlüssel kopiert",
-      "selected": "Schlüssel markiert: kopieren Sie ihn",
-      "keysTitle": {
-        "one": "1 Schlüssel",
-        "other": "{{count}} Schlüssel"
-      },
-      "empty": "Noch kein API-Schlüssel.",
-      "created": "Erstellt am {{date}}",
-      "lastUsed": "Zuletzt verwendet am {{date}}",
-      "neverUsed": "Nie verwendet",
-      "revokeTitle": "Diesen Schlüssel widerrufen?",
-      "revokeText": "„{{name}}“ funktioniert sofort nicht mehr: was ihn verwendet, erreicht Gladys nicht mehr.",
-      "revokeError": "Der Schlüssel konnte nicht widerrufen werden. Versuchen Sie es erneut.",
-      "revoked": "Schlüssel widerrufen"
-    }
-  },
   "twoFactorApps": {
     "description": "Jede App, die 6-stellige Codes erzeugt, funktioniert. Falls du noch keine hast, hier ein paar kostenlose Apps, die einfach zu installieren sind:"
-  },
-  "gatewayTwoFactorAuth": {
-    "title": "Gladys Plus",
-    "configureTitle": "Zwei-Faktor-Authentifizierung konfigurieren",
-    "configureButton": "2FA konfigurieren",
-    "secretLabel": "Geheimschlüssel",
-    "copy": "Kopieren",
-    "securityIsImportant": "Die Sicherheit deines Gladys Gateway-Accounts ist uns sehr wichtig.",
-    "securityApps": "Um sicherzustellen, dass dein Account sicher bleibt, aktiviere bitte die Zwei-Faktor-Authentifizierung mit einer Authenticator-App auf deinem Smartphone.",
-    "invalidCode": "Der von dir eingegebene Zwei-Faktor-Code ist ungültig.",
-    "confirmCode": "Bestätige die Zwei-Faktor-Authentifizierung",
-    "enterCode": "Gib den 6-stelligen Code ein",
-    "enable": "Zwei-Faktor-Authentifizierung aktivieren",
-    "app": {
-      "open": "Öffne deine Zwei-Faktor-App",
-      "addAccount": "Klicke auf \"Account hinzufügen\"",
-      "scanQRCode": "Scanne den QR-Code unten oder kopiere den Geheimschlüssel in deine Zwei-Faktor-App."
-    },
-    "mobile": {
-      "addAccountTitle": "Auf diesem Telefon",
-      "openApp": "Meine Zwei-Faktor-App öffnen",
-      "openAppHelp": "Deine Zwei-Faktor-App öffnet sich, dein Gladys-Plus-Account kann direkt hinzugefügt werden. Es passiert nichts? Installiere eine der Apps aus dem vorherigen Schritt oder füge den Account unten von Hand hinzu.",
-      "manualTitle": "Von Hand oder von einem anderen Gerät",
-      "qrCodeAlt": "QR-Code zum Scannen mit deiner Zwei-Faktor-App",
-      "qrCodeHelp": "Zum Scannen mit einer Zwei-Faktor-App auf einem anderen Gerät."
-    }
-  },
-  "gatewaySignUp": {
-    "generatingKey": "Generiere deine öffentlichen/privaten Schlüssel …",
-    "complete": "Fertig! Bitte überprüfe deine E-Mails.",
-    "done": "Fertig! Du kannst dich jetzt <a href=\"/login\" style=\"color: blue\">hier</a> anmelden.",
-    "usernameLabel": "Name",
-    "usernamePlaceholder": "Namen eingeben",
-    "usernameInvalid": "Der Name sollte zwischen 2 und 30 Zeichen lang sein",
-    "emailLabel": "E-Mail-Adresse",
-    "emailPlaceholder": "E-Mail-Adresse eingeben",
-    "emailInvalid": "Die E-Mail-Adresse ist ungültig",
-    "passwordLabel": "Passwort (mindestens 8 Zeichen)",
-    "passwordPlaceholder": "Passwort",
-    "passwordInvalid": "Das Passwort muss 8 Zeichen lang sein",
-    "createAccountButton": "Neues Account erstellen",
-    "mobile": {
-      "completeTitle": "Dein Account wurde erstellt",
-      "completeText": "Du kannst dich jetzt mit deiner E-Mail-Adresse und deinem Passwort einloggen."
-    }
-  },
-  "gatewayBilling": {
-    "title": "Abrechnung",
-    "informationTitle": "Deine Abrechnungsinformationen",
-    "stripeDescription": "Die Abrechnung erfolgt über Stripe. Wir sehen niemals deine Kreditkartendaten.",
-    "stripeButton": "Abonnement in Stripe bearbeiten",
-    "yourCurrentPlan": "Dein Abomodell",
-    "monthlyPlan": "Du nutzt derzeit das monatliche Abomodell. Wenn du zum jährlichen Abomodell wechseln möchtest (99,99 €/Jahr), klicke unten auf die Schaltfläche. Die erste Zahlung erfolgt anteilig basierend auf deinem aktuellen Monat.",
-    "yearlyPlan": "Du nutzt derzeit das jährliche Abomodell.",
-    "upgradeToYearly": "Wechsle zum jährlichen Abomodell",
-    "confirmUpgradeToYearly": "Möchtest du in das jährliche Abomodell wechseln? Deine Zahlungsmethode wird belastet.",
-    "cancelUpgradeToYearly": "Abbrechen",
-    "upgradeYearlyError": "Beim Wechsel in das jährliche Abomodell ist ein Fehler aufgetreten. Bitte kontaktiere uns per E-Mail.",
-    "upgradeYearlySuccess": "Vielen Dank, dass du in das jährliche Abmodell gewechselt bist!"
   },
   "deviceFeatureValueText": {
     "noValue": "Kein Wert",
@@ -9012,5 +8421,80 @@
     "changedError": "Dieses Dashboard wurde inzwischen anderswo geändert: Lade die Seite neu und versuche es erneut.",
     "addedTo": "Zu „{{name}}“ hinzugefügt",
     "see": "Anzeigen"
+  },
+  "aiProviderNotice": {
+    "configureLink": "Einen KI-Anbieter einrichten"
+  },
+  "backup": {
+    "loadError": "Die Sicherungen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "settings": {
+      "title": "Automatische Sicherungen",
+      "error": "Die Sicherungseinstellungen konnten nicht gespeichert werden.",
+      "dailyLabel": "Diese Instanz täglich sichern",
+      "retentionLabel": "Aufzubewahrende Sicherungen",
+      "retentionOption": "{{count}} Sicherungen",
+      "encryptionLabel": "Verschlüsselungspassphrase",
+      "encrypted": "verschlüsselt",
+      "notEncrypted": "unverschlüsselt",
+      "keyPlaceholder": "Mindestens 12 Zeichen",
+      "changeKeyPlaceholder": "Eine neue Passphrase ersetzt die aktuelle",
+      "saveKey": "Speichern",
+      "encryptionHelp": "Gladys speichert die Passphrase, um die tägliche Sicherung selbst auszuführen. Nehmen Sie eine aus einem Passwortmanager und bewahren Sie eine Kopie außerhalb dieser Instanz auf: Ohne sie lässt sich ein Archiv auf einer anderen Maschine nicht öffnen.",
+      "removeKey": "Passphrase entfernen"
+    },
+    "list": {
+      "title": "Archive auf dieser Instanz",
+      "create": "Jetzt sichern",
+      "creating": "Sicherung läuft…",
+      "folder": "Archive werden in {{folder}} geschrieben. Kopieren Sie diesen Ordner auf ein NAS oder eine andere Festplatte, um sie von dieser Maschine zu entfernen.",
+      "lastError": "Die letzte automatische Sicherung ist fehlgeschlagen: {{error}}",
+      "createError": "Die Sicherung ist fehlgeschlagen.",
+      "empty": "Noch kein Archiv.",
+      "confirmDelete": "Löschen",
+      "cancel": "Abbrechen",
+      "restore": "Wiederherstellen"
+    },
+    "restore": {
+      "titleFromList": "Dieses Archiv wiederherstellen",
+      "titleUpload": "Ein Archiv einer anderen Instanz wiederherstellen",
+      "selected": "Ausgewähltes Archiv: {{name}}",
+      "uploadHelp": "Laden Sie ein Archiv hoch, das Sie auf der Sicherungsseite einer Instanz heruntergeladen haben (.gz oder .enc, wenn es verschlüsselt war).",
+      "keyLabel": "Passphrase des Archivs",
+      "keyPlaceholder": "Passphrase des Archivs",
+      "keySavedPlaceholder": "Leer lassen, um die gespeicherte Passphrase zu verwenden",
+      "confirm": "Ich verstehe, dass die aktuelle Datenbank und der Verlauf durch das Archiv ersetzt werden.",
+      "submit": "Wiederherstellen und neu starten",
+      "error": "Die Wiederherstellung ist fehlgeschlagen.",
+      "restartingTitle": "Gladys startet neu",
+      "restartingText": "Die Datenbanken wurden ersetzt. Diese Seite lädt sich selbst neu, sobald Gladys wieder da ist.",
+      "restartTimedOut": "Gladys ist noch nicht zurück: Laden Sie diese Seite in einer Minute neu."
+    }
+  },
+  "remoteAccess": {
+    "publicUrl": {
+      "title": "Öffentliche URL dieser Instanz",
+      "description": "Gladys hat kein Relay: Es wird über eine Adresse erreicht, die Sie kontrollieren, etwa einen Cloudflare-Tunnel, einen Tailscale Funnel oder einen Reverse Proxy vor dem Port von Gladys. Speichern Sie diese Adresse hier: Die Webhooks der Integrationen und die unten stehenden Clients verwenden sie.",
+      "placeholder": "https://gladys.example.com",
+      "save": "Speichern",
+      "saved": "Öffentliche URL gespeichert.",
+      "error": "Diese Adresse ist keine gültige URL.",
+      "help": "Halten Sie die Adresse aus dem Internet erreichbar, auf dem Port, auf dem Gladys lauscht, sobald die Domain ihn erreicht, damit die Webhooks und die Remote-Clients funktionieren."
+    },
+    "clients": {
+      "title": "Remote-Clients",
+      "mcpLabel": "MCP-Server (Mistral Vibe, Le Chat)",
+      "mcpHelp": "Fügen Sie diese Adresse als eigenen MCP-Server in Mistral Vibe oder als Connector in Le Chat ein, um das Haus aus dem Assistenten zu steuern.",
+      "mcpKeysLink": "MCP-Schlüssel verwalten",
+      "owntracksLabel": "OwnTracks (Position des Telefons)",
+      "owntracksGenerate": "Meine OwnTracks-Adresse erzeugen",
+      "owntracksError": "Die Adresse konnte nicht erzeugt werden.",
+      "owntracksHelp": "Fügen Sie sie in OwnTracks ein (HTTP-Modus, POST), damit Ihre Position die Anwesenheit in Gladys aktualisiert. Eine neue Adresse macht die vorherige ungültig."
+    },
+    "voiceAssistants": {
+      "title": "Sprachassistenten",
+      "description": "Alexa und Google Home erreichen Gladys über Matter, lokal: Es gibt kein Cloud-Relay zu verbinden. Aktivieren Sie die Matter-Integration und koppeln Sie Gladys mit dem Assistenten.",
+      "matterLink": "Matter-Integration öffnen"
+    }
   }
 }

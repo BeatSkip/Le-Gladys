@@ -88,7 +88,7 @@ const ALLOWED_PARAMS = [
  * setpoint: which temperature it aims for, what the machine does, and whether it
  * is currently heating. They are features rather than service variables because
  * they are state of the device: on a feature, a scene can read and write them,
- * and MQTT, HomeKit and Gladys Plus see them.
+ * and MQTT, HomeKit and Matter see them.
  * @param {object} device - The device being created, for its external_id.
  * @param {boolean} external - Whether the real thermostat runs itself.
  * @returns {Array} The features to create alongside the setpoint.

@@ -1,12 +1,14 @@
 [
   {
     "label": "openai.request.fail",
-    "answers": ["The request to the Artificial Intelligence API failed, please try again!"]
+    "answers": [
+      "The request to the Artificial Intelligence API failed, please try again!"
+    ]
   },
   {
     "label": "openai.provider-unavailable",
     "answers": [
-      "The AI provider selected on this instance did not answer (it is stopped, disconnected, too slow, or returned an invalid answer). Check it on its integration page, or switch back to Gladys Plus in the AI settings."
+      "The AI provider selected on this instance did not answer (it is stopped, disconnected, too slow, or returned an invalid answer). Check it on its integration page, or select another provider in Integrations => Artificial Intelligence."
     ]
   },
   {
@@ -17,12 +19,14 @@
   },
   {
     "label": "openai.request.tooManyRequests",
-    "answers": ["You have made too many requests this month to the Artificial Intelligence API!"]
+    "answers": [
+      "You have made too many requests this month to the Artificial Intelligence API!"
+    ]
   },
   {
-    "label": "openai.plus-required",
+    "label": "openai.provider-required",
     "answers": [
-      "The chat uses Gladys Plus AI and is only available with a Gladys Plus subscription. [Subscribe to Gladys Plus](https://gladysassistant.com/plus/?utm_source=gladys_app&utm_medium=in_app&utm_campaign=chat_plus_required&utm_content=brain_reply)"
+      "No AI provider is configured on this instance. An administrator can add a Mistral API key in Integrations => Mistral AI."
     ]
   }
 ]

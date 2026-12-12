@@ -12,7 +12,6 @@ import {
 } from '../../../../../server/utils/constants';
 import get from 'get-value';
 import style from './style.css';
-import GladysPlusUpsellCard from '../../gateway/GladysPlusUpsellCard';
 import CameraPtzControls from './CameraPtzControls';
 
 const SEGMENT_DURATIONS_PER_LATENCY = {
@@ -236,24 +235,20 @@ class CameraBoxComponent extends Component {
     await this.setState({
       streaming: true,
       loading: true,
-      liveStartError: false,
-      upgradeGladysPlusPlanRequired: false
+      liveStartError: false
     });
     try {
-      const isGladysPlus = this.props.session.gatewayClient !== undefined;
-
       const segmentationDuration = this.props.box.camera_latency
         ? SEGMENT_DURATIONS_PER_LATENCY[this.props.box.camera_latency]
         : SEGMENT_DURATIONS_PER_LATENCY.low;
 
-      const [streamingParams, gatewayStreaming] = await Promise.all([
-        this.props.httpClient.post(`/api/v1/service/rtsp-camera/camera/${this.props.box.camera}/streaming/start`, {
-          origin: isGladysPlus ? config.gladysGatewayApiUrl : config.localApiUrl,
-          is_gladys_gateway: isGladysPlus,
+      const streamingParams = await this.props.httpClient.post(
+        `/api/v1/service/rtsp-camera/camera/${this.props.box.camera}/streaming/start`,
+        {
+          origin: config.localApiUrl,
           segment_duration: segmentationDuration
-        }),
-        isGladysPlus ? this.props.session.gatewayClient.cameraStartStreaming() : null
-      ]);
+        }
+      );
       // The stream was stopped (or restarted) while we were starting it: the state was already
       // reset by stopStreaming, so we only have to not build anything.
       if (this.streamingToken !== streamingToken) {
@@ -268,21 +263,15 @@ class CameraBoxComponent extends Component {
         maxLiveSyncPlaybackRate: 1.5,
         liveDurationInfinity: true,
         xhrSetup: xhr => {
-          // We set the correct access token (locally only)
-          // On Gladys Plus, authentication is done with a temporary
-          // token in the URL to avoid preflight requests
-          if (!isGladysPlus) {
-            const accessToken = this.props.session.getAccessToken();
-            xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
-          }
+          const accessToken = this.props.session.getAccessToken();
+          xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
         },
         loader: class CustomLoader extends Hls.DefaultConfig.loader {
           load(context, config, callbacks) {
             let { url } = context;
 
-            // For the encryption key, we hot replace the key with the data
-            // Coming from Gladys to ensure End-to-End Encryption
-            // When using with Gladys Plus
+            // The encryption key of the segments is handed by the start request:
+            // it is hot replaced here instead of being fetched
             if (url && url.endsWith('index.m3u8.key')) {
               const onSuccess = callbacks.onSuccess;
               callbacks.onSuccess = function(response, stats, context) {
@@ -299,17 +288,8 @@ class CameraBoxComponent extends Component {
               callbacks.onSuccess = function(response, stats, context) {
                 cameraComponent.setState({ cameraStreamingErrorCount: 0 });
 
-                if (!isGladysPlus) {
-                  // In the index.m3u8, we replace the backend URL with the local API file
-                  // This is useful for local streaming only
-                  response.data = response.data.replace('BACKEND_URL_TO_REPLACE', localApiUrl);
-                } else {
-                  // We add the stream access key to the URL for authentication
-                  response.data = response.data.replace(
-                    '/index.m3u8.key',
-                    `/${gatewayStreaming.stream_access_key}/index.m3u8.key`
-                  );
-                }
+                // In the index.m3u8, we replace the backend URL with the local API
+                response.data = response.data.replace('BACKEND_URL_TO_REPLACE', localApiUrl);
 
                 onSuccess(response, stats, context);
               };
@@ -337,15 +317,9 @@ class CameraBoxComponent extends Component {
           this.stopStreaming();
         }
       });
-      if (isGladysPlus) {
-        this.hls.loadSource(
-          `${config.gladysGatewayApiUrl}/cameras/${streamingParams.camera_folder}/${gatewayStreaming.stream_access_key}/index.m3u8`
-        );
-      } else {
-        this.hls.loadSource(
-          `${config.localApiUrl}/api/v1/service/rtsp-camera/camera/streaming/${streamingParams.camera_folder}/index.m3u8`
-        );
-      }
+      this.hls.loadSource(
+        `${config.localApiUrl}/api/v1/service/rtsp-camera/camera/streaming/${streamingParams.camera_folder}/index.m3u8`
+      );
 
       if (this.liveActiveInterval) {
         clearInterval(this.liveActiveInterval);
@@ -357,12 +331,7 @@ class CameraBoxComponent extends Component {
       // bind them together
       this.hls.attachMedia(this.videoRef.current);
     } catch (e) {
-      const status = get(e, 'response.status');
-      if (status === 402) {
-        this.setState({ upgradeGladysPlusPlanRequired: true });
-      } else {
-        this.setState({ liveStartError: true });
-      }
+      this.setState({ liveStartError: true });
 
       console.error(e);
       await this.stopStreaming();
@@ -466,7 +435,6 @@ class CameraBoxComponent extends Component {
       liveStartError,
       liveNotSupportedBrowser,
       liveTooManyRequestsError,
-      upgradeGladysPlusPlanRequired,
       cameraDisabled
     }
   ) {
@@ -544,17 +512,6 @@ class CameraBoxComponent extends Component {
                 <Text id="dashboard.boxes.camera.liveStartError" />
               </span>
             </p>
-          </div>
-        )}
-        {upgradeGladysPlusPlanRequired && (
-          <div class="p-2">
-            <GladysPlusUpsellCard
-              variant="upgrade"
-              icon="fe-video"
-              utmCampaign="dashboard_camera_upgrade"
-              titleKey="gladysPlusUpsell.camera.upgradeTitle"
-              descriptionKey="gladysPlusUpsell.camera.upgradeDescription"
-            />
           </div>
         )}
         {liveNotSupportedBrowser && (

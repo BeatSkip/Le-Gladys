@@ -15,14 +15,7 @@ const FacetChip = ({ active, onClick, icon, labelKey }) => (
   </button>
 );
 
-const IntegrationFacets = ({
-  origin,
-  transports = [],
-  gladysPlus,
-  setOriginFacet,
-  setTransportFacet,
-  toggleGladysPlusFacet
-}) => (
+const IntegrationFacets = ({ origin, transports = [], setOriginFacet, setTransportFacet }) => (
   <div class="d-flex flex-wrap align-items-center mb-2">
     <FacetChip
       active={origin === 'native'}
@@ -49,7 +42,6 @@ const IntegrationFacets = ({
       icon="cloud"
       labelKey="integration.tags.cloud"
     />
-    <FacetChip active={gladysPlus} onClick={toggleGladysPlusFacet} icon="plus" labelKey="integration.tags.gladysPlus" />
   </div>
 );
 

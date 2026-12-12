@@ -17,7 +17,7 @@ export const COMMAND_CLIENT_ID = uuid.v4();
 export const GLADYS_UNREACHABLE_CAUSE = 'gladys-unreachable';
 
 // No answer from Gladys (stopped or restarting, network gone, something else answering in its
-// place, the Gladys Plus connection lost): the same test as the rest of the app
+// place, the reverse proxy down): the same test as the rest of the app
 // (utils/connectionError.js), so a command and the sign-in name the same trouble alike.
 export const getCommandNotSentCause = error => {
   if (isUnreachableError(error)) {

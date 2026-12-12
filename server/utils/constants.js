@@ -555,23 +555,18 @@ const SYSTEM_VARIABLE_NAMES = {
   DEVICE_STATE_DAILY_AGGREGATES_RETENTION_IN_DAYS: 'DEVICE_STATE_DAILY_AGGREGATES_RETENTION_IN_DAYS',
   DEVICE_STATE_HOURLY_AGGREGATES_RETENTION_IN_DAYS: 'DEVICE_STATE_HOURLY_AGGREGATES_RETENTION_IN_DAYS',
   DEVICE_STATE_NUMBER_OF_HOURS_BEFORE_STATE_IS_OUTDATED: 'DEVICE_STATE_NUMBER_OF_HOURS_BEFORE_STATE_IS_OUTDATED',
-  GLADYS_GATEWAY_BACKUP_KEY: 'GLADYS_GATEWAY_BACKUP_KEY',
-  GLADYS_GATEWAY_USERS_KEYS: 'GLADYS_GATEWAY_USERS_KEYS',
-  GLADYS_GATEWAY_GOOGLE_HOME_USER_IS_CONNECTED_WITH_GATEWAY:
-    'GLADYS_GATEWAY_GOOGLE_HOME_USER_IS_CONNECTED_WITH_GATEWAY',
-  GLADYS_GATEWAY_ALEXA_USER_IS_CONNECTED_WITH_GATEWAY: 'GLADYS_GATEWAY_ALEXA_USER_IS_CONNECTED_WITH_GATEWAY',
-  // ISO date of the moment Gladys Plus answered "payment required": while it is
-  // set, the plan-gated features (backups, Enedis, AI) stay off locally
-  GLADYS_GATEWAY_PAYMENT_REQUIRED_SINCE: 'GLADYS_GATEWAY_PAYMENT_REQUIRED_SINCE',
-  // health of the Gladys Plus backups, see lib/gateway/gateway.backupHealth.js:
-  // ISO date of the last backup uploaded, ISO date of the first failure of the
-  // current streak, text of its last error, ISO date of the last alert sent
-  GLADYS_GATEWAY_BACKUP_LAST_SUCCESS_AT: 'GLADYS_GATEWAY_BACKUP_LAST_SUCCESS_AT',
-  GLADYS_GATEWAY_BACKUP_FAILING_SINCE: 'GLADYS_GATEWAY_BACKUP_FAILING_SINCE',
-  GLADYS_GATEWAY_BACKUP_LAST_ERROR: 'GLADYS_GATEWAY_BACKUP_LAST_ERROR',
-  GLADYS_GATEWAY_BACKUP_ALERT_SENT_AT: 'GLADYS_GATEWAY_BACKUP_ALERT_SENT_AT',
   TIMEZONE: 'TIMEZONE',
   TTS_ACTIVE_PROVIDER: 'TTS_ACTIVE_PROVIDER',
+  // speech-to-text provider (lib/stt): a service exposing stt.transcribe
+  STT_ACTIVE_PROVIDER: 'STT_ACTIVE_PROVIDER',
+  // public base URL of the instance (tunnel), for inbound webhooks
+  GLADYS_PUBLIC_URL: 'GLADYS_PUBLIC_URL',
+  // local backups (lib/backup)
+  BACKUP_SCHEDULE_ENABLED: 'BACKUP_SCHEDULE_ENABLED',
+  BACKUP_RETENTION_COUNT: 'BACKUP_RETENTION_COUNT',
+  BACKUP_ENCRYPTION_KEY: 'BACKUP_ENCRYPTION_KEY',
+  BACKUP_LAST_SUCCESS_AT: 'BACKUP_LAST_SUCCESS_AT',
+  BACKUP_LAST_ERROR: 'BACKUP_LAST_ERROR',
   DEVICE_BATTERY_LEVEL_WARNING_THRESHOLD: 'DEVICE_BATTERY_LEVEL_WARNING_THRESHOLD',
   DEVICE_BATTERY_LEVEL_WARNING_ENABLED: 'DEVICE_BATTERY_LEVEL_WARNING_ENABLED',
   AI_WEEKLY_DIGEST_ENABLED: 'AI_WEEKLY_DIGEST_ENABLED',
@@ -645,17 +640,8 @@ const EVENTS = {
     PURGE_ALL_SQLITE_STATES: 'device.purge-all-sqlite-states',
     PURGE_ORPHANED_DUCKDB_STATES: 'device.purge-orphaned-duckdb-states',
   },
-  GATEWAY: {
-    CREATE_BACKUP: 'gateway.create-backup',
-    CHECK_IF_BACKUP_NEEDED: 'gateway.check-if-backup-needed',
-    RESTORE_BACKUP: 'gateway.restore-backup',
-    NEW_MESSAGE_API_CALL: 'gateway.new-message-api-call',
-    NEW_MESSAGE_OWNTRACKS_LOCATION: 'gateway.new-message-owntracks-location',
-    NEW_MESSAGE_EXTERNAL_INTEGRATION_WEBHOOK: 'gateway.new-message-external-integration-webhook',
-    LINK_STATUS_CHANGED: 'gateway.link-status-changed',
-    USER_KEYS_CHANGED: 'gateway.user-keys-changed',
-    SEND_WEEKLY_DIGEST: 'gateway.send-weekly-digest',
-    SUBSCRIPTION_STATUS_CHANGED: 'gateway.subscription-status-changed',
+  AI: {
+    SEND_WEEKLY_DIGEST: 'ai.send-weekly-digest',
   },
   USER_SLEEP: {
     TIME_TO_WAKE_UP: 'user.time-to-wake-up',
@@ -738,6 +724,7 @@ const EVENTS = {
     VACUUM: 'system.vacuum',
     START: 'system.start',
     WATCHTOWER_LOG: 'system.watchtower-log',
+    PUBLIC_URL_CHANGED: 'system.public-url-changed',
   },
   WEBSOCKET: {
     SEND: 'websocket.send',
@@ -1679,7 +1666,7 @@ const FAN_SETTING_ENUM_BY_FEATURE_TYPE = {
 
 /**
  * @description Get valid fan feature option values for a feature type within min/max bounds.
- * @param {string} featureType - Device feature type (e.g. rock-setting).
+ * @param {string} featureType - Device feature type (e.g. Rock-setting).
  * @param {number} min - Minimum value supported by the device.
  * @param {number} max - Maximum value supported by the device.
  * @returns {number[]} List of option values.
@@ -2201,6 +2188,8 @@ const WEBSOCKET_MESSAGE_TYPES = {
   },
   BACKUP: {
     DOWNLOADED: 'backup.downloaded',
+    RESTORE_STARTED: 'backup.restore-started',
+    RESTORE_FAILED: 'backup.restore-failed',
   },
   CALENDAR: {
     UPDATED: 'calendar.updated',
@@ -2231,11 +2220,6 @@ const WEBSOCKET_MESSAGE_TYPES = {
     REQUEST: 'authenticate.request',
     INTEGRATION_REQUEST: 'authenticate.integration-request',
     CONNECTED: 'authentication.connected',
-  },
-  GATEWAY: {
-    BACKUP_UPLOAD_PROGRESS: 'gateway.backup-upload-progress',
-    BACKUP_DOWNLOAD_PROGRESS: 'gateway.backup-download-progress',
-    SUBSCRIPTION_STATUS_CHANGED: 'gateway.subscription-status-changed',
   },
   SCENE: {
     EXECUTING_ACTION: 'scene.executing-action',
@@ -2476,9 +2460,9 @@ const DEVICE_SET_VALUE_ERROR_CAUSES = {
   REFUSED: 'refused',
   // the text could not be turned into speech: the device was not reached for
   VOICE_UNAVAILABLE: 'voice-unavailable',
-  // the same, because Gladys Plus is the voice and there is no subscription
-  VOICE_SUBSCRIPTION_REQUIRED: 'voice-subscription-required',
-  // the same, because Gladys Plus is the voice and its quota is reached
+  // the same, because no voice provider is configured
+  VOICE_NOT_CONFIGURED: 'voice-not-configured',
+  // the same, because the voice provider reached its quota
   VOICE_QUOTA_REACHED: 'voice-quota-reached',
 };
 
@@ -2488,11 +2472,7 @@ const ERROR_MESSAGES = {
   REQUEST_TO_THIRD_PARTY_FAILED: 'REQUEST_TO_THIRD_PARTY_FAILED',
   INVALID_ACCESS_TOKEN: 'INVALID_ACCESS_TOKEN',
   NO_CONNECTED_TO_THE_INTERNET: 'NO_CONNECTED_TO_THE_INTERNET',
-  GLADYS_PLUS_PAYMENT_REQUIRED: 'GLADYS_PLUS_PAYMENT_REQUIRED',
   BACKUP_ALREADY_IN_PROGRESS: 'BACKUP_ALREADY_IN_PROGRESS',
-  // Gladys Plus recovery codes generated from this instance (settings > Gladys Plus)
-  GATEWAY_USER_NOT_FOUND: 'GATEWAY_USER_NOT_FOUND',
-  GATEWAY_TWO_FACTOR_NOT_ENABLED: 'GATEWAY_TWO_FACTOR_NOT_ENABLED',
   WRONG_PASSWORD: 'WRONG_PASSWORD',
   // an integration widget answered with a content version this Gladys does
   // not render: the remedy is on the user's side (upgrade), not the integration's
@@ -2553,7 +2533,10 @@ const JOB_TYPES = {
   HOURLY_DEVICE_STATE_AGGREGATE: 'hourly-device-state-aggregate',
   DAILY_DEVICE_STATE_AGGREGATE: 'daily-device-state-aggregate',
   MONTHLY_DEVICE_STATE_AGGREGATE: 'monthly-device-state-aggregate',
+  // the job type of the former Gladys Plus backups: kept so their old job rows
+  // still display in the background jobs page
   GLADYS_GATEWAY_BACKUP: 'gladys-gateway-backup',
+  BACKUP: 'backup',
   DEVICE_STATES_PURGE_SINGLE_FEATURE: 'device-state-purge-single-feature',
   DEVICE_STATES_PURGE: 'device-state-purge',
   DEVICE_STATES_PURGE_ALL_SQLITE_STATES: 'device-state-purge-all-sqlite-states',
@@ -2680,9 +2663,9 @@ const AI_CHAT_TOOL_CATEGORIES = {
   OTHER: 'other',
 };
 
-// Explicit purpose of each AI request, sent to the Gladys Gateway so the
-// backend can pick the right model and reasoning settings per request type
-// without inspecting message content.
+// Explicit purpose of each AI request, passed to the AI provider so it can
+// pick the right model and reasoning settings per request type without
+// inspecting message content.
 const AI_CHAT_PURPOSES = {
   CHAT: 'chat',
   INTENT_CLASSIFICATION: 'intent-classification',

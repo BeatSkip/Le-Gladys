@@ -53,6 +53,8 @@ const boxSchema = Joi.object().keys({
   scenes: Joi.array().items(Joi.string()),
   // scene box: optional live status subtitle per scene button (scene selector -> device feature selector)
   scene_status_features: Joi.object().pattern(Joi.string(), Joi.string()),
+  // voice assistant box: live conversation (Mistral voice agent) or push-to-talk
+  voice_mode: Joi.string().valid('conversation', 'push-to-talk'),
   humidity_use_custom_value: Joi.boolean(),
   humidity_min: Joi.number(),
   humidity_max: Joi.number(),

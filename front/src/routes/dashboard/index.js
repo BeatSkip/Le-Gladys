@@ -3,7 +3,6 @@ import { connect } from 'unistore/preact';
 import { route } from 'preact-router';
 
 import DashboardPage from './DashboardPage';
-import GatewayAccountExpired from '../../components/gateway/GatewayAccountExpired';
 import dashboardActions from '../../actions/dashboard';
 import mainActions from '../../actions/main';
 import { JOB_TYPES, WEBSOCKET_MESSAGE_TYPES } from '../../../../server/utils/constants';
@@ -74,18 +73,9 @@ class Dashboard extends Component {
     } catch (e) {
       console.error(e);
       this.setState({ loading: false });
-      const status = get(e, 'response.status');
-      const errorMessage = get(e, 'response.error_message');
-      // in case we are on the gateway (Gladys Plus)
-      if (status === 404 && errorMessage === 'NO_INSTANCE_FOUND') {
-        this.setState({
-          gatewayInstanceNotFound: true
-        });
-      } else {
-        this.setState({
-          getDashboardsError: true
-        });
-      }
+      this.setState({
+        getDashboardsError: true
+      });
     }
   };
 
@@ -100,23 +90,6 @@ class Dashboard extends Component {
           duckDbMigrationJob: jobs[0]
         });
       }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  // Gladys Plus: without recovery codes, a user who loses their two-factor app
-  // is locked out of their account. The banner stays on the dashboard until
-  // the Gateway reports a set of codes for this user: fetched on every mount,
-  // so it is gone as soon as the user comes back from generating them.
-  getGatewayRecoveryCodesState = async () => {
-    if (!this.state.isGladysPlus) {
-      return;
-    }
-    try {
-      const gatewayUser = await this.props.session.getGatewayUser();
-      // strict check: a Gateway that does not return the field shows nothing
-      this.setState({ gatewayRecoveryCodesMissing: gatewayUser.has_recovery_codes === false });
     } catch (e) {
       console.error(e);
     }
@@ -231,13 +204,12 @@ class Dashboard extends Component {
   // behind a copy button, so nobody has to type or know a selector. Unlike
   // ?fullscreen=force, this persists server-side on the session, so it is
   // ignored wherever the "Tablet Mode" menu - the only UI to turn tablet mode
-  // back off - is not reachable: on Gladys Plus (the menu is hidden, isGladysPlus
-  // in DashboardPage.jsx) and below the md breakpoint (the menu button is
+  // back off - is not reachable: below the md breakpoint (the menu button is
   // d-md-inline-flex), which would otherwise leave a phone locked by the house
   // alarm with no way out.
   checkIfTabletModeParameterIsHere = async () => {
     const houseSelector = this.props.tablet_mode_house;
-    if (!houseSelector || this.state.isGladysPlus) {
+    if (!houseSelector) {
       return;
     }
     if (window.matchMedia && !window.matchMedia('(min-width: 768px)').matches) {
@@ -410,7 +382,6 @@ class Dashboard extends Component {
     // instance state, nothing renders from it
     this.dashboardConfigGenerations = new Map();
     this.state = {
-      isGladysPlus: this.props.session.gatewayClient !== undefined,
       dashboardDropdownOpened: false,
       defineTabletModeOpened: false,
       dashboardEditMode: false,
@@ -435,7 +406,6 @@ class Dashboard extends Component {
     // after an outage (utils/reloadablePage.js)
     this.pageIsNoLongerReloadable = declareReloadablePage();
     this.init();
-    this.getGatewayRecoveryCodesState();
     document.addEventListener('fullscreenchange', this.onFullScreenChange, false);
     document.addEventListener('webkitfullscreenchange', this.onFullScreenChange, false);
     document.addEventListener('mozfullscreenchange', this.onFullScreenChange, false);
@@ -521,7 +491,6 @@ class Dashboard extends Component {
   render(
     props,
     {
-      isGladysPlus,
       dashboardDropdownOpened,
       defineTabletModeOpened,
       dashboards,
@@ -529,8 +498,6 @@ class Dashboard extends Component {
       currentDashboard,
       currentDashboardSelector,
       dashboardEditMode,
-      gatewayInstanceNotFound,
-      gatewayRecoveryCodesMissing,
       loading,
       getDashboardsError,
       currentDashboardLoadFailed,
@@ -561,9 +528,6 @@ class Dashboard extends Component {
     // Gladys is restarting that their home is empty
     const dashboardLoadFailed = !loading && Boolean(getDashboardsError || currentDashboardLoadFailed);
     const dashboardNotConfigured = currentDashboardResolved && !dashboardConfigured && !dashboardLoadFailed;
-    if (props.gatewayAccountExpired === true) {
-      return <GatewayAccountExpired />;
-    }
     return (
       <DashboardPage
         {...props}
@@ -575,8 +539,6 @@ class Dashboard extends Component {
         dashboardListEmpty={dashboardListEmpty}
         currentDashboard={currentDashboard}
         currentDashboardSelector={currentDashboardSelector}
-        gatewayInstanceNotFound={gatewayInstanceNotFound}
-        gatewayRecoveryCodesMissing={gatewayRecoveryCodesMissing}
         loading={loading}
         dashboardNotConfigured={dashboardNotConfigured}
         dashboardLoadFailed={dashboardLoadFailed}
@@ -593,7 +555,6 @@ class Dashboard extends Component {
         toggleDefineTabletMode={this.toggleDefineTabletMode}
         fullScreen={props.fullScreen}
         hideExitFullScreenButton={props.fullscreen === 'force'}
-        isGladysPlus={isGladysPlus}
         duckDbMigrationJob={duckDbMigrationJob}
         tabletModeParamError={tabletModeParamError}
         tabletModeActivationFailed={tabletModeActivationFailed}
@@ -603,6 +564,6 @@ class Dashboard extends Component {
 }
 
 export default connect(
-  'user,session,fullScreen,currentUrl,httpClient,gatewayAccountExpired,tabletMode',
+  'user,session,fullScreen,currentUrl,httpClient,tabletMode',
   actions
 )(Dashboard);

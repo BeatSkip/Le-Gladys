@@ -21,14 +21,11 @@ const DesktopWelcomeStep = () => (
       <p>
         <MarkupText id="signup.welcome.introInCaseOfIssues" />
       </p>
-      <p>
-        <MarkupText id="signup.welcome.introReadMoreGladysGateway" />
-      </p>
     </div>
     <div class="col-lg-6 d-flex flex-row align-items-center">
       <div class="w-100">
-        <Link class="btn btn-secondary btn-block mb-4 text-wrap" href="/signup/create-account-gladys-gateway">
-          <i class="fe fe-download-cloud mr-1" /> <Text id="signup.welcome.buttonCreateAccountGladysGateway" />
+        <Link class="btn btn-secondary btn-block mb-4 text-wrap" href="/signup/restore-backup">
+          <i class="fe fe-upload mr-1" /> <Text id="signup.welcome.buttonRestoreBackup" />
         </Link>
 
         <Link class="btn btn-primary btn-block" href="/signup/create-account-local">
@@ -54,18 +51,15 @@ const MobileWelcomeStep = () => (
     </p>
     <MobileRow
       card
-      icon="download-cloud"
+      icon="upload"
       iconTone="neutral"
-      title={<Text id="signup.welcome.buttonCreateAccountGladysGateway" />}
+      title={<Text id="signup.welcome.buttonRestoreBackup" />}
       subtitle={<Text id="signup.mobile.restoreHint" />}
-      href="/signup/create-account-gladys-gateway"
+      href="/signup/restore-backup"
       dataCy="signup-restore-backup"
     />
     <div class={kitStyle.footnote}>
       <MarkupText id="signup.welcome.introInCaseOfIssues" />
-    </div>
-    <div class={kitStyle.footnote}>
-      <MarkupText id="signup.welcome.introReadMoreGladysGateway" />
     </div>
     <MobileBottomBar>
       <BigButton variant="primary" href="/signup/create-account-local" data-cy="signup-create-account">

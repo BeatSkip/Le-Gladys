@@ -7,7 +7,8 @@ const DeviceController = require('./controllers/device.controller');
 const UserController = require('./controllers/user.controller');
 const PingController = require('./controllers/ping.controller');
 const JobController = require('./controllers/job.controller');
-const GatewayController = require('./controllers/gateway.controller');
+const AiController = require('./controllers/ai.controller');
+const BackupController = require('./controllers/backup.controller');
 const HouseController = require('./controllers/house.controller');
 const HttpController = require('./controllers/http.controller');
 const LightController = require('./controllers/light.controller');
@@ -48,7 +49,8 @@ function getRoutes(gladys) {
   const httpController = HttpController(gladys);
   const messageController = MessageController(gladys);
   const pingController = PingController();
-  const gatewayController = GatewayController(gladys);
+  const aiController = AiController(gladys);
+  const backupController = BackupController(gladys);
   const roomController = RoomController(gladys);
   const ttsController = TtsController(gladys);
   const variableController = VariableController(gladys);
@@ -394,153 +396,58 @@ function getRoutes(gladys) {
       admin: true,
       controller: httpController.request,
     },
-    // gateway
-    // Routes marked as "authenticatedOrNotConfigured" are accessible without
-    // authentication as long as no user exists on the instance, so the signup
-    // flow can restore a Gladys Plus backup without creating a local account.
-    // The "admin" flag is kept on those routes because it is also used by
-    // setupGateway to protect API calls done through the Gladys Plus tunnel.
-    // The status route is the exception: it only returns two booleans (is the
-    // instance linked to Gladys Plus, is it currently connected), and every
-    // user needs it, not just admins. The front-end uses it to know whether a
-    // Gladys Plus feature (AI chat, voice assistant, camera live) is available:
-    // when it is denied, a user invited on the Plus account is wrongly invited
-    // to start a free trial for a subscription the instance already has.
-    'get /api/v1/gateway/status': {
-      authenticatedOrNotConfigured: true,
-      controller: gatewayController.getStatus,
-    },
-    'post /api/v1/gateway/subscription/refresh': {
+    // AI assistant (selected AI provider, lib/ai) and speech-to-text (lib/stt)
+    'post /api/v1/ai/chat': {
       authenticated: true,
       admin: true,
-      controller: gatewayController.refreshSubscriptionStatus,
+      largeJsonBody: true,
+      controller: aiController.aiChat,
     },
-    'post /api/v1/gateway/login': {
-      authenticatedOrNotConfigured: true,
-      admin: true,
-      rateLimit: true,
-      controller: gatewayController.login,
-    },
-    'post /api/v1/gateway/logout': {
+    'get /api/v1/ai/debug-context': {
       authenticated: true,
       admin: true,
-      controller: gatewayController.logout,
+      controller: aiController.getAiChatDebugContext,
     },
-    'post /api/v1/gateway/login-two-factor': {
-      authenticatedOrNotConfigured: true,
-      admin: true,
-      rateLimit: true,
-      controller: gatewayController.loginTwoFactor,
+    'get /api/v1/ai/models': {
+      authenticated: true,
+      controller: aiController.getAiChatModels,
     },
-    'post /api/v1/gateway/configure-two-factor': {
+    'post /api/v1/ai/weekly-digest/send': {
       authenticated: true,
       admin: true,
-      controller: gatewayController.configureTwoFactor,
+      controller: aiController.sendWeeklyDigest,
     },
-    'post /api/v1/gateway/enable-two-factor': {
+    'post /api/v1/ai/weekly-digest/reschedule': {
       authenticated: true,
       admin: true,
-      controller: gatewayController.enableTwoFactor,
+      controller: aiController.rescheduleWeeklyDigest,
     },
-    // the instance stands in for the second factor of a Gladys Plus user who lost
-    // it: admin only, local password required again, rate limited like a login,
-    // and never through the Gladys Plus tunnel (no rate limit there, and the point
-    // is to be at home)
-    'post /api/v1/gateway/user/:gateway_user_id/recovery-codes': {
-      authenticated: true,
-      admin: true,
-      rateLimit: true,
-      localOnly: true,
-      controller: gatewayController.generateUserRecoveryCodes,
-    },
-    'get /api/v1/gateway/key': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.getUsersKeys,
-    },
-    // the list of Gladys Plus users allowed to control the instance remotely:
-    // only an admin can accept, revoke or replace it
-    'patch /api/v1/gateway/key': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.saveUsersKeys,
-    },
-    'get /api/v1/gateway/backup': {
-      authenticatedOrNotConfigured: true,
-      admin: true,
-      controller: gatewayController.getBackups,
-    },
-    'post /api/v1/gateway/backup-key': {
-      authenticatedOrNotConfigured: true,
-      admin: true,
-      rateLimit: true,
-      controller: gatewayController.saveBackupKey,
-    },
-    'post /api/v1/gateway/backup': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.createBackup,
-    },
-    // reachable without authentication while the instance has no user (signup
-    // restore flow), and it makes the server download and unpack a remote file:
-    // rate limited like the other pre-authentication routes
-    'post /api/v1/gateway/backup/restore': {
-      authenticatedOrNotConfigured: true,
-      admin: true,
-      rateLimit: true,
-      controller: gatewayController.restoreBackup,
-    },
-    'get /api/v1/gateway/backup/restore/status': {
-      authenticatedOrNotConfigured: true,
-      admin: true,
-      controller: gatewayController.getRestoreStatus,
-    },
-    'get /api/v1/gateway/instance/key': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.getInstanceKeysFingerprint,
-    },
-    // raw completion proxy, the debug-context replay path: with an external
-    // AI provider it reaches a personal API key or a host model with no
-    // bound on the outbound payload, so it is an admin tool like the
-    // debug context itself. Household chat goes through message.create
-    'post /api/v1/gateway/aichat/chat': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.aiChat,
-    },
-    'get /api/v1/gateway/aichat/debug-context': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.getAiChatDebugContext,
-    },
-    'get /api/v1/gateway/aichat/quota': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.getOpenAIQuota,
-    },
-    'get /api/v1/gateway/aichat/models': {
-      authenticated: true,
-      controller: gatewayController.getAiChatModels,
-    },
-    'post /api/v1/gateway/stt': {
+    'post /api/v1/stt': {
       authenticated: true,
       audioRawBody: true,
-      controller: gatewayController.stt,
+      controller: aiController.stt,
     },
-    'post /api/v1/gateway/voice': {
+    'get /api/v1/stt/provider': {
+      authenticated: true,
+      controller: aiController.getSttProviderConfiguration,
+    },
+    'post /api/v1/stt/provider': {
+      authenticated: true,
+      admin: true,
+      controller: aiController.setSttProvider,
+    },
+    'post /api/v1/voice': {
       authenticated: true,
       audioRawBody: true,
-      controller: gatewayController.processVoice,
+      controller: aiController.processVoice,
     },
-    'post /api/v1/gateway/tts': {
+    'post /api/v1/tts/speak': {
       authenticated: true,
-      controller: gatewayController.getTtsUrl,
+      controller: aiController.getSpeechUrl,
     },
     // tts (docs/specs/external-integrations/capabilities/tts-type.md)
     'get /api/v1/tts/provider': {
-      // non-admin read: the scene editor uses it to stop showing the
-      // Gladys Plus upsell when another provider is active
+      // non-admin read: the scene editor shows which voice speaks
       authenticated: true,
       controller: ttsController.getProviderConfiguration,
     },
@@ -556,22 +463,6 @@ function getRoutes(gladys) {
       authenticated: false,
       controller: ttsController.getAudio,
     },
-    'post /api/v1/gateway/refresh-latest-gladys-version': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.refreshLatestGladysVersion,
-    },
-    'post /api/v1/gateway/weekly-digest/send': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.sendWeeklyDigest,
-    },
-    'post /api/v1/gateway/weekly-digest/reschedule': {
-      authenticated: true,
-      admin: true,
-      controller: gatewayController.rescheduleWeeklyDigest,
-    },
-    // room
     'get /api/v1/room': {
       authenticated: true,
       controller: roomController.get,
@@ -641,10 +532,21 @@ function getRoutes(gladys) {
       authenticated: true,
       controller: externalIntegrationController.getAll,
     },
-    // AI provider selection (external integrations of type "ai" can serve
-    // the assistant instead of Gladys Plus): read is authenticated (the
-    // chat hides its model selector when an external provider is active),
-    // write is an admin gesture
+    // AI provider selection (the built-in mistral service or an external
+    // integration of type "ai"): read is authenticated (the chat adapts its
+    // model selector to the provider), write is an admin gesture
+    // public inbound webhooks of external integrations (B.17): reached
+    // through the public URL of the instance, the key in the path is the secret
+    'post /api/v1/webhook/:open_api_key/:selector/:webhook_key': {
+      authenticated: false,
+      webhookBody: true,
+      controller: externalIntegrationController.handleWebhook,
+    },
+    'get /api/v1/webhook/:open_api_key/:selector/:webhook_key': {
+      authenticated: false,
+      webhookBody: true,
+      controller: externalIntegrationController.handleWebhook,
+    },
     'get /api/v1/ai_provider': {
       authenticated: true,
       controller: externalIntegrationController.getAiProvider,
@@ -833,7 +735,7 @@ function getRoutes(gladys) {
     },
     // host API of external integrations (integration -> core). Only surface
     // integration -> core, authenticated by integration JWT, strict tenant
-    // isolation. Never exposed through the Gladys Plus gateway.
+    // isolation.
     'get /api/integration/v1/status': {
       authenticated: false,
       externalIntegrationAuth: true,
@@ -1024,6 +926,16 @@ function getRoutes(gladys) {
       controller: userController.getMyPicture,
     },
     // location
+    'post /api/v1/me/owntracks/token': {
+      authenticated: true,
+      controller: locationController.generateOwntracksToken,
+    },
+    // OwnTracks app in HTTP mode, through the public URL of the instance:
+    // the token in the path is the secret
+    'post /api/v1/owntracks/:token': {
+      authenticated: false,
+      controller: locationController.owntracks,
+    },
     'post /api/v1/user/:user_selector/location': {
       authenticated: true,
       controller: locationController.create,
@@ -1041,7 +953,7 @@ function getRoutes(gladys) {
       authenticated: true,
       controller: variableController.getByLocalService,
     },
-    // global variables hold instance-wide secrets (Gladys Plus keys, backup
+    // global variables hold instance-wide secrets (API keys, backup
     // keys...): reading and writing them is reserved to admins. Per-user
     // settings go through /api/v1/user/variable below, which stays open to
     // every authenticated user.
@@ -1137,6 +1049,48 @@ function getRoutes(gladys) {
       authenticated: true,
       controller: sceneController.getTag,
     },
+    // backup
+    'get /api/v1/backup': {
+      authenticated: true,
+      admin: true,
+      controller: backupController.list,
+    },
+    'post /api/v1/backup': {
+      authenticated: true,
+      admin: true,
+      controller: backupController.create,
+    },
+    'get /api/v1/backup/settings': {
+      authenticated: true,
+      admin: true,
+      controller: backupController.getSettings,
+    },
+    'post /api/v1/backup/settings': {
+      authenticated: true,
+      admin: true,
+      controller: backupController.saveSettings,
+    },
+    'post /api/v1/backup/upload/restore': {
+      authenticatedOrNotConfigured: true,
+      admin: true,
+      rateLimit: true,
+      controller: backupController.restoreUpload,
+    },
+    'get /api/v1/backup/:name/download': {
+      authenticated: true,
+      admin: true,
+      controller: backupController.download,
+    },
+    'post /api/v1/backup/:name/restore': {
+      authenticated: true,
+      admin: true,
+      controller: backupController.restore,
+    },
+    'delete /api/v1/backup/:name': {
+      authenticated: true,
+      admin: true,
+      controller: backupController.remove,
+    },
     // system
     'get /api/v1/system/info': {
       authenticated: true,
@@ -1168,6 +1122,12 @@ function getRoutes(gladys) {
       authenticated: true,
       admin: true,
       controller: systemController.shutdown,
+    },
+    'post /api/v1/system/refresh-latest-gladys-version': {
+      authenticated: true,
+      admin: true,
+      rateLimit: true,
+      controller: systemController.refreshLatestGladysVersion,
     },
     'post /api/v1/system/upgrade': {
       authenticated: true,

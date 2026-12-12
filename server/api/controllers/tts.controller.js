@@ -6,7 +6,7 @@ module.exports = function TtsController(gladys) {
    * @apiName getProviderConfiguration
    * @apiGroup Tts
    * @apiSuccessExample {json} Success-Response:
-   * { "active": "gladys-plus", "providers": [{ "provider": "gladys-plus" }] }
+   * { "active": "mistral", "providers": [{ "provider": "mistral", "name": "Mistral AI" }] }
    */
   async function getProviderConfiguration(req, res) {
     const configuration = await gladys.tts.getProviderConfiguration();
@@ -17,7 +17,7 @@ module.exports = function TtsController(gladys) {
    * @api {post} /api/v1/tts/provider Set the active TTS provider
    * @apiName setActiveProvider
    * @apiGroup Tts
-   * @apiParam {string} provider 'gladys-plus' or the selector of a service exposing tts.synthesize
+   * @apiParam {string} provider The name of a service exposing tts.synthesize ('mistral', an integration)
    */
   async function setActiveProvider(req, res) {
     const configuration = await gladys.tts.setActiveProvider(req.body.provider);

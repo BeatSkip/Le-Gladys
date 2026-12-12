@@ -5,8 +5,8 @@ const logger = require('../../utils/logger');
  * container is created from it at START time: an image already there is
  * used as is (no network needed, no refresh of a mutable tag — that is the
  * job of install/update), a missing one is pulled. The case is a backup
- * restored on another machine (migration to a new mini-PC through Gladys
- * Plus): the `t_service` rows came back with the database, but neither the
+ * restored on another machine (migration to a new mini-PC through a
+ * backup): the `t_service` rows came back with the database, but neither the
  * containers nor the images did — without this pull, the container creation
  * failed on the missing image and every external integration ended in
  * ERROR after the migration. A pull failure stays an explicit

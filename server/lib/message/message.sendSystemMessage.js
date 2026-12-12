@@ -2,7 +2,7 @@ const { SYSTEM_VARIABLE_NAMES } = require('../../utils/constants');
 
 /**
  * @description Send a system message (Gladys upgrade, backup failure, low
- * batteries, Gladys Plus subscription, weekly digest…) to a user, through the
+ * batteries, weekly digest…) to a user, through the
  * channel chosen by the admin in the system settings. The setting carries the
  * same three cases as the `service` option of sendToUser: empty or absent →
  * every channel (the historical behaviour), a service name → that channel

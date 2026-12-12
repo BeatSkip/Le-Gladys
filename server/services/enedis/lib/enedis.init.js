@@ -12,18 +12,17 @@ const randomIntFromInterval = (min, max) => {
  * init();
  */
 function init() {
-  // We sync every hour at HH:30-50
-  // We take a random minutes/seconds to avoid overloading the API if all clients calls at the same time
+  // Enedis publishes the data of a day the next morning (around 08:00): Conso
+  // API asks for one sync a day, between 06:00 and 10:00 at an unusual minute,
+  // so every instance picks a random time in the 08:00-09:59 range (and a
+  // second chance in the evening when the morning data was late).
   if (!this.syncEnedisJob) {
-    const rSecond = randomIntFromInterval(0, 60);
-    const rMinute = randomIntFromInterval(30, 50);
-    this.syncEnedisJob = this.gladys.scheduler.scheduleJob(`${rSecond} ${rMinute} * * * *`, () => {
-      // Unpaid Gladys Plus subscription: the Enedis API would answer "payment
-      // required" anyway. Skipping the hourly sync avoids a useless call to the
-      // server and a failed job every hour; the sync catches up by itself once
-      // the subscription is unlocked (it restarts from the last synced date).
-      if (this.gladys.gateway && this.gladys.gateway.subscriptionActive === false) {
-        logger.info('Enedis: Gladys Plus subscription is not paid, skipping scheduled sync.');
+    const rSecond = randomIntFromInterval(0, 59);
+    const rMinute = randomIntFromInterval(1, 58);
+    const rHour = randomIntFromInterval(8, 9);
+    this.syncEnedisJob = this.gladys.scheduler.scheduleJob(`${rSecond} ${rMinute} ${rHour},19 * * *`, () => {
+      if (!this.consoApi.token) {
+        logger.debug('Enedis: no Conso API token configured, skipping scheduled sync.');
         return null;
       }
       return this.sync(false);

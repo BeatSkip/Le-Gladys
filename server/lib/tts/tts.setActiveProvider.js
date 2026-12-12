@@ -3,13 +3,13 @@ const { SYSTEM_VARIABLE_NAMES } = require('../../utils/constants');
 
 /**
  * @description Set the active TTS provider of the instance. The value must
- * be 'gladys-plus' or the name of a service currently exposing
+ * be the name of a service currently exposing
  * tts.synthesize — an arbitrary value would only surface later as a
  * broken scene action.
  * @param {string} provider - The provider to activate.
  * @returns {Promise<object>} Resolve with the new provider configuration.
  * @example
- * await gladys.tts.setActiveProvider('gladys-plus');
+ * await gladys.tts.setActiveProvider('mistral');
  */
 async function setActiveProvider(provider) {
   const providers = this.getProviders();

@@ -1,28 +1,29 @@
 import { Text, Localizer } from 'preact-i18n';
+import { Link } from 'preact-router/match';
 import cx from 'classnames';
 
 import { getLocalizedText } from '../utils';
 import { RequestStatus } from '../../../../../utils/consts';
 
 // Standard core-rendered block (GLADYS_PREFER_LOCAL pattern) shown only
-// when the manifest declares webhooks: the user creates their Open API key
-// in Gladys Plus (Settings -> Open API) and pastes it here, stored as the
-// reserved GLADYS_OPEN_API_KEY secret. Once available, the full webhook
+// when the manifest declares webhooks. Webhooks need the public URL of the
+// instance (Settings -> Remote access) and a key, generated here or pasted,
+// stored as the reserved GLADYS_OPEN_API_KEY secret. Once available, the full webhook
 // URLs built by the core are displayed — some providers require pasting
 // them manually in the vendor console. The URL is the secret: it only
 // exists when the key is set, and this screen is admin only.
 const WebhooksCard = ({
   manifestWebhooks,
   webhooks,
-  gatewayStatus,
+  publicUrlConfigured,
   keyConfigured,
   openApiKeyValue,
   openApiKeyStatus,
   language,
   onOpenApiKeyInput,
+  onGenerateOpenApiKey,
   onSaveOpenApiKey
 }) => {
-  const gatewayConfigured = Boolean(gatewayStatus && gatewayStatus.configured);
   const available = Boolean(webhooks && webhooks.available);
   const urlByKey = {};
   ((webhooks && webhooks.webhooks) || []).forEach(webhook => {
@@ -38,12 +39,15 @@ const WebhooksCard = ({
         </h3>
       </div>
       <div class="card-body">
-        {!gatewayConfigured && (
+        {!publicUrlConfigured && (
           <div class="alert alert-info mb-0">
-            <Text id="integration.externalIntegration.webhooks.plusRequiredText" />
+            <Text id="integration.externalIntegration.webhooks.publicUrlRequiredText" />{' '}
+            <Link href="/dashboard/settings/remote-access">
+              <Text id="integration.externalIntegration.webhooks.publicUrlLink" />
+            </Link>
           </div>
         )}
-        {gatewayConfigured && (
+        {publicUrlConfigured && (
           <div>
             <p class="text-muted small">
               <Text id="integration.externalIntegration.webhooks.explanationText" />
@@ -78,6 +82,14 @@ const WebhooksCard = ({
                   </Localizer>
                 </div>
                 <span class="col-auto">
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary mr-2"
+                    disabled={saving}
+                    onClick={onGenerateOpenApiKey}
+                  >
+                    <Text id="integration.externalIntegration.webhooks.generateKeyButton" />
+                  </button>
                   <button
                     type="button"
                     class={cx('btn btn-success', { 'btn-loading': saving })}

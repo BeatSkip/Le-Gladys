@@ -1,7 +1,7 @@
 const { expect } = require('chai');
 const { authenticatedRequest, nonAdminRequest, NON_ADMIN_USER_ID } = require('../request.test');
 const db = require('../../../models');
-const { USER_ROLE, EVENTS } = require('../../../utils/constants');
+const { USER_ROLE } = require('../../../utils/constants');
 
 const NON_ADMIN_USER = {
   id: NON_ADMIN_USER_ID,
@@ -108,20 +108,4 @@ describe('Location routes access control', () => {
       });
   });
 
-  it('should not let a non-admin save the location of another user through the Gladys Plus gateway', (done) => {
-    // @ts-ignore
-    global.TEST_GLADYS_INSTANCE.event.emit(
-      EVENTS.GATEWAY.NEW_MESSAGE_API_CALL,
-      NON_ADMIN_USER,
-      'POST',
-      '/api/v1/user/john/location',
-      {},
-      { latitude: 12, longitude: 12 },
-      (data) => {
-        expect(data).to.have.property('status', 403);
-        expect(data).to.have.property('code', 'FORBIDDEN');
-        done();
-      },
-    );
-  });
 });

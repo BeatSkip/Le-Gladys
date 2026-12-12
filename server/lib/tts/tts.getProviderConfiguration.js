@@ -1,10 +1,12 @@
 const db = require('../../models');
-const { GLADYS_PLUS_PROVIDER } = require('./constants');
+
+// display names of the built-in providers (no manifest)
+const BUILT_IN_PROVIDER_NAMES = { mistral: 'Mistral AI' };
 
 /**
  * @description The TTS provider configuration for the frontend: the list
  * of available providers and the active one (TTS_ACTIVE_PROVIDER system
- * variable, Gladys Plus by default). Each provider carries a display
+ * variable, else the first available). Each provider carries a display
  * name — the integration's manifest name when it has one — so the voice
  * card on the Artificial Intelligence integration page matches the
  * Integrations UI instead of showing raw selectors; an integration provider
@@ -17,9 +19,7 @@ const { GLADYS_PLUS_PROVIDER } = require('./constants');
 async function getProviderConfiguration() {
   const active = await this.getActiveProvider();
   const providers = this.getProviders();
-  const externalProviderNames = providers
-    .map(({ provider }) => provider)
-    .filter((provider) => provider !== GLADYS_PLUS_PROVIDER);
+  const externalProviderNames = providers.map(({ provider }) => provider);
   const servicesByName = new Map();
   if (externalProviderNames.length > 0) {
     const services = await db.Service.findAll({
@@ -31,13 +31,10 @@ async function getProviderConfiguration() {
   return {
     active,
     providers: providers.map(({ provider }) => {
-      if (provider === GLADYS_PLUS_PROVIDER) {
-        return { provider, name: 'Gladys Plus' };
-      }
       const service = servicesByName.get(provider);
       return {
         provider,
-        name: (service && service.manifest && service.manifest.name) || provider,
+        name: (service && service.manifest && service.manifest.name) || BUILT_IN_PROVIDER_NAMES[provider] || provider,
         selector: (service && service.selector) || provider,
         status: (service && service.status) || null,
       };

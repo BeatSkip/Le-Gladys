@@ -1,7 +1,7 @@
 const { expect } = require('chai');
 const { authenticatedRequest, nonAdminRequest, NON_ADMIN_USER_ID } = require('../request.test');
 const db = require('../../../models');
-const { USER_ROLE, EVENTS } = require('../../../utils/constants');
+const { USER_ROLE } = require('../../../utils/constants');
 
 describe('GET /api/v1/variable/:variable_name', () => {
   it('should get a variable', async () => {
@@ -190,32 +190,6 @@ describe('Variable routes access control', () => {
         where: { name: 'SECURE_VARIABLE', service_id: 'a810b8db-6d04-4697-bed3-c4b72c996279', user_id: null },
       });
       expect(variable).to.have.property('value', 'VALUE');
-    });
-
-    it('should not let a non-admin read a service secret through the Gladys Plus gateway', (done) => {
-      const user = {
-        id: NON_ADMIN_USER_ID,
-        firstname: 'Pepper',
-        lastname: 'Potts',
-        selector: 'pepper-habitant',
-        email: 'pepper-habitant@pots.com',
-        language: 'en',
-        role: USER_ROLE.HABITANT,
-      };
-      // @ts-ignore
-      global.TEST_GLADYS_INSTANCE.event.emit(
-        EVENTS.GATEWAY.NEW_MESSAGE_API_CALL,
-        user,
-        'GET',
-        '/api/v1/service/test-service/variable/SECURE_VARIABLE',
-        {},
-        {},
-        (data) => {
-          expect(data).to.have.property('status', 403);
-          expect(data).to.have.property('code', 'FORBIDDEN');
-          done();
-        },
-      );
     });
 
     it('should still let an admin read a service secret', async () => {

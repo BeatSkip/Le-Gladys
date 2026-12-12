@@ -6,7 +6,7 @@ const sinon = require('sinon').createSandbox();
 const { fake } = sinon;
 
 const { SYSTEM_VARIABLE_NAMES } = require('../../../utils/constants');
-const { sendWeeklyDigest } = require('../../../lib/gateway/gateway.sendWeeklyDigest');
+const { sendWeeklyDigest } = require('../../../lib/ai/ai.sendWeeklyDigest');
 
 const WEEKLY_DIGEST_PROMPT = fs.readFileSync(
   path.join(__dirname, '../../../config/prompts/weeklyDigest.prompt.txt'),
@@ -39,11 +39,14 @@ describe('weeklyDigest.prompt.txt', () => {
   });
 
   it('should be the system prompt of the weekly digest request', async () => {
-    const gateway = {
+    const ai = {
       variable: {
-        getValue: fake(async (name) => (name === SYSTEM_VARIABLE_NAMES.AI_PROVIDER ? null : '1')),
+        // the digest is enabled and an AI provider is selected: without one the
+        // digest is skipped before any request
+        getValue: fake(async (name) =>
+          name === SYSTEM_VARIABLE_NAMES.AI_PROVIDER ? 'mistral' : 'true',
+        ),
       },
-      getStatus: fake.resolves({ configured: true }),
       device: {},
       scene: {},
       user: {
@@ -56,9 +59,9 @@ describe('weeklyDigest.prompt.txt', () => {
       },
     };
 
-    await sendWeeklyDigest.call(gateway);
+    await sendWeeklyDigest.call(ai);
 
-    expect(gateway.aiChat.getCall(0).args[0].messages[0]).to.deep.equal({
+    expect(ai.aiChat.getCall(0).args[0].messages[0]).to.deep.equal({
       role: 'system',
       content: WEEKLY_DIGEST_PROMPT,
     });

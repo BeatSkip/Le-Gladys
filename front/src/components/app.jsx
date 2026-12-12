@@ -2,7 +2,6 @@ import { h, Component } from 'preact';
 import { Router } from 'preact-router';
 import createStore from 'unistore';
 import get from 'get-value';
-import config from '../config';
 import { Provider, connect } from 'unistore/preact';
 import AsyncRoute from 'preact-async-route';
 import { IntlProvider } from 'preact-i18n';
@@ -26,26 +25,15 @@ import Error from '../routes/error';
 import ForgotPassword from '../routes/forgot-password';
 import ResetPassword from '../routes/reset-password';
 
-// Gateway
-import LoginGateway from '../routes/login-gateway';
-import LinkGatewayUser from '../routes/gateway-setup';
-import SignupGateway from '../routes/signup-gateway';
-import ConfigureTwoFactorGateway from '../routes/gateway-configure-two-factor';
-import GatewayForgotPassword from '../routes/gateway-forgot-password';
-import GatewayResetPassword from '../routes/gateway-reset-password';
-import GatewayResetTwoFactor from '../routes/gateway-reset-two-factor';
-import GatewayConfirmEmail from '../routes/gateway-confirm-email';
-import GoogleHomeGateway from '../routes/integration/all/google-home-gateway';
-import AlexaGateway from '../routes/integration/all/alexa-gateway';
-import EnedisGateway from '../routes/integration/all/enedis-gateway/Welcome';
-import EnedisGatewayUsagePoints from '../routes/integration/all/enedis-gateway/UsagePoints';
+import EnedisConfigPage from '../routes/integration/all/enedis/Welcome';
+import EnedisUsagePoints from '../routes/integration/all/enedis/UsagePoints';
 
 import SignupWelcomePage from '../routes/signup/1-welcome';
 import SignupCreateAccountLocal from '../routes/signup/2-create-account-local';
-import SignupCreateAccountGladysGateway from '../routes/signup/2-create-account-gladys-gateway';
 import SignupPreferences from '../routes/signup/3-preferences';
 import SignupConfigureHouse from '../routes/signup/4-configure-house';
 import SignupSuccess from '../routes/signup/5-success';
+import SignupRestoreBackup from '../routes/signup/restore-backup';
 
 // Dashboard
 import Dashboard from '../routes/dashboard';
@@ -65,23 +53,18 @@ import DuplicateScenePage from '../routes/scene/duplicate-scene';
 import EditScenePage from '../routes/scene/edit-scene';
 import ProfilePage from '../routes/profile';
 import SettingsSessionPage from '../routes/settings/settings-session';
-import SettingsSecurityPage from '../routes/settings/settings-security';
 import SettingsHousePage from '../routes/settings/settings-house';
 import SettingsUserPage from '../routes/settings/settings-users';
 import SettingsEditUserPage from '../routes/settings/settings-users/edit-user';
 import SettingsCreateUserPage from '../routes/settings/settings-users/create-user';
 import SettingsSystemPage from '../routes/settings/settings-system';
 import SettingsServicePage from '../routes/settings/settings-service';
-import SettingsGateway from '../routes/settings/settings-gateway';
 import SettingsBackup from '../routes/settings/settings-backup';
-import SettingsBilling from '../routes/settings/settings-billing';
-import SettingsGatewayOpenApi from '../routes/settings/settings-gateway-open-api';
+import SettingsRemoteAccess from '../routes/settings/settings-remote-access';
 import SettingsBackgroundJobs from '../routes/settings/settings-background-jobs';
 
 // Integrations
 import TelegramPage from '../routes/integration/all/telegram';
-import AlexaWelcomePage from '../routes/integration/all/alexa-gateway/welcome';
-import GoogleHomeWelcomePage from '../routes/integration/all/google-home-gateway/welcome';
 import HomeKitPage from '../routes/integration/all/homekit';
 import OwntracksWelcomePage from '../routes/integration/all/owntracks/welcome';
 import CalDAVAccountPage from '../routes/integration/all/caldav/account-page';
@@ -224,7 +207,7 @@ const SafeAsyncRoute = props => (
 );
 
 const AppRouter = connect(
-  'currentUrl,user,profilePicture,showDropDown,showCollapsedMenu,fullScreen,externalIntegrationsToUpdate,session,gatewayTrialDaysLeft,gatewayTrialHasPaymentMethod,gatewayTrialStripePortalKey,gatewayPaymentRequired,instanceGladysVersion,clockOffset,gladysUnreachable,loggingOut',
+  'currentUrl,user,profilePicture,showDropDown,showCollapsedMenu,fullScreen,externalIntegrationsToUpdate,session,clockOffset,gladysUnreachable,loggingOut',
   actions
 )(props => (
   <div id="app">
@@ -249,13 +232,6 @@ const AppRouter = connect(
       logout={props.logout}
       loggingOut={props.loggingOut}
       session={props.session}
-      gatewayTrialDaysLeft={props.gatewayTrialDaysLeft}
-      gatewayTrialHasPaymentMethod={props.gatewayTrialHasPaymentMethod}
-      gatewayTrialStripePortalKey={props.gatewayTrialStripePortalKey}
-      refreshGatewayTrialState={props.refreshGatewayTrialState}
-      gatewayPaymentRequired={props.gatewayPaymentRequired}
-      instanceGladysVersion={props.instanceGladysVersion}
-      refreshInstanceVersionState={props.refreshInstanceVersionState}
       clockOffset={props.clockOffset}
       refreshClockOffsetState={props.refreshClockOffsetState}
     />
@@ -270,37 +246,16 @@ const AppRouter = connect(
     <Layout currentUrl={props.currentUrl}>
       <Router onChange={props.handleRoute}>
         <Redirect path="/" to="/dashboard" />
-        {/** ROUTE WHICH ARE DIFFERENT IN GATEWAY MODE */}
-        {config.gatewayMode ? <LoginGateway path="/login" /> : <Login path="/login" />}
-        {config.gatewayMode ? (
-          <GatewayForgotPassword path="/forgot-password" />
-        ) : (
-          <ForgotPassword path="/forgot-password" />
-        )}
-        {config.gatewayMode ? (
-          <GatewayResetPassword path="/reset-password" />
-        ) : (
-          <ResetPassword path="/reset-password" />
-        )}
+        <Login path="/login" />
+        <ForgotPassword path="/forgot-password" />
+        <ResetPassword path="/reset-password" />
         <Locked path="/locked" />
-        {config.gatewayMode && <LinkGatewayUser path="/link-gateway-user" />}
-        {config.gatewayMode && <SignupGateway path="/signup-gateway" />}
-        {config.gatewayMode && <ConfigureTwoFactorGateway path="/gateway-configure-two-factor" />}
-        {config.gatewayMode && <GatewayResetTwoFactor path="/reset-two-factor" />}
-        {config.gatewayMode && <GatewayConfirmEmail path="/confirm-email" />}
-        {config.gatewayMode && <SettingsBilling path="/dashboard/settings/billing" />}
-        {config.gatewayMode && <SettingsSecurityPage path="/dashboard/settings/security" />}
-        {/* the Gladys Plus users are managed with the Gladys users since 5.x: old links land there */}
-        {config.gatewayMode && <Redirect path="/dashboard/settings/gateway-users" to="/dashboard/settings/user" />}
-        {config.gatewayMode && <SettingsGatewayOpenApi path="/dashboard/settings/gateway-open-api" />}
-
-        {!config.gatewayMode && <SignupWelcomePage path="/signup" />}
-        {/** END OF ROUTES WHICH ARE DIFFERENT IN GATEWAY MODE */}
+        <SignupWelcomePage path="/signup" />
         <SignupCreateAccountLocal path="/signup/create-account-local" />
-        <SignupCreateAccountGladysGateway path="/signup/create-account-gladys-gateway" />
         <SignupPreferences path="/signup/preference" />
         <SignupConfigureHouse path="/signup/configure-house" />
         <SignupSuccess path="/signup/success" />
+        <SignupRestoreBackup path="/signup/restore-backup" />
         <SafeAsyncRoute path="/dashboard" component={Dashboard} />
         <SafeAsyncRoute path="/dashboard/:dashboardSelector" component={Dashboard} />
         <EditDashboard path="/dashboard/:dashboardSelector/edit" />
@@ -453,14 +408,12 @@ const AppRouter = connect(
         <ExternalIntegrationInstallPage path="/dashboard/integration/device/external-install/:owner/:repo" />
         <ExternalIntegrationOAuthCallbackPage path="/dashboard/integration/device/external/:selector/oauth-callback" />
 
-        <GoogleHomeWelcomePage path="/dashboard/integration/communication/googlehome" />
-        <GoogleHomeGateway path="/dashboard/integration/device/google-home/authorize" />
-        <AlexaWelcomePage path="/dashboard/integration/communication/alexa" />
-        <AlexaGateway path="/dashboard/integration/device/alexa/authorize" />
+        {/* Alexa and Google Home pair with Gladys through Matter (Matter bridge) */}
+        <Redirect path="/dashboard/integration/communication/googlehome" to="/dashboard/integration/device/matter" />
+        <Redirect path="/dashboard/integration/communication/alexa" to="/dashboard/integration/device/matter" />
         <OwntracksWelcomePage path="/dashboard/integration/device/owntracks" />
-        <EnedisGateway path="/dashboard/integration/device/enedis" />
-        <EnedisGatewayUsagePoints path="/dashboard/integration/device/enedis/usage-points" />
-        <EnedisGateway path="/dashboard/integration/device/enedis/redirect" />
+        <EnedisConfigPage path="/dashboard/integration/device/enedis" />
+        <EnedisUsagePoints path="/dashboard/integration/device/enedis/usage-points" />
 
         <SafeAsyncRoute path="/dashboard/devices" component={DevicesListPage} />
         <SafeAsyncRoute path="/dashboard/history" component={HistoryPage} />
@@ -480,9 +433,9 @@ const AppRouter = connect(
         <SettingsEditUserPage path="/dashboard/settings/user/edit/:user_selector" />
         <SettingsCreateUserPage path="/dashboard/settings/user/new" />
         <SettingsSystemPage path="/dashboard/settings/system" />
-        <SettingsGateway path="/dashboard/settings/gateway" />
         <SettingsServicePage path="/dashboard/settings/service" />
         <SettingsBackup path="/dashboard/settings/backup" />
+        <SettingsRemoteAccess path="/dashboard/settings/remote-access" />
         <SettingsBackgroundJobs path="/dashboard/settings/jobs" />
         <Error type="404" default />
       </Router>

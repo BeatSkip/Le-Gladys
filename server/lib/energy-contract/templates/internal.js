@@ -1,6 +1,6 @@
 // Templates and calendars provided by the core's internal services (section 4 of the
 // capability file: `internal` provider). The Tempo colour calendar is fed by the
-// edf-tempo service from the Gladys Plus data; the template prices are the inputs.
+// edf-tempo service from the public Tempo calendar; the template prices are the inputs.
 const TEMPO_CALENDAR_KEY = 'tempo';
 
 const TEMPO_CALENDAR = {

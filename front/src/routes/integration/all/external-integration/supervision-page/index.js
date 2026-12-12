@@ -46,7 +46,7 @@ class ExternalIntegrationSupervisionPage extends Component {
   };
 
   // whether this AI provider integration is the one the assistant uses:
-  // uninstalling it switches the assistant back to Gladys Plus, the
+  // uninstalling it leaves the assistant without that provider, the
   // confirmation must say so (capabilities/ai-type.md). true / false once
   // read, null while unknown — pending, or failed (aiProviderReadFailed): a
   // failed read is not a "not the provider" answer, the confirmation says

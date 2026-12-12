@@ -78,7 +78,6 @@
     "key": "owntracks",
     "img": "/assets/integrations/cover/owntracks.jpg",
     "whiteBackground": true,
-    "gladysPlus": true,
     "categories": ["network"]
   },
   {
@@ -107,7 +106,6 @@
     "key": "enedis",
     "img": "/assets/integrations/cover/enedis.jpg",
     "whiteBackground": true,
-    "gladysPlus": true,
     "cloud": true,
     "categories": ["energy"]
   },

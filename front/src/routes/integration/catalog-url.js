@@ -28,7 +28,7 @@ export const getCatalogPath = category => (category ? `${CATALOG_BASE_URL}/${cat
 const normalizeTransports = transports =>
   FACET_TRANSPORTS.filter(value => (Array.isArray(transports) ? transports.includes(value) : false));
 
-const buildFilterParams = ({ searchKeyword, orderDir, origin, transports, gladysPlus, allCountries }) => {
+const buildFilterParams = ({ searchKeyword, orderDir, origin, transports, allCountries }) => {
   const urlParams = new URLSearchParams();
   if (searchKeyword) {
     urlParams.set('search', searchKeyword);
@@ -43,9 +43,6 @@ const buildFilterParams = ({ searchKeyword, orderDir, origin, transports, gladys
   const normalizedTransports = normalizeTransports(transports);
   if (normalizedTransports.length > 0) {
     urlParams.set('transport', normalizedTransports.join(','));
-  }
-  if (gladysPlus) {
-    urlParams.set('plus', '1');
   }
   // the country filter is on by default (the instance's country); only the
   // choice to look beyond it is worth carrying around
@@ -63,10 +60,10 @@ const withQuery = (path, urlParams) => {
 // the filters live in the URL so that coming back to the catalog (with the
 // browser back button or with a "back to integrations" link) restores the
 // exact view the user left
-export const getCatalogUrl = ({ category, searchKeyword, orderDir, origin, transports, gladysPlus, allCountries }) =>
+export const getCatalogUrl = ({ category, searchKeyword, orderDir, origin, transports, allCountries }) =>
   withQuery(
     getCatalogPath(category),
-    buildFilterParams({ searchKeyword, orderDir, origin, transports, gladysPlus, allCountries })
+    buildFilterParams({ searchKeyword, orderDir, origin, transports, allCountries })
   );
 
 export const getCatalogFilters = (queryString = window.location.search) => {
@@ -82,7 +79,6 @@ export const getCatalogFilters = (queryString = window.location.search) => {
     // same rule for the facets: an unknown value means "no filter"
     origin: FACET_ORIGINS.includes(origin) ? origin : null,
     transports: normalizeTransports(transportParam ? transportParam.split(',') : []),
-    gladysPlus: urlParams.get('plus') === '1',
     allCountries: urlParams.get('country') === 'all'
   };
 };
@@ -92,9 +88,9 @@ export const getCatalogFilters = (queryString = window.location.search) => {
 // back to where they were
 export const getUrlFromCatalog = (
   path,
-  { category, searchKeyword, orderDir, origin, transports, gladysPlus, allCountries }
+  { category, searchKeyword, orderDir, origin, transports, allCountries }
 ) => {
-  const urlParams = buildFilterParams({ searchKeyword, orderDir, origin, transports, gladysPlus, allCountries });
+  const urlParams = buildFilterParams({ searchKeyword, orderDir, origin, transports, allCountries });
   urlParams.set('from', getCatalogPath(category));
   return withQuery(path, urlParams);
 };

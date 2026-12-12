@@ -1,6 +1,5 @@
 import { Text, Localizer } from 'preact-i18n';
 import { useEffect, useRef } from 'preact/hooks';
-import { Link } from 'preact-router/match';
 import DashboardTabs from './DashboardTabs';
 import cx from 'classnames';
 import BoxColumns from './BoxColumns';
@@ -96,23 +95,21 @@ const DashboardPage = ({ children, ...props }) => {
                   <div class="page-options d-flex">
                     {/* configuring a wall tablet only makes sense on a tablet-sized
                         screen: hidden on phones */}
-                    {!props.isGladysPlus && (
-                      <Localizer>
-                        <button
-                          onClick={props.toggleDefineTabletMode}
-                          class={cx('btn btn-outline-secondary ml-2 d-none d-md-inline-flex')}
-                          title={
-                            props.defineTabletModeOpened ? (
-                              <Text id="dashboard.closeDefineTabletMode" />
-                            ) : (
-                              <Text id="dashboard.toggleDefineTabletMode" />
-                            )
-                          }
-                        >
-                          <i class={props.defineTabletModeOpened ? 'fe fe-x' : 'fe fe-tablet'} />
-                        </button>
-                      </Localizer>
-                    )}
+                    <Localizer>
+                      <button
+                        onClick={props.toggleDefineTabletMode}
+                        class={cx('btn btn-outline-secondary ml-2 d-none d-md-inline-flex')}
+                        title={
+                          props.defineTabletModeOpened ? (
+                            <Text id="dashboard.closeDefineTabletMode" />
+                          ) : (
+                            <Text id="dashboard.toggleDefineTabletMode" />
+                          )
+                        }
+                      >
+                        <i class={props.defineTabletModeOpened ? 'fe fe-x' : 'fe fe-tablet'} />
+                      </button>
+                    </Localizer>
                     {/* fullscreen is pointless on a phone: hidden below tablet width.
                         Only for a loaded dashboard with widgets — not while the
                         configuration is still being fetched */}
@@ -172,36 +169,6 @@ const DashboardPage = ({ children, ...props }) => {
                     )}
                   </div>
                 </div>
-                {/* Gladys Plus only: not dismissible, it stays as long as the
-                    Gateway reports no recovery codes for this user. The banner
-                    lands after the Gateway answers, so it is announced through a
-                    live region rendered from the start (screen readers ignore a
-                    live region inserted together with its content) */}
-                <div aria-live="polite">
-                  {props.gatewayRecoveryCodesMissing && (
-                    <div
-                      class="alert alert-warning d-md-flex align-items-center"
-                      data-cy="gateway-recovery-codes-banner"
-                    >
-                      <div class="flex-fill">
-                        <i class="fe fe-shield mr-2" />
-                        <Text id="dashboard.gatewayRecoveryCodesMissing" />
-                      </div>
-                      {/* stacked under the text on phones, at its right from tablet width */}
-                      <Link
-                        href="/dashboard/settings/security"
-                        class={cx('btn btn-sm mt-2 mt-md-0 ml-md-3', style.recoveryCodesBannerButton)}
-                      >
-                        <Text id="dashboard.gatewayRecoveryCodesMissingButton" />
-                      </Link>
-                    </div>
-                  )}
-                </div>
-                {props.gatewayInstanceNotFound && (
-                  <div class="alert alert-warning">
-                    <Text id="dashboard.gatewayInstanceNotFoundError" />
-                  </div>
-                )}
                 {/* a live region that is always there: a failure after the page mounted is read */}
                 <div aria-live="polite">
                   {props.dashboardLoadFailed && (

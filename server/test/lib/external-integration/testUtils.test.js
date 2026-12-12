@@ -213,8 +213,8 @@ const TEST_PROVIDER_MANIFEST = {
   widgets: [TEST_WIDGET_MANIFEST.widgets[0]],
 };
 
-// Netatmo-like fixture: inbound webhooks relayed by the Gladys Plus
-// gateway — one fire-and-forget event stream (default mode) and one sync
+// Netatmo-like fixture: inbound webhooks received on the public URL of
+// the instance — one fire-and-forget event stream (default mode) and one sync
 // challenge/response registration callback.
 // AI-provider fixture (capabilities/ai-type.md): a thin adapter to any AI
 // API (Claude, DeepSeek, OpenAI, a local LLM...) — the core relays

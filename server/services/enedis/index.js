@@ -13,6 +13,7 @@ module.exports = function EnedisService(gladys, serviceId) {
    */
   async function start() {
     logger.info('Starting enedis service');
+    await enedisHandler.loadConfiguration();
     enedisHandler.init();
   }
 
@@ -24,6 +25,10 @@ module.exports = function EnedisService(gladys, serviceId) {
    */
   async function stop() {
     logger.info('Stopping enedis service');
+    if (enedisHandler.syncEnedisJob) {
+      gladys.scheduler.cancelJob(enedisHandler.syncEnedisJob);
+      enedisHandler.syncEnedisJob = null;
+    }
   }
 
   return Object.freeze({

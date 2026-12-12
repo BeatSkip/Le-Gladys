@@ -1,4 +1,6 @@
 const request = require('supertest');
+const { expect } = require('chai');
+const { authenticatedRequest } = require('../controllers/request.test');
 
 // ~200 kB of JSON: above the 100 kB bound of the routes serving the
 // frontend, below the 20 MB bound of the host API of external integrations.
@@ -27,5 +29,13 @@ describe('jsonBodyMiddleware', () => {
       .set('Accept', 'application/json')
       .send(overHostApiBound)
       .expect(401);
+  });
+
+  it('should accept a house document bigger than 100 kB on the Mistral documents route', async () => {
+    const res = await authenticatedRequest
+      .post('/api/v1/service/mistral/documents')
+      .send({ name: 'manual.pdf', data_url: `data:application/pdf;base64,${'A'.repeat(200 * 1024)}` });
+    // the route answers (service not configured in tests), the body was not refused
+    expect(res.status).to.not.equal(413);
   });
 });

@@ -1,7 +1,6 @@
 import { Component } from 'preact';
 import { Text } from 'preact-i18n';
 import cx from 'classnames';
-import config from '../../config';
 import { isUrlInArray } from '../../utils/url';
 import { isGladysReachable } from '../../utils/connectionError';
 import { isPageReloadable } from '../../utils/reloadablePage';
@@ -49,7 +48,7 @@ const forgetReload = () => {
 };
 
 // Displayed on every signed-in page while the app cannot do its job: the live connection
-// (the websocket of the session, local or Gladys Plus) is lost, or the session check at load
+// (the websocket of the session) is lost, or the session check at load
 // got no answer. Without it the app looks alive and is not: values stop moving, switches
 // seem to work, and nothing says that Gladys is restarting or the Wi-Fi is gone.
 //
@@ -206,9 +205,7 @@ class ConnectionLostNotice extends Component {
   // wait for; a lost live connection is first left to the session, which may be about to
   // get it back.
   shouldReloadByItself = () => {
-    // Gladys Plus: the hosted front answering says nothing of the instance, and the socket
-    // of Gladys Plus reconnects by itself — the user decides
-    if (config.gatewayMode || !isPageReloadable() || hasReloadedAlready()) {
+    if (!isPageReloadable() || hasReloadedAlready()) {
       return false;
     }
     return this.props.gladysUnreachable || Date.now() - this.reachableSince >= RECONNECT_ALLOWANCE_MS;

@@ -46,7 +46,7 @@ async function getConfigForFront(selector) {
     config[PREFER_LOCAL_CONFIG_KEY] = preferLocal;
   }
   if (hasWebhooks(service.manifest)) {
-    // the Gladys Plus Open API key is a reserved secret outside the
+    // the webhook Open API key is a reserved secret outside the
     // schema: never echoed back, only the "configured" flag
     config[OPEN_API_KEY_CONFIG_KEY] = null;
     if (Object.prototype.hasOwnProperty.call(fullConfig, OPEN_API_KEY_CONFIG_KEY)) {

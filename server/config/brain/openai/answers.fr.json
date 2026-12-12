@@ -1,12 +1,14 @@
 [
   {
     "label": "openai.request.fail",
-    "answers": ["La requête vers l'API d'Intelligence Artificielle a échoué, merci de réessayer !"]
+    "answers": [
+      "La requête vers l'API d'Intelligence Artificielle a échoué, merci de réessayer !"
+    ]
   },
   {
     "label": "openai.provider-unavailable",
     "answers": [
-      "Le fournisseur d'IA sélectionné sur cette instance n'a pas répondu (il est arrêté, déconnecté, trop lent, ou a renvoyé une réponse invalide). Vérifiez-le sur la page de son intégration, ou revenez à Gladys Plus dans les réglages de l'IA."
+      "Le fournisseur d'IA sélectionné sur cette instance n'a pas répondu (il est arrêté, déconnecté, trop lent, ou a renvoyé une réponse invalide). Vérifiez-le sur la page de son intégration, ou choisissez un autre fournisseur dans Intégrations => Intelligence artificielle."
     ]
   },
   {
@@ -17,12 +19,14 @@
   },
   {
     "label": "openai.request.tooManyRequests",
-    "answers": ["Vous avez fait trop de requêtes ce mois-ci vers l'API d'Intelligence Artificielle !"]
+    "answers": [
+      "Vous avez fait trop de requêtes ce mois-ci vers l'API d'Intelligence Artificielle !"
+    ]
   },
   {
-    "label": "openai.plus-required",
+    "label": "openai.provider-required",
     "answers": [
-      "Le chat utilise l'IA Gladys Plus et est disponible uniquement avec un abonnement Gladys Plus. [Abonnez-vous à Gladys Plus](https://gladysassistant.com/fr/plus/?utm_source=gladys_app&utm_medium=in_app&utm_campaign=chat_plus_required&utm_content=brain_reply)"
+      "Aucun fournisseur d'IA n'est configuré sur cette instance. Un administrateur peut ajouter une clé d'API Mistral dans Intégrations => Mistral AI."
     ]
   }
 ]

@@ -55,8 +55,6 @@ const boot = async () => {
   }
   await gladys.start();
   gladys.stateManager.setState('service', 'openweather', fakeOpenWeatherService);
-  gladys.gateway.gladysGatewayClient.accessToken = 'access-token';
-  gladys.gateway.gladysGatewayClient.refreshToken = 'refresh-token';
   // Port 0 lets the OS pick a free port: several workers listen concurrently,
   // and no test depends on the actual port (supertest wraps the app object).
   // @ts-ignore

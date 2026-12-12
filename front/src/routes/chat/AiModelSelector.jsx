@@ -8,18 +8,16 @@ class AiModelSelector extends Component {
   state = {
     models: [],
     loading: true,
-    loadError: false,
-    externalProviderActive: null
+    loadError: false
   };
 
   componentDidMount() {
     this.fetchModels();
-    this.fetchAiProvider();
   }
 
   fetchModels = async () => {
     try {
-      const response = await this.props.httpClient.get('/api/v1/gateway/aichat/models');
+      const response = await this.props.httpClient.get('/api/v1/ai/models');
       this.setState({
         models: response.models || [],
         loading: false,
@@ -34,29 +32,17 @@ class AiModelSelector extends Component {
     }
   };
 
-  // the model list is Gladys Plus vocabulary: when an external AI provider
-  // integration is selected, the provider picks its own model and the
-  // selector disappears. null = unknown (request pending or failed): the
-  // selector only renders once the absence of a provider is confirmed
-  fetchAiProvider = async () => {
-    try {
-      const response = await this.props.httpClient.get('/api/v1/ai_provider');
-      this.setState({ externalProviderActive: Boolean(response.selector) });
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   handleChange = e => {
     if (this.props.onChange) {
       this.props.onChange(e.target.value);
     }
   };
 
-  formatModelLabel = model => `${model.id} · ${model.priceLabel}`;
+  // providers that list their models (Mistral) offer a choice; the others pick their own
+  formatModelLabel = model => (model.priceLabel ? `${model.id} · ${model.priceLabel}` : model.name || model.id);
 
-  render({ value }, { models, loading, loadError, externalProviderActive }) {
-    if (externalProviderActive !== false) {
+  render({ value }, { models, loading, loadError }) {
+    if (loading || loadError || models.length === 0) {
       return null;
     }
     return (
@@ -69,7 +55,6 @@ class AiModelSelector extends Component {
           class={cx('form-control', 'form-control-sm', style.modelSelector)}
           value={value}
           onChange={this.handleChange}
-          disabled={loading || loadError}
         >
           <option value="auto">
             <Text id="chat.modelSelector.auto" />
@@ -80,11 +65,6 @@ class AiModelSelector extends Component {
             </option>
           ))}
         </select>
-        {!loading && !loadError && models.length > 0 && (
-          <span class={style.modelPriceLegend} title="Scaleway serverless pricing">
-            <Text id="chat.modelSelector.priceLegend" />
-          </span>
-        )}
       </div>
     );
   }

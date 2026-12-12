@@ -159,10 +159,10 @@ function registerProxyService(service) {
         }),
       }
     : {};
-  // AI provider integrations expose ai.chat(request): gateway.aiChat routes
+  // AI provider integrations expose ai.chat(request): ai.aiChat routes
   // every OpenAI-compatible request (chat loop, intent router, weekly
   // digest) here when the integration is the selected AI provider
-  // (AI_PROVIDER variable, capabilities/ai-type.md) instead of Gladys Plus.
+  // (AI_PROVIDER variable, capabilities/ai-type.md).
   // The completion is bounded before it enters the loop (aiChat).
   const isAiProvider = service.manifest && service.manifest.type === 'ai';
   const aiCapability = isAiProvider

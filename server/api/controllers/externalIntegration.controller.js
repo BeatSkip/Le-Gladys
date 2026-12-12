@@ -40,7 +40,7 @@ function isNonAdminVisibleIntegration(integration) {
  * they get the display data (status + manifest, which is the
  * public description published by the store), never the runtime fields of
  * the install — the resolved `docker_image`, the containers state, and above
- * all the webhook URLs, which embed the Gladys Plus Open API key. Note that
+ * all the webhook URLs, which embed the webhook Open API key. Note that
  * the manifest itself carries the image reference published by the developer
  * (`manifest.docker_image`): it is public store data, not an instance secret.
  * @param {object} integration - The external integration.
@@ -713,10 +713,11 @@ module.exports = function ExternalIntegrationController(gladys) {
    * @api {get} /api/v1/ai_provider getAiProvider
    * @apiName getAiProvider
    * @apiGroup ExternalIntegration
-   * @apiDescription Current AI provider selection (null selector = the
-   * Gladys Plus default) and the installed AI provider integrations
-   * (manifest type "ai"). Authenticated but not admin-only: the chat needs
-   * to know an external provider is active to hide its model selector.
+   * @apiDescription Current AI provider selection (null selector = no
+   * AI provider) and the available AI providers: the built-in Mistral AI
+   * service and the installed AI provider integrations (manifest type "ai").
+   * Authenticated but not admin-only: the chat needs to know an external
+   * provider is active to hide its model selector.
    */
   async function getAiProvider(req, res) {
     const [selector, providers] = await Promise.all([
@@ -727,14 +728,48 @@ module.exports = function ExternalIntegrationController(gladys) {
   }
 
   /**
+   * @api {post} /api/v1/webhook/:open_api_key/:selector/:webhook_key handleWebhook
+   * @apiName handleWebhook
+   * @apiGroup ExternalIntegration
+   * @apiDescription Public inbound webhook of an external integration (B.17),
+   * reached through the public URL of the instance. The Open API key in the
+   * path is the secret: anything unknown gets a silent empty 200.
+   */
+  async function handleWebhook(req, res) {
+    const reply = ({ status = 200, content_type: contentType, body } = {}) => {
+      if (contentType) {
+        res.set('Content-Type', contentType);
+      }
+      res.status(status).send(body === undefined ? '' : body);
+    };
+    const { open_api_key: openApiKey, selector, webhook_key: webhookKey } = req.params;
+    const keyMatches = await gladys.externalIntegration.checkOpenApiKey(selector, openApiKey);
+    if (!keyMatches) {
+      reply();
+      return;
+    }
+    await gladys.externalIntegration.handleWebhook(
+      {
+        selector,
+        webhook_key: webhookKey,
+        method: req.method,
+        query: req.query,
+        body: req.body,
+        content_type: req.headers['content-type'],
+      },
+      reply,
+    );
+  }
+
+  /**
    * @api {post} /api/v1/ai_provider setAiProvider
    * @apiName setAiProvider
    * @apiGroup ExternalIntegration
    * @apiParam {string} [selector] Selector of an installed AI provider
-   * integration, or null to reset to Gladys Plus.
+   * provider ('mistral' or an AI integration), or null to clear the selection.
    * @apiDescription Select the AI provider of the instance. All the AI
    * traffic (chat, intent router, scene ai.ask, weekly digest) then goes
-   * through it instead of Gladys Plus.
+   * through it.
    */
   async function setAiProvider(req, res) {
     const requestedSelector = req.body.selector === undefined ? null : req.body.selector;
@@ -792,6 +827,7 @@ module.exports = function ExternalIntegrationController(gladys) {
     saveOwnCalendarAccount: asyncMiddleware(saveOwnCalendarAccount),
     disableOwnCalendarAccount: asyncMiddleware(disableOwnCalendarAccount),
     updateOwnCalendar: asyncMiddleware(updateOwnCalendar),
+    handleWebhook: asyncMiddleware(handleWebhook),
     getAiProvider: asyncMiddleware(getAiProvider),
     setAiProvider: asyncMiddleware(setAiProvider),
     destroy: asyncMiddleware(destroy),

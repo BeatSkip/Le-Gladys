@@ -9,7 +9,8 @@ const Calendar = require('./calendar');
 const Dashboard = require('./dashboard');
 const Event = require('./event');
 const House = require('./house');
-const Gateway = require('./gateway');
+const Ai = require('./ai');
+const Backup = require('./backup');
 const Http = require('./http');
 const Job = require('./job');
 const Location = require('./location');
@@ -31,6 +32,7 @@ const { EVENTS } = require('../utils/constants');
 const EnergyContract = require('./energy-contract');
 const ExternalIntegration = require('./external-integration');
 const Tts = require('./tts');
+const Stt = require('./stt');
 
 /**
  * @description Start a new Gladys instance.
@@ -72,11 +74,12 @@ function Gladys(params = {}) {
   const user = new User(session, stateManager, variable);
   const system = new System(db.sequelize, event, config, job, variable, user, message, brain);
   const http = new Http(system);
-  const location = new Location(user, event);
+  const location = new Location(user, event, variable);
   const mdns = new Mdns(variable, event, system);
   const device = new Device(event, message, stateManager, service, room, variable, job, brain, user);
   const calendar = new Calendar(service);
   const scheduler = new Scheduler(event);
+  const backup = new Backup(config, event, variable, job, scheduler, system, user, message, brain);
   const weather = new Weather(service, event, message, house);
   const energyContract = new EnergyContract(event, stateManager, service, device, variable);
   // `energyPrice` is the name of the manager before the energy contracts: kept as an
@@ -95,22 +98,9 @@ function Gladys(params = {}) {
     calendar,
   );
   energyContract.externalIntegration = externalIntegration;
-  const gateway = new Gateway(
-    variable,
-    event,
-    system,
-    db.sequelize,
-    config,
-    user,
-    stateManager,
-    service,
-    job,
-    scheduler,
-    message,
-    brain,
-    device,
-  );
-  const tts = new Tts(variable, service, stateManager, gateway, system, user);
+  const tts = new Tts(variable, service, stateManager, system, user);
+  const stt = new Stt(variable, service, stateManager);
+  const ai = new Ai(variable, event, scheduler, message, user, service, job, device, stt, tts);
   const scene = new Scene(
     stateManager,
     event,
@@ -120,29 +110,27 @@ function Gladys(params = {}) {
     house,
     calendar,
     http,
-    gateway,
+    ai,
     scheduler,
     brain,
     service,
     tts,
   );
-  gateway.scene = scene;
-  gateway.energyPrice = energyContract;
-  // the voice assistant reply (gateway.processVoiceMessage) speaks through
-  // the active TTS provider; attached post-construction like gateway.scene
-  gateway.tts = tts;
+  // the weekly digest reads the scenes: attached post-construction
+  ai.scene = scene;
   // the energy-contract.current-price scene condition reads the current price of a
   // contract: the manager is created before the scene manager, attached post-construction
   scene.energyContract = energyContract;
   // The device migration (device.migrate) rewrites scenes: the scene manager
   // is created after the device manager, so it is attached post-construction
-  // (same pattern as gateway.scene above). Dashboards have no RAM cache and
+  // (same pattern as ai.scene above). Dashboards have no RAM cache and
   // are rewritten straight through the DB model.
   device.sceneManager = scene;
 
   const gladys = {
     version: '0.1.0', // todo, read package.json
     area,
+    backup,
     brain,
     calendar,
     config,
@@ -151,7 +139,7 @@ function Gladys(params = {}) {
     house,
     http,
     job,
-    gateway,
+    ai,
     location,
     mdns,
     message,
@@ -171,6 +159,7 @@ function Gladys(params = {}) {
     energyPrice,
     externalIntegration,
     tts,
+    stt,
     start: async () => {
       // set wal mode
       await db.sequelize.query('PRAGMA journal_mode=WAL;');
@@ -232,7 +221,12 @@ function Gladys(params = {}) {
       if (!params.disableSchedulerLoading) {
         scheduler.init();
       }
-      gateway.init();
+      ai.init();
+      if (!params.disableSchedulerLoading) {
+        await backup.init();
+        // not awaited: GitHub being slow must not delay the boot (never rejects)
+        system.scheduleLatestGladysVersionCheck(scheduler);
+      }
 
       const startServicesAndEmitSystemStart = async () => {
         try {
@@ -277,7 +271,7 @@ function Gladys(params = {}) {
           // awaited so it does not delay the SYSTEM.START trigger —
           // checkIfGladysUpgraded catches its own errors and never rejects,
           // so the promise can safely float.
-          system.checkIfGladysUpgraded(gateway);
+          system.checkIfGladysUpgraded();
         }
 
         // the SYSTEM.START trigger is only emitted once all services are

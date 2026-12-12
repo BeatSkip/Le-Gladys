@@ -11,11 +11,15 @@ const adminMiddleware = require('./middlewares/adminMiddleware');
 const ExternalIntegrationAuthMiddleware = require('./middlewares/externalIntegrationAuthMiddleware');
 const rateLimitMiddleware = require('./middlewares/rateLimitMiddleware');
 const audioRawBodyMiddleware = require('./middlewares/audioRawBodyMiddleware');
-const { integrationHostJsonBodyMiddleware, largeJsonBodyMiddleware } = require('./middlewares/jsonBodyMiddleware');
+const {
+  integrationHostJsonBodyMiddleware,
+  largeJsonBodyMiddleware,
+  documentJsonBodyMiddleware,
+  webhookBodyMiddleware,
+} = require('./middlewares/jsonBodyMiddleware');
 
 // routes
 const getRoutes = require('./routes');
-const { setupGateway } = require('./setupGateway');
 
 /**
  * @description Setup the routes.
@@ -96,6 +100,9 @@ function setupRoutes(gladys) {
       routerParams.push(externalIntegrationAuthMiddleware);
       routerParams.push(integrationHostJsonBodyMiddleware);
     }
+    if (routes[routeKey].webhookBody) {
+      routerParams.push(webhookBodyMiddleware);
+    }
     if (routes[routeKey].audioRawBody) {
       routerParams.push(audioRawBodyMiddleware);
     }
@@ -104,6 +111,9 @@ function setupRoutes(gladys) {
     if (routes[routeKey].largeJsonBody) {
       routerParams.push(largeJsonBodyMiddleware);
     }
+    if (routes[routeKey].documentJsonBody) {
+      routerParams.push(documentJsonBodyMiddleware);
+    }
     // add the controller at the end of the array
     routerParams.push(routes[routeKey].controller);
 
@@ -111,7 +121,6 @@ function setupRoutes(gladys) {
     router[method](path, ...routerParams);
   });
 
-  setupGateway(gladys, routes);
 
   return router;
 }

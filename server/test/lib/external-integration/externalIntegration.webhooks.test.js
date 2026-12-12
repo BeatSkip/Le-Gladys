@@ -3,22 +3,20 @@ const sinon = require('sinon').createSandbox();
 
 const { fake, assert } = sinon;
 
-const { EVENTS, WEBSOCKET_MESSAGE_TYPES } = require('../../../utils/constants');
+const { EVENTS, WEBSOCKET_MESSAGE_TYPES, SYSTEM_VARIABLE_NAMES } = require('../../../utils/constants');
 const { Error422 } = require('../../../utils/httpErrors');
-const getConfig = require('../../../utils/getConfig');
 const { buildSupervisor, seedExternalService, TEST_WEBHOOKS_MANIFEST } = require('./testUtils.test');
 const { OPEN_API_KEY_CONFIG_KEY, MAX_WEBHOOK_BODY_BYTES } = require('../../../lib/external-integration/constants');
 
-const { gladysGatewayServerUrl } = getConfig();
+const PUBLIC_URL = 'https://home.example.com';
 
 const seedWebhooksService = (overrides = {}) => seedExternalService({ manifest: TEST_WEBHOOKS_MANIFEST, ...overrides });
 
-describe('externalIntegration webhooks (Gladys Plus relay)', () => {
-  it('should register the gateway webhook listeners at construction', async () => {
+describe('externalIntegration webhooks', () => {
+  it('should refresh the webhook availability when the public URL changes', async () => {
     const { event } = buildSupervisor();
     const registeredEvents = event.on.getCalls().map((call) => call.args[0]);
-    expect(registeredEvents).to.include(EVENTS.GATEWAY.NEW_MESSAGE_EXTERNAL_INTEGRATION_WEBHOOK);
-    expect(registeredEvents).to.include(EVENTS.GATEWAY.LINK_STATUS_CHANGED);
+    expect(registeredEvents).to.include(EVENTS.SYSTEM.PUBLIC_URL_CHANGED);
   });
 
   describe('externalIntegration.getWebhooks', () => {
@@ -32,8 +30,8 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
     it('should return unavailable webhooks (null URLs) without the Open API key', async () => {
       const { externalIntegration, variable } = buildSupervisor();
       const service = await seedWebhooksService();
-      // Plus linked but no key pasted yet
-      await variable.setValue('GLADYS_GATEWAY_REFRESH_TOKEN', 'refresh-token');
+      // public URL set but no key pasted yet
+      await variable.setValue(SYSTEM_VARIABLE_NAMES.GLADYS_PUBLIC_URL, PUBLIC_URL);
       const result = await externalIntegration.getWebhooks(service);
       expect(result).to.deep.equal({
         available: false,
@@ -44,7 +42,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       });
     });
 
-    it('should return unavailable webhooks when Gladys Plus is not linked, even with a key', async () => {
+    it('should return unavailable webhooks without a public URL, even with a key', async () => {
       const { externalIntegration, variable } = buildSupervisor();
       const service = await seedWebhooksService();
       await variable.setValue(OPEN_API_KEY_CONFIG_KEY, JSON.stringify('my-open-api-key'), service.id);
@@ -53,10 +51,10 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       expect(result.webhooks[0].url).to.equal(null);
     });
 
-    it('should build the full webhook URLs when Plus is linked and the key is set', async () => {
+    it('should build the full webhook URLs when the public URL and the key are set', async () => {
       const { externalIntegration, variable } = buildSupervisor();
       const service = await seedWebhooksService();
-      await variable.setValue('GLADYS_GATEWAY_REFRESH_TOKEN', 'refresh-token');
+      await variable.setValue(SYSTEM_VARIABLE_NAMES.GLADYS_PUBLIC_URL, `${PUBLIC_URL}/`);
       await variable.setValue(OPEN_API_KEY_CONFIG_KEY, JSON.stringify('my-open-api-key'), service.id);
       const result = await externalIntegration.getWebhooks(service);
       expect(result).to.deep.equal({
@@ -65,25 +63,25 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
           {
             key: 'events',
             mode: 'fire_and_forget',
-            url: `${gladysGatewayServerUrl}/v1/api/external-integration/my-open-api-key/${service.selector}/events`,
+            url: `${PUBLIC_URL}/api/v1/webhook/my-open-api-key/${service.selector}/events`,
           },
           {
             key: 'callback',
             mode: 'sync',
-            url: `${gladysGatewayServerUrl}/v1/api/external-integration/my-open-api-key/${service.selector}/callback`,
+            url: `${PUBLIC_URL}/api/v1/webhook/my-open-api-key/${service.selector}/callback`,
           },
         ],
       });
     });
   });
 
-  describe('externalIntegration.handleGatewayWebhook', () => {
+  describe('externalIntegration.handleWebhook', () => {
     it('should answer a silent empty 200 for an unknown selector', async () => {
       const { externalIntegration } = buildSupervisor();
       externalIntegration.sendMessage = fake.returns(true);
       externalIntegration.sendCommand = fake.resolves({});
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook(
+      await externalIntegration.handleWebhook(
         { selector: 'ext-unknown', webhook_key: 'events', method: 'POST' },
         cb,
       );
@@ -96,7 +94,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const { externalIntegration } = buildSupervisor();
       externalIntegration.sendMessage = fake.returns(true);
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook(undefined, cb);
+      await externalIntegration.handleWebhook(undefined, cb);
       assert.calledOnceWithExactly(cb, { status: 200 });
       assert.notCalled(externalIntegration.sendMessage);
     });
@@ -106,7 +104,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const service = await seedWebhooksService();
       externalIntegration.sendMessage = fake.returns(true);
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook(
+      await externalIntegration.handleWebhook(
         { selector: service.selector, webhook_key: 'not_declared', method: 'POST' },
         cb,
       );
@@ -119,7 +117,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const service = await seedWebhooksService();
       externalIntegration.sendMessage = fake.returns(true);
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook(
+      await externalIntegration.handleWebhook(
         {
           selector: service.selector,
           webhook_key: 'events',
@@ -149,7 +147,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const service = await seedWebhooksService();
       externalIntegration.sendMessage = fake.returns(true);
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook({ selector: service.selector, webhook_key: 'events' }, cb);
+      await externalIntegration.handleWebhook({ selector: service.selector, webhook_key: 'events' }, cb);
       assert.calledOnceWithExactly(cb, { status: 200 });
       assert.calledOnce(externalIntegration.sendMessage);
     });
@@ -159,7 +157,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const service = await seedWebhooksService();
       externalIntegration.sendMessage = fake.returns(true);
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook(
+      await externalIntegration.handleWebhook(
         { selector: service.selector, webhook_key: 'events', body: 'a'.repeat(MAX_WEBHOOK_BODY_BYTES + 1) },
         cb,
       );
@@ -172,9 +170,9 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const service = await seedWebhooksService();
       externalIntegration.sendMessage = fake.returns(true);
       const cb = () => {
-        throw new Error('gateway went away');
+        throw new Error('caller went away');
       };
-      await externalIntegration.handleGatewayWebhook({ selector: service.selector, webhook_key: 'events' }, cb);
+      await externalIntegration.handleWebhook({ selector: service.selector, webhook_key: 'events' }, cb);
       assert.calledOnce(externalIntegration.sendMessage);
     });
 
@@ -185,7 +183,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
         data: { status: 200, content_type: 'text/plain', body: 'hub.challenge-value' },
       });
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook(
+      await externalIntegration.handleWebhook(
         {
           selector: service.selector,
           webhook_key: 'callback',
@@ -208,7 +206,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const service = await seedWebhooksService();
       externalIntegration.sendCommand = fake.resolves({});
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
+      await externalIntegration.handleWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
       assert.calledOnceWithExactly(cb, { status: 200 });
     });
 
@@ -216,15 +214,15 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const { externalIntegration } = buildSupervisor();
       const service = await seedWebhooksService();
       const cb = fake.returns(null);
-      // 5xx would let the integration make Gladys Plus look broken
+      // 5xx would let the integration make the webhook endpoint look broken
       externalIntegration.sendCommand = fake.resolves({ data: { status: 500 } });
-      await externalIntegration.handleGatewayWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
+      await externalIntegration.handleWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
       // non-string content type
       externalIntegration.sendCommand = fake.resolves({ data: { status: 200, content_type: 42 } });
-      await externalIntegration.handleGatewayWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
+      await externalIntegration.handleWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
       // oversized response body
       externalIntegration.sendCommand = fake.resolves({ data: { body: 'a'.repeat(64 * 1024 + 1) } });
-      await externalIntegration.handleGatewayWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
+      await externalIntegration.handleWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
       expect(cb.getCalls().map((call) => call.args[0])).to.deep.equal([
         { status: 200 },
         { status: 200 },
@@ -237,7 +235,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
       const service = await seedWebhooksService();
       externalIntegration.sendCommand = fake.rejects(new Error('EXTERNAL_INTEGRATION_NOT_CONNECTED'));
       const cb = fake.returns(null);
-      await externalIntegration.handleGatewayWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
+      await externalIntegration.handleWebhook({ selector: service.selector, webhook_key: 'callback' }, cb);
       assert.calledOnceWithExactly(cb, { status: 200 });
     });
   });
@@ -250,7 +248,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
         name: 'ext-dev-netatmo-demo',
         selector: 'ext-dev-netatmo-demo',
       });
-      await variable.setValue('GLADYS_GATEWAY_REFRESH_TOKEN', 'refresh-token');
+      await variable.setValue(SYSTEM_VARIABLE_NAMES.GLADYS_PUBLIC_URL, `${PUBLIC_URL}/`);
       await variable.setValue(OPEN_API_KEY_CONFIG_KEY, JSON.stringify('my-key'), webhooksService.id);
       externalIntegration.sendMessage = fake.returns(true);
       await externalIntegration.notifyWebhookAvailability();
@@ -267,7 +265,7 @@ describe('externalIntegration webhooks (Gladys Plus relay)', () => {
     it('should save the key from the front and push the new webhook URLs', async () => {
       const { externalIntegration, variable } = buildSupervisor();
       const service = await seedWebhooksService();
-      await variable.setValue('GLADYS_GATEWAY_REFRESH_TOKEN', 'refresh-token');
+      await variable.setValue(SYSTEM_VARIABLE_NAMES.GLADYS_PUBLIC_URL, `${PUBLIC_URL}/`);
       externalIntegration.sendMessage = fake.returns(true);
       const result = await externalIntegration.saveConfigFromFront(service.selector, {
         [OPEN_API_KEY_CONFIG_KEY]: 'my-open-api-key',

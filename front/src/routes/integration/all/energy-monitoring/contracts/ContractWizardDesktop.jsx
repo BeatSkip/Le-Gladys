@@ -204,6 +204,7 @@ class ContractWizardDesktop extends Component {
             </ol>
           </div>
         </div>
+        <div class="mt-3">{this.renderBillOcrBanner()}</div>
       </div>
     );
   }
@@ -266,12 +267,60 @@ class ContractWizardDesktop extends Component {
     );
   }
 
+  renderBillOcrBanner() {
+    const { mistralOcrAvailable, billOcrLoading, billOcrError, billOcrApplied } = this.props;
+    if (!mistralOcrAvailable) {
+      return null;
+    }
+    return (
+      <div class="alert alert-light border d-flex flex-wrap align-items-center justify-content-between mb-3">
+        <div class="mr-3">
+          <strong>
+            <i class="fe fe-file-text mr-1" />
+            <Text id="integration.energyMonitoring.contracts.billOcr.title" />
+          </strong>
+          <div class="small text-muted">
+            <Text id="integration.energyMonitoring.contracts.billOcr.description" />
+          </div>
+          {billOcrError && (
+            <div class="text-danger small mt-1">
+              <Text id={`integration.energyMonitoring.contracts.billOcr.error.${billOcrError}`} />
+            </div>
+          )}
+          {billOcrApplied && !billOcrError && (
+            <div class="text-success small mt-1">
+              <Text id="integration.energyMonitoring.contracts.billOcr.applied" />
+            </div>
+          )}
+        </div>
+        <label class={cx('btn btn-sm btn-outline-primary mb-0 mt-2 mt-sm-0', { disabled: billOcrLoading })}>
+          <i class={cx('fe mr-1', billOcrLoading ? 'fe-loader' : 'fe-upload')} />
+          <Text
+            id={
+              billOcrLoading
+                ? 'integration.energyMonitoring.contracts.billOcr.reading'
+                : 'integration.energyMonitoring.contracts.billOcr.button'
+            }
+          />
+          <input
+            type="file"
+            class="d-none"
+            accept=".pdf,image/*"
+            onChange={this.props.importFromBill}
+            disabled={billOcrLoading}
+          />
+        </label>
+      </div>
+    );
+  }
+
   renderParametersStep() {
     const { form, template, jsonMode, tariffJson, jsonError } = this.props;
     const dictionary = this.props.intl.dictionary.integration.energyMonitoring;
     const inputs = (template && template.inputs) || [];
     return (
       <div>
+        {this.renderBillOcrBanner()}
         {template && template.key !== MANUAL_TEMPLATE.key && (
           <p class="text-muted">
             <Text id="integration.energyMonitoring.contracts.selectedTemplate" />{' '}

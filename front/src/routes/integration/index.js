@@ -80,8 +80,8 @@ const getStoreOwner = storeSlug => (typeof storeSlug === 'string' ? storeSlug.sp
 
 // the view the list is computed for: a new one starts back on its first page
 // of cards, the same one recomputed keeps the cards already scrolled through
-const getCatalogViewKey = ({ category, searchKeyword, orderDir, origin, transports, gladysPlus, allCountries }) =>
-  JSON.stringify({ category, searchKeyword, orderDir, origin, transports, gladysPlus, allCountries });
+const getCatalogViewKey = ({ category, searchKeyword, orderDir, origin, transports, allCountries }) =>
+  JSON.stringify({ category, searchKeyword, orderDir, origin, transports, allCountries });
 
 // Breakdown of the live states of the installed community integrations
 // ({ RUNNING: 3, ERROR: 1 }), feeding the summary of the "Installed" view.
@@ -102,8 +102,8 @@ class Integration extends Component {
     super(props);
     // the filters are read back from the URL: landing here from a "back to
     // integrations" link or with the browser back button restores the view
-    const { searchKeyword, orderDir, origin, transports, gladysPlus, allCountries } = getCatalogFilters();
-    const filters = { category: props.category, searchKeyword, orderDir, origin, transports, gladysPlus, allCountries };
+    const { searchKeyword, orderDir, origin, transports, allCountries } = getCatalogFilters();
+    const filters = { category: props.category, searchKeyword, orderDir, origin, transports, allCountries };
     // coming back to the view the user left from a card: the same pages of
     // cards are rendered again, and the list is scrolled back to the same
     // place once the catalog has loaded (componentDidUpdate)
@@ -131,7 +131,6 @@ class Integration extends Component {
       orderDir,
       origin,
       transports,
-      gladysPlus,
       allCountries
     };
     this.getIntegrationsDebounced = debounce(this.getIntegrations, 300);
@@ -141,7 +140,7 @@ class Integration extends Component {
   // state: setState() only schedules a render, the new value is not readable
   // in the state right away
   updateURL(filters = {}) {
-    const { searchKeyword, orderDir, origin, transports, gladysPlus, allCountries } = { ...this.state, ...filters };
+    const { searchKeyword, orderDir, origin, transports, allCountries } = { ...this.state, ...filters };
     // a handler may also change the view (the search leaves the browse
     // category, "clear filters" goes back to the whole catalog)
     const category = filters.category !== undefined ? filters.category : this.props.category;
@@ -151,7 +150,6 @@ class Integration extends Component {
       orderDir,
       origin,
       transports,
-      gladysPlus,
       allCountries
     });
     // the list is only reloaded 300ms later (the search is debounced): without
@@ -507,7 +505,6 @@ class Integration extends Component {
               orderDir: this.state.orderDir,
               origin: this.state.origin,
               transports: this.state.transports,
-              gladysPlus: this.state.gladysPlus,
               allCountries: this.state.allCountries
             }),
         img: storeIntegration.cover_url || manifest.cover_image || null,
@@ -535,7 +532,6 @@ class Integration extends Component {
       orderDir = 'asc',
       origin = null,
       transports = [],
-      gladysPlus = false,
       allCountries = false,
       instanceCountry = null
     } = this.state;
@@ -678,9 +674,6 @@ class Integration extends Component {
     if (transports.length > 0) {
       selectedIntegrations = selectedIntegrations.filter(integration => transports.some(value => integration[value]));
     }
-    if (gladysPlus) {
-      selectedIntegrations = selectedIntegrations.filter(integration => integration.gladysPlus);
-    }
 
     // the size of an inventory (favorites, installed, to update) before the
     // search narrows it: the reference its count is compared to ("2 of 10")
@@ -742,7 +735,7 @@ class Integration extends Component {
 
     // the integration pages send the user back here: this runs on mount and on
     // every filter change, so the remembered view is always the current one
-    const filters = { category, searchKeyword, orderDir, origin, transports, gladysPlus, allCountries };
+    const filters = { category, searchKeyword, orderDir, origin, transports, allCountries };
     rememberCatalogUrl(getCatalogUrl(filters));
 
     // a new view (category, search, sort, facets) starts back on its first
@@ -762,7 +755,7 @@ class Integration extends Component {
       // anything that narrows the catalog below its size, and that one link
       // releases at once: a shelf, a facet, a search
       hasActiveFilters:
-        searching || (!!category && !isVirtualView) || origin !== null || transports.length > 0 || gladysPlus,
+        searching || (!!category && !isVirtualView) || origin !== null || transports.length > 0,
       hiddenByCountry,
       countryScopeApplicable,
       integrationCategories,
@@ -1005,8 +998,8 @@ class Integration extends Component {
   // the user on it, with its search and facets released
   clearFilters = async () => {
     const category = VIRTUAL_CATEGORIES.includes(this.props.category) ? this.props.category : null;
-    await this.setState({ searchKeyword: '', origin: null, transports: [], gladysPlus: false });
-    this.updateURL({ searchKeyword: '', origin: null, transports: [], gladysPlus: false, category });
+    await this.setState({ searchKeyword: '', origin: null, transports: [] });
+    this.updateURL({ searchKeyword: '', origin: null, transports: [], category });
     await this.getIntegrations();
   };
 
@@ -1037,13 +1030,6 @@ class Integration extends Component {
     const transports = current.includes(value) ? current.filter(t => t !== value) : [...current, value];
     await this.setState({ transports });
     this.updateURL({ transports });
-    await this.getIntegrations();
-  };
-
-  toggleGladysPlusFacet = async () => {
-    const gladysPlus = !this.state.gladysPlus;
-    await this.setState({ gladysPlus });
-    this.updateURL({ gladysPlus });
     await this.getIntegrations();
   };
 
@@ -1086,8 +1072,7 @@ class Integration extends Component {
       updateIntegration: this.updateIntegration,
       refreshStore: this.refreshStore,
       setOriginFacet: this.setOriginFacet,
-      setTransportFacet: this.setTransportFacet,
-      toggleGladysPlusFacet: this.toggleGladysPlusFacet
+      setTransportFacet: this.setTransportFacet
     };
 
     return <IntegrationPage {...combinedProps} />;

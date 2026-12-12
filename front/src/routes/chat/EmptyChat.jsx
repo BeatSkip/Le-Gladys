@@ -1,69 +1,58 @@
 import { Component } from 'preact';
 import { Text } from 'preact-i18n';
+import { Link } from 'preact-router/match';
 import { connect } from 'unistore/preact';
+import get from 'get-value';
 
-import GladysPlusUpsellCard from '../../components/gateway/GladysPlusUpsellCard';
+import { USER_ROLE } from '../../../../server/utils/constants';
 import style from './style.css';
 
-const CHAT_UPSELL_FEATURES = [
-  'gladysPlusUpsell.chat.feature1',
-  'gladysPlusUpsell.chat.feature2',
-  'gladysPlusUpsell.chat.feature3',
-  'gladysPlusUpsell.chat.feature4'
-];
+const AI_SETTINGS_URL = '/dashboard/integration/communication/openai';
 
 class EmptyChat extends Component {
   state = {
-    gladysPlusConfigured: null,
-    externalProviderActive: null
+    providerActive: null
   };
 
-  // with an external AI provider selected (capabilities/ai-type.md) the chat
-  // answers without Gladys Plus: the upsell only shows once the absence of
-  // a provider is confirmed (null = unknown)
+  // null = unknown: the setup card only shows once the absence of an AI
+  // provider is confirmed, a network error keeps the regular empty state
   fetchAiProvider = async () => {
     try {
       const response = await this.props.httpClient.get('/api/v1/ai_provider');
-      this.setState({ externalProviderActive: Boolean(response.selector) });
+      this.setState({ providerActive: Boolean(response.selector) });
     } catch (e) {
-      console.error(e);
-    }
-  };
-
-  fetchStatus = async () => {
-    try {
-      const gatewayStatus = await this.props.httpClient.get('/api/v1/gateway/status');
-      this.setState({
-        gladysPlusConfigured: gatewayStatus.configured === true
-      });
-    } catch (e) {
-      // A failed call doesn't mean the instance has no Gladys Plus: it can
-      // simply be a network error. Staying unknown keeps the regular empty
-      // state instead of upselling a subscription the instance may already have.
       console.error(e);
     }
   };
 
   componentDidMount() {
-    this.fetchStatus();
     this.fetchAiProvider();
   }
 
-  render({}, { gladysPlusConfigured, externalProviderActive }) {
-    // Without Gladys Plus nor an external AI provider the chat can't answer
-    // at all: instead of a dead end, show what the AI chat makes possible and
-    // how to unlock it.
-    if (gladysPlusConfigured === false && externalProviderActive === false) {
+  render({ user }, { providerActive }) {
+    // Without an AI provider the chat only understands simple commands:
+    // instead of a dead end, say how to give it a brain.
+    if (providerActive === false) {
+      const isAdmin = get(user, 'role') === USER_ROLE.ADMIN;
       return (
         <div class={style.emptyChatUpsellScroll}>
           <div class={style.emptyChatUpsell}>
-            <GladysPlusUpsellCard
-              icon="fe-message-circle"
-              utmCampaign="chat_empty_state"
-              titleKey="gladysPlusUpsell.chat.title"
-              descriptionKey="gladysPlusUpsell.chat.description"
-              featureKeys={CHAT_UPSELL_FEATURES}
-            />
+            <div class="card">
+              <div class="card-body text-center">
+                <i class="fe fe-message-circle h1 text-primary" />
+                <h3 class="mt-2">
+                  <Text id="chat.noAiProvider.title" />
+                </h3>
+                <p class="text-muted">
+                  <Text id={isAdmin ? 'chat.noAiProvider.descriptionAdmin' : 'chat.noAiProvider.descriptionUser'} />
+                </p>
+                {isAdmin && (
+                  <Link href={AI_SETTINGS_URL} class="btn btn-primary">
+                    <Text id="chat.noAiProvider.button" />
+                  </Link>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       );
@@ -80,4 +69,4 @@ class EmptyChat extends Component {
   }
 }
 
-export default connect('httpClient', {})(EmptyChat);
+export default connect('httpClient,user', {})(EmptyChat);

@@ -30,11 +30,6 @@ const gladys = {
   config: {
     tempFolder: process.env.TEMP_FOLDER || '/tmp/gladys',
   },
-  gateway: {
-    gladysGatewayClient: {
-      cameraCleanSession: fake.resolves(null),
-    },
-  },
   device: {
     camera: {
       setImage: fake.resolves(null),
@@ -95,7 +90,7 @@ describe('Camera.streaming', () => {
       },
     };
     rtspCameraManager = new RtspCameraManager(wrongGladys, childProcessMock, 'de051f90-f34a-4fd5-be2e-e502339ec9bc');
-    const promise = rtspCameraManager.startStreaming('my-camera', false, 1);
+    const promise = rtspCameraManager.startStreaming('my-camera', 1);
     await assert.isRejected(promise, NotFoundError);
     wrongGladys.device.getBySelector = fake.resolves({
       id: 'a6fb4cb8-ccc2-4234-a752-b25d1eb5ab6b',
@@ -107,7 +102,7 @@ describe('Camera.streaming', () => {
         },
       ],
     });
-    const promise2 = rtspCameraManager.startStreaming('my-camera', false, 1);
+    const promise2 = rtspCameraManager.startStreaming('my-camera', 1);
     await assert.isRejected(promise2, NotFoundError);
   });
   it('should not start streaming, camera is disabled', async () => {
@@ -140,14 +135,14 @@ describe('Camera.streaming', () => {
       childProcessMock,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    const promise = rtspCameraManager.startStreaming('my-camera', false, 1);
+    const promise = rtspCameraManager.startStreaming('my-camera', 1);
     await assert.isRejected(promise, 'CAMERA_IS_DISABLED');
     expect(rtspCameraManager.liveStreams.has('my-camera')).to.equal(false);
   });
   it('should not start streaming if the camera is disabled while starting', async () => {
     const spawn = fake.throws(new Error('ffmpeg should not have been spawned'));
     rtspCameraManager = new RtspCameraManager(gladys, { spawn }, 'de051f90-f34a-4fd5-be2e-e502339ec9bc');
-    const promise = rtspCameraManager.startStreaming('my-camera', false, 1);
+    const promise = rtspCameraManager.startStreaming('my-camera', 1);
     // The camera is disabled while the start is still in flight: rtsp-camera setValue calls
     // stopStreaming, which must cancel the pending start instead of racing it.
     await rtspCameraManager.stopStreaming('my-camera');
@@ -156,34 +151,22 @@ describe('Camera.streaming', () => {
     expect(rtspCameraManager.liveStreams.has('my-camera')).to.equal(false);
   });
   it('should use a different folder for each streaming attempt', async () => {
-    rtspCameraManager.onNewCameraFile = fake.resolves(null);
-    const firstStream = await rtspCameraManager.startStreaming('my-camera', false, 1);
+    const firstStream = await rtspCameraManager.startStreaming('my-camera', 1);
     // The camera is disabled then immediately re-enabled: both attempts happen within the same
     // second, so a folder named after the time only would be shared. Cleaning up the first
     // stream would then delete the files of the second one while ffmpeg is writing them.
     await rtspCameraManager.stopStreaming('my-camera');
-    const secondStream = await rtspCameraManager.startStreaming('my-camera', false, 1);
+    const secondStream = await rtspCameraManager.startStreaming('my-camera', 1);
     expect(secondStream.camera_folder).to.not.equal(firstStream.camera_folder);
     expect(fse.existsSync(path.join(gladys.config.tempFolder, secondStream.camera_folder))).to.equal(true);
     await rtspCameraManager.stopStreaming('my-camera');
   });
   it('should start, ping & stop streaming', async () => {
-    rtspCameraManager.onNewCameraFile = fake.resolves(null);
-    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', false, 1);
+    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', 1);
     expect(liveStreamingProcess).to.have.property('camera_folder');
     expect(liveStreamingProcess).to.have.property('encryption_key');
     await rtspCameraManager.liveActivePing('my-camera');
     await rtspCameraManager.stopStreaming('my-camera');
-    fakeAssert.called(rtspCameraManager.onNewCameraFile);
-  });
-  it('should start, ping & stop streaming (gateway on)', async () => {
-    rtspCameraManager.sendCameraFileToGatewayLimited = fake.resolves(null);
-    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', true, 1);
-    expect(liveStreamingProcess).to.have.property('camera_folder');
-    expect(liveStreamingProcess).to.have.property('encryption_key');
-    await rtspCameraManager.liveActivePing('my-camera');
-    await rtspCameraManager.stopStreaming('my-camera');
-    fakeAssert.called(rtspCameraManager.sendCameraFileToGatewayLimited);
   });
   it('should star with 90 rotation & stop streaming', async () => {
     const gladysDeviceWithRotation = {
@@ -212,13 +195,11 @@ describe('Camera.streaming', () => {
       childProcessMock,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    rtspCameraManager.onNewCameraFile = fake.resolves(null);
-    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', false, 1);
+    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', 1);
     expect(liveStreamingProcess).to.have.property('camera_folder');
     expect(liveStreamingProcess).to.have.property('encryption_key');
     await rtspCameraManager.liveActivePing('my-camera');
     await rtspCameraManager.stopStreaming('my-camera');
-    fakeAssert.called(rtspCameraManager.onNewCameraFile);
   });
   it('should star with 180 rotation & stop streaming', async () => {
     const gladysDeviceWithRotation = {
@@ -247,13 +228,11 @@ describe('Camera.streaming', () => {
       childProcessMock,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    rtspCameraManager.onNewCameraFile = fake.resolves(null);
-    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', false, 1);
+    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', 1);
     expect(liveStreamingProcess).to.have.property('camera_folder');
     expect(liveStreamingProcess).to.have.property('encryption_key');
     await rtspCameraManager.liveActivePing('my-camera');
     await rtspCameraManager.stopStreaming('my-camera');
-    fakeAssert.called(rtspCameraManager.onNewCameraFile);
   });
   it('should star with 270 rotation & stop streaming', async () => {
     const gladysDeviceWithRotation = {
@@ -282,13 +261,11 @@ describe('Camera.streaming', () => {
       childProcessMock,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    rtspCameraManager.onNewCameraFile = fake.resolves(null);
-    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', false, 1);
+    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', 1);
     expect(liveStreamingProcess).to.have.property('camera_folder');
     expect(liveStreamingProcess).to.have.property('encryption_key');
     await rtspCameraManager.liveActivePing('my-camera');
     await rtspCameraManager.stopStreaming('my-camera');
-    fakeAssert.called(rtspCameraManager.onNewCameraFile);
   });
   it('should star with not rotation params & stop streaming after', async () => {
     const gladysDeviceWithRotation = {
@@ -313,13 +290,11 @@ describe('Camera.streaming', () => {
       childProcessMock,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    rtspCameraManager.onNewCameraFile = fake.resolves(null);
-    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', false, 1);
+    const liveStreamingProcess = await rtspCameraManager.startStreaming('my-camera', 1);
     expect(liveStreamingProcess).to.have.property('camera_folder');
     expect(liveStreamingProcess).to.have.property('encryption_key');
     await rtspCameraManager.liveActivePing('my-camera');
     await rtspCameraManager.stopStreaming('my-camera');
-    fakeAssert.called(rtspCameraManager.onNewCameraFile);
   });
   it('should start an HLS camera at the live edge (live_start_index)', async () => {
     const spawnedArgs = [];
@@ -361,8 +336,7 @@ describe('Camera.streaming', () => {
       childProcessMockRecordingArgs,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    rtspCameraManager.onNewCameraFile = fake.resolves(null);
-    await rtspCameraManager.startStreaming('my-camera', false, 1);
+    await rtspCameraManager.startStreaming('my-camera', 1);
     await rtspCameraManager.stopStreaming('my-camera');
     const args = spawnedArgs[0];
     // Input options placed before '-i'
@@ -383,8 +357,7 @@ describe('Camera.streaming', () => {
       childProcessMockRecordingArgs,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    rtspCameraManager.onNewCameraFile = fake.resolves(null);
-    await rtspCameraManager.startStreaming('my-camera', false, 1);
+    await rtspCameraManager.startStreaming('my-camera', 1);
     await rtspCameraManager.stopStreaming('my-camera');
     const args = spawnedArgs[0];
     expect(args).to.not.include('-live_start_index');
@@ -395,7 +368,7 @@ describe('Camera.streaming', () => {
     await assert.isRejected(promise, NotFoundError);
   });
   it('should start, ping, verify for last ping and stop streaming', async () => {
-    await rtspCameraManager.startStreaming('my-camera', false, 1);
+    await rtspCameraManager.startStreaming('my-camera', 1);
     await rtspCameraManager.liveActivePing('my-camera');
     const liveStream = rtspCameraManager.liveStreams.get('my-camera');
     rtspCameraManager.liveStreams.set('my-camera', { ...liveStream, lastPing: Date.now() - 120 * 1000 });
@@ -404,9 +377,9 @@ describe('Camera.streaming', () => {
   });
   it('should start streaming if not started', async () => {
     const [liveStreamingProcess1, liveStreamingProcess2, liveStreamingProcess3] = await Promise.all([
-      rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1),
-      rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1),
-      rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1),
+      rtspCameraManager.startStreamingIfNotStarted('my-camera', 1),
+      rtspCameraManager.startStreamingIfNotStarted('my-camera', 1),
+      rtspCameraManager.startStreamingIfNotStarted('my-camera', 1),
     ]);
     expect(liveStreamingProcess1).to.have.property('camera_folder');
     expect(liveStreamingProcess1).to.have.property('encryption_key');
@@ -420,9 +393,9 @@ describe('Camera.streaming', () => {
     // @ts-ignore
     rtspCameraManager.startStreaming = fake.resolves({});
     await Promise.all([
-      rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1),
-      rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1),
-      rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1),
+      rtspCameraManager.startStreamingIfNotStarted('my-camera', 1),
+      rtspCameraManager.startStreamingIfNotStarted('my-camera', 1),
+      rtspCameraManager.startStreamingIfNotStarted('my-camera', 1),
     ]);
     // @ts-ignore
     fakeAssert.calledOnce(rtspCameraManager.startStreaming);
@@ -431,29 +404,9 @@ describe('Camera.streaming', () => {
     rtspCameraManager = new RtspCameraManager(gladys, childProcessMock, 'de051f90-f34a-4fd5-be2e-e502339ec9bc');
     // @ts-ignore
     rtspCameraManager.startStreaming = fake.rejects(new Error('test'));
-    const promise = rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1);
+    const promise = rtspCameraManager.startStreamingIfNotStarted('my-camera', 1);
     await assert.isRejected(promise, 'test');
     expect(rtspCameraManager.liveStreamsStarting.size).to.equal(0);
-  });
-  it('should start streaming locally, then convert local stream to online stream during init', async () => {
-    rtspCameraManager = new RtspCameraManager(gladys, childProcessMock, 'de051f90-f34a-4fd5-be2e-e502339ec9bc');
-    // @ts-ignore
-    rtspCameraManager.convertLocalStreamToGateway = fake.resolves(null);
-    const promise = rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1);
-    const promiseGateway = rtspCameraManager.startStreamingIfNotStarted('my-camera', true, 1);
-    await Promise.all([promise, promiseGateway]);
-    // @ts-ignore
-    fakeAssert.calledOnce(rtspCameraManager.convertLocalStreamToGateway);
-  });
-  it('should start streaming locally, then convert local stream to online stream after stream started', async () => {
-    rtspCameraManager = new RtspCameraManager(gladys, childProcessMock, 'de051f90-f34a-4fd5-be2e-e502339ec9bc');
-    // @ts-ignore
-    rtspCameraManager.convertLocalStreamToGateway = fake.resolves(null);
-    await rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1);
-    await rtspCameraManager.startStreamingIfNotStarted('my-camera', true, 1);
-    // @ts-ignore
-    fakeAssert.calledOnce(rtspCameraManager.convertLocalStreamToGateway);
-    await rtspCameraManager.stopStreaming('my-camera');
   });
   it('should start streaming and should crash immediately', async () => {
     const childProcessMockWithCrash = {
@@ -481,7 +434,7 @@ describe('Camera.streaming', () => {
       childProcessMockWithCrash,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    const promise = rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1);
+    const promise = rtspCameraManager.startStreamingIfNotStarted('my-camera', 1);
     await assert.isRejected(promise, 'Child process exited with code 100');
     expect(rtspCameraManager.liveStreams.size).to.equal(0);
   });
@@ -508,7 +461,7 @@ describe('Camera.streaming', () => {
       childProcessMockWithCrash,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    const promise = rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1);
+    const promise = rtspCameraManager.startStreamingIfNotStarted('my-camera', 1);
     const error = await assert.isRejected(promise);
     expect(error.message).to.equal('Child process exited with code 1');
     fakeAssert.calledOnceWithExactly(
@@ -559,7 +512,7 @@ describe('Camera.streaming', () => {
       childProcessMockWithCrash,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    const error = await assert.isRejected(rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1));
+    const error = await assert.isRejected(rtspCameraManager.startStreamingIfNotStarted('my-camera', 1));
     expect(error.message).to.equal('Child process exited with code 1');
     fakeAssert.calledOnceWithExactly(
       warn,
@@ -567,7 +520,7 @@ describe('Camera.streaming', () => {
     );
     fakeAssert.calledWithExactly(debug, 'stderr: [rtsp @ 0x55] CAMERA_URL: Connection refused');
     debug.getCalls().forEach((call) => expect(String(call.args[0])).to.not.include('s3cr'));
-    const secondError = await assert.isRejected(rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1));
+    const secondError = await assert.isRejected(rtspCameraManager.startStreamingIfNotStarted('my-camera', 1));
     expect(secondError.message).to.equal('Child process exited with code 1');
     expect(warn.secondCall.args).to.deep.equal(['Camera my-camera: ffmpeg live stream failed with code 1']);
   });
@@ -604,7 +557,7 @@ describe('Camera.streaming', () => {
         childProcessMockRecordingArgs,
         'de051f90-f34a-4fd5-be2e-e502339ec9bc',
       );
-      await rtspCameraManager.startStreaming('my-camera', false, 1);
+      await rtspCameraManager.startStreaming('my-camera', 1);
       await rtspCameraManager.stopStreaming('my-camera');
       const args = spawnedArgs[0];
       expect(args[args.indexOf('-vf') + 1]).to.equal(expectedFilter);
@@ -641,17 +594,12 @@ describe('Camera.streaming', () => {
       childProcessMockWithCrash,
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
-    await rtspCameraManager.startStreamingIfNotStarted('my-camera', false, 1);
+    await rtspCameraManager.startStreamingIfNotStarted('my-camera', 1);
   });
-  it('should stop streaming, but kill + clean is not working', async () => {
+  it('should stop streaming, even when kill is not working', async () => {
     const gladysWithFailClean = {
       config: {
         tempFolder: process.env.TEMP_FOLDER || '/tmp/gladys',
-      },
-      gateway: {
-        gladysGatewayClient: {
-          cameraCleanSession: fake.rejects('CANNOT CLEAN'),
-        },
       },
       device: {
         camera: {
@@ -666,7 +614,6 @@ describe('Camera.streaming', () => {
       'de051f90-f34a-4fd5-be2e-e502339ec9bc',
     );
     rtspCameraManager.liveStreams.set('my-camera', {
-      isGladysGateway: true,
       liveStreamingProcess: {
         kill: fake.throws('CANNOT KILL!'),
       },

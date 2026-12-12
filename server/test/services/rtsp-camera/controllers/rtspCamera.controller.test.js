@@ -65,7 +65,6 @@ describe('camera controller test', () => {
         camera_selector: 'my-camera',
       },
       body: {
-        is_gladys_gateway: false,
         segment_duration: 4,
       },
     };
@@ -73,7 +72,7 @@ describe('camera controller test', () => {
       req,
       res,
     );
-    assert.calledWith(rtspCameraService.startStreamingIfNotStarted, 'my-camera', false, 4);
+    assert.calledWith(rtspCameraService.startStreamingIfNotStarted, 'my-camera', 4);
   });
   it('should stop streaming', async () => {
     const rtspCameraController = RtspCameraController(gladys, rtspCameraService);

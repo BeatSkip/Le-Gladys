@@ -39,7 +39,7 @@ async function saveConfigFromFront(selector, config) {
       valuesToSave[key] = config[key];
       return;
     }
-    // the Gladys Plus Open API key feeding the webhook relay is a reserved
+    // the Open API key protecting the inbound webhooks is a reserved
     // secret outside the schema too, only meaningful when the manifest
     // declares webhooks (user-pasted; writable from the front only)
     if (key === OPEN_API_KEY_CONFIG_KEY && hasWebhooks(service.manifest)) {

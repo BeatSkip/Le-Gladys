@@ -4,7 +4,7 @@ import { getLocalizedText } from '../utils';
 
 // The webhooks field of the manifest is shown on the install screen like
 // the other requests: the user approves that the integration will be able
-// to receive events from the Internet through the Gladys Plus relay.
+// to receive events from the Internet through the public URL of the instance.
 const WebhooksSummary = ({ webhooks, language }) => {
   if (!webhooks || webhooks.length === 0) {
     return null;

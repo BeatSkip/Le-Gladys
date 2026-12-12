@@ -23,7 +23,7 @@ export function unlockSpeechTtsPlayback(audio) {
 /**
  * @description Play a remote TTS URL on a previously unlocked audio element.
  * @param {HTMLAudioElement} audio - Audio element unlocked during mic button click.
- * @param {string} ttsUrl - URL returned by /api/v1/gateway/voice.
+ * @param {string} ttsUrl - URL returned by /api/v1/voice.
  * @param {() => void} onEnded - Called when playback finishes.
  * @returns {Promise<void>}
  */

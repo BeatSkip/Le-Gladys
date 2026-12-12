@@ -17,7 +17,7 @@ const {
   VoiceUnavailableError,
   VOICE_UNAVAILABLE_REASONS,
 } = require('../../utils/coreErrors');
-const { Error402, Error403, Error429 } = require('../../utils/httpErrors');
+const { Error429 } = require('../../utils/httpErrors');
 const { compare } = require('../../utils/compare');
 const { parseJsonIfJson } = require('../../utils/json');
 const { isInTimeRanges, resolveTriggerTimeRanges } = require('../../utils/timeRanges');
@@ -26,7 +26,6 @@ const { isInTimeRanges, resolveTriggerTimeRanges } = require('../../utils/timeRa
 // fired: past it, the condition computes the state from the ranges again.
 const TIME_RANGE_TRUST_MS = 60 * 1000;
 const logger = require('../../utils/logger');
-const { GLADYS_PLUS_PROVIDER } = require('../tts/constants');
 const { MAX_TTS_TEXT_LENGTH } = require('../external-integration/constants');
 const executeActionsFactory = require('./scene.executeActions');
 const { evaluate } = require('./scene.formula');
@@ -165,22 +164,16 @@ async function speakOnDevice(self, action, device, deviceFeature) {
     ({ url } = await self.tts.getSpeechUrl({ text: value, language: author ? author.language : null }));
   } catch (e) {
     logger.warn(e);
-    // Gladys Plus being the voice without a subscription (402, 403, or no Gladys Plus account
-    // linked at all: the voice of a fresh instance) or with its quota reached (429) is not a
-    // broken voice: the user is told what to do. The same codes thrown by a voice integration
-    // mean nothing to them (docs/specs/external-integrations/capabilities/tts-type.md).
-    if ((await self.tts.getActiveProvider()) === GLADYS_PLUS_PROVIDER) {
-      const { QUOTA_REACHED, SUBSCRIPTION_REQUIRED } = VOICE_UNAVAILABLE_REASONS;
-      if (e instanceof Error429) {
-        throw new VoiceUnavailableError('Gladys Plus refused to turn the text into speech', QUOTA_REACHED);
-      }
-      if (e instanceof Error402 || e instanceof Error403 || !(await self.gateway.getStatus()).configured) {
-        throw new VoiceUnavailableError('Gladys Plus refused to turn the text into speech', SUBSCRIPTION_REQUIRED);
-      }
+    // no voice configured, or a voice provider refusing more requests, is not
+    // a broken device: the user is told what to do
+    if (e instanceof NotFoundError && e.message === 'NO_TTS_PROVIDER') {
+      throw new VoiceUnavailableError('No voice is configured', VOICE_UNAVAILABLE_REASONS.NOT_CONFIGURED);
+    }
+    if (e instanceof Error429) {
+      throw new VoiceUnavailableError('The voice provider is rate limited', VOICE_UNAVAILABLE_REASONS.QUOTA_REACHED);
     }
   }
-  // Not a failure of the device: the user is told that the voice is the problem. Gladys Plus
-  // can also answer without a URL.
+  // Not a failure of the device: the user is told that the voice is the problem.
   if (!url) {
     throw new VoiceUnavailableError('The text could not be turned into speech');
   }
@@ -489,7 +482,7 @@ const actionsFunc = {
       // Read by message.reply, never sent to the chat API.
       service: action.service || null,
     };
-    const result = await self.gateway.forwardMessageToAiChat({
+    const result = await self.ai.forwardMessageToAiChat({
       message,
       image,
       context: {},
@@ -939,7 +932,11 @@ const actionsFunc = {
   },
   [ACTIONS.ECOWATT.CONDITION]: async (self, action) => {
     try {
-      const data = await self.gateway.getEcowattSignals();
+      const ecowatt = self.service.getService('ecowatt');
+      if (!ecowatt) {
+        throw new AbortScene('Ecowatt: integration not available');
+      }
+      const data = await ecowatt.getRawSignals();
       const todayDate = dayjs.tz(dayjs(), self.timezone).format('YYYY-MM-DD');
       const todayHour = dayjs.tz(dayjs(), self.timezone).hour();
       const todayLiveData = data.signals.find((day) => {
@@ -1140,8 +1137,8 @@ const actionsFunc = {
       volume = Math.min(100, Math.max(0, Math.round(volume)));
     }
 
-    // Get the TTS URL from the active provider (Gladys Plus by default, or
-    // any TTS provider integration — see gladys.tts)
+    // Get the TTS URL from the active provider (Mistral AI, or any TTS
+    // provider integration — see gladys.tts)
     const { url } = await self.tts.getSpeechUrl({ text: messageWithVariables });
     // Play TTS Notification on device
     await self.device.setValue(device, deviceFeature, url, { volume });

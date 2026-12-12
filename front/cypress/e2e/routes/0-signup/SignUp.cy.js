@@ -7,7 +7,7 @@ describe('Sign-up', () => {
     cy.location('pathname').should('eq', '/signup');
 
     // Check two buttons available
-    cy.contains('signup.welcome.buttonCreateAccountGladysGateway').should('not.be.disabled');
+    cy.contains('signup.welcome.buttonRestoreBackup').should('not.be.disabled');
     cy.contains('signup.welcome.buttonCreateAccountWithEmail').should('not.be.disabled');
   });
 

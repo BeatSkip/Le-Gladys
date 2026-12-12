@@ -1,0 +1,26 @@
+#cloud-config
+# cloud-init seed for a Gladys VM: works with any cloud image of Ubuntu
+# 24.04 / Debian 12 (Proxmox, libvirt/virt-install, Multipass, VMware...).
+# make-seed-iso.sh fills the placeholders and packs it as a cidata ISO.
+hostname: gladys
+timezone: __TIMEZONE__
+users:
+  - name: gladys
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: __LOCK_PASSWORD__
+    passwd: __PASSWORD_HASH__
+    ssh_authorized_keys:
+      - __SSH_KEY__
+ssh_pwauth: __SSH_PWAUTH__
+package_update: true
+packages:
+  - git
+  - curl
+  - qemu-guest-agent
+runcmd:
+  - systemctl enable --now qemu-guest-agent || true
+  - git clone --depth 1 --branch __REF__ __REPO__ /opt/gladys/src
+  - bash /opt/gladys/src/deploy/vm/install.sh --src /opt/gladys/src --repo __REPO__ --ref __REF__ --tz __TIMEZONE__ > /var/log/gladys-install.log 2>&1
+final_message: 'Gladys install finished after $UPTIME s, see /var/log/gladys-install.log'

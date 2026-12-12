@@ -5,7 +5,7 @@ import get from 'get-value';
 
 import formatBytes from '../../../utils/formatBytes';
 
-// Per-request chunk size (bytes). Stays well below Gladys Plus per-request size limit.
+// Per-request chunk size (bytes): keeps each request small behind a reverse proxy.
 const CHUNK_SIZE = 256 * 1024;
 
 const base64ToUint8Array = base64 => {

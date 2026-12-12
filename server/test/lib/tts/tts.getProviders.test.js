@@ -1,12 +1,11 @@
 const { expect } = require('chai');
 
 const { buildTts, registerFakeTtsProvider } = require('./testUtils.test');
-const { GLADYS_PLUS_PROVIDER } = require('../../../lib/tts/constants');
 
 describe('tts.getProviders', () => {
-  it('should always list the built-in Gladys Plus provider', () => {
+  it('should list no provider when no service exposes tts.synthesize', () => {
     const { tts } = buildTts();
-    expect(tts.getProviders()).to.deep.equal([{ provider: GLADYS_PLUS_PROVIDER }]);
+    expect(tts.getProviders()).to.deep.equal([]);
   });
 
   it('should list every service exposing tts.synthesize, and only those', () => {
@@ -16,6 +15,6 @@ describe('tts.getProviders', () => {
     stateManager.setState('service', 'philips-hue', { device: {} });
     // a service exposing a non-callable tts.synthesize is not a provider
     stateManager.setState('service', 'broken-service', { tts: { synthesize: 'not-a-function' } });
-    expect(tts.getProviders()).to.deep.equal([{ provider: GLADYS_PLUS_PROVIDER }, { provider: 'ext-piper-tts' }]);
+    expect(tts.getProviders()).to.deep.equal([{ provider: 'ext-piper-tts' }]);
   });
 });

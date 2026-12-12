@@ -21,7 +21,6 @@ module.exports = {
       max: 5,
     },
     backupsFolder: developmentDataPaths.backupsFolder,
-    gladysGatewayServerUrl: process.env.GLADYS_GATEWAY_SERVER_URL || 'https://api.gladysgateway.com',
     dockerImage: 'gladysassistant/gladys-4-playground',
     tempFolder: process.env.TEMP_FOLDER || '/tmp/gladys',
   },
@@ -44,7 +43,6 @@ module.exports = {
     // (see test/setup-env.js): the backup/restore and upgrade tests write real
     // files there and would otherwise delete each other's across workers.
     backupsFolder: process.env.BACKUP_FOLDER || './gladys-backups',
-    gladysGatewayServerUrl: process.env.GLADYS_GATEWAY_SERVER_URL || 'https://api.gladysgateway.com',
     dockerImage: 'gladysassistant/gladys-4-playground',
     tempFolder: process.env.TEMP_FOLDER || '/tmp/gladys',
   },
@@ -64,7 +62,6 @@ module.exports = {
       max: 5,
     },
     backupsFolder: process.env.BACKUP_FOLDER || '/var/lib/gladysassistant/backups',
-    gladysGatewayServerUrl: process.env.GLADYS_GATEWAY_SERVER_URL || 'https://api.gladysgateway.com',
     dockerImage: 'gladysassistant/gladys',
     tempFolder: '/tmp/gladysassistant',
   },

@@ -5,6 +5,8 @@ const { fake } = sinon;
 const EventEmitter = require('events');
 const Location = require('../../../lib/location');
 const User = require('../../../lib/user');
+const Variable = require('../../../lib/variable');
+const { OWNTRACKS_TOKEN_HASH_VARIABLE } = require('../../../lib/location/location.handleOwntracksLocation');
 
 const event = new EventEmitter();
 
@@ -84,53 +86,45 @@ describe('location.getLast', () => {
   });
 });
 
-describe('location.handleNewGatewayOwntracksLocation', () => {
-  it('should create location', async () => {
-    const location = new Location(
-      {
-        getById: fake.resolves({
-          selector: 'john',
-        }),
-      },
-      event,
-    );
-    const data = {
-      user_id: '0cd30aef-9c4e-4a23-88e3-3547971296e5',
-      latitude: 42,
-      longitude: 42,
-      altitude: 10,
-    };
-    const oneLocation = await location.handleNewGatewayOwntracksLocation(data);
-    expect(oneLocation).to.have.property('latitude');
-    expect(oneLocation).to.have.property('longitude');
-    expect(oneLocation).to.have.property('user_id', '0cd30aef-9c4e-4a23-88e3-3547971296e5');
+describe('location OwnTracks', () => {
+  const userId = '0cd30aef-9c4e-4a23-88e3-3547971296e5';
+  const variable = new Variable(event);
+  const location = new Location({ getById: fake.resolves({ id: userId, selector: 'john' }) }, event, variable);
+
+  it('should create a location from an OwnTracks message with a valid token', async () => {
+    const token = await location.generateOwntracksToken({ id: userId });
+    const oneLocation = await location.handleOwntracksLocation(token, {
+      _type: 'location',
+      lat: 42,
+      lon: 43,
+      acc: 5,
+      alt: 10,
+    });
+    expect(oneLocation).to.include({ latitude: 42, longitude: 43, user_id: userId });
   });
-  it('should return user not found', async () => {
-    const location = new Location(
-      {
-        getById: fake.rejects(null),
-      },
-      event,
-    );
-    const data = {
-      user_id: 'not-found',
-      latitude: 42,
-      longitude: 42,
-      altitude: 10,
-    };
-    const promise = location.handleNewGatewayOwntracksLocation(data);
-    return assert.isRejected(promise);
+
+  it('should store the hash of the token, never the token', async () => {
+    const token = await location.generateOwntracksToken({ id: userId });
+    const stored = await variable.getValue(OWNTRACKS_TOKEN_HASH_VARIABLE, null, userId);
+    expect(stored).to.not.equal(token);
+    expect(stored).to.have.lengthOf(64);
   });
-  it('should return bad parameters error', async () => {
-    const location = new Location(
-      {
-        getById: fake.resolves({
-          selector: 'john',
-        }),
-      },
-      event,
-    );
-    const promise = location.handleNewGatewayOwntracksLocation(null);
-    return assert.isRejected(promise);
+
+  it('should invalidate the previous token when a new one is generated', async () => {
+    const oldToken = await location.generateOwntracksToken({ id: userId });
+    await location.generateOwntracksToken({ id: userId });
+    const result = await location.handleOwntracksLocation(oldToken, { _type: 'location', lat: 1, lon: 1 });
+    expect(result).to.equal(null);
+  });
+
+  it('should ignore an unknown token', async () => {
+    const result = await location.handleOwntracksLocation('unknown', { _type: 'location', lat: 1, lon: 1 });
+    expect(result).to.equal(null);
+  });
+
+  it('should ignore messages that are not locations', async () => {
+    const token = await location.generateOwntracksToken({ id: userId });
+    const result = await location.handleOwntracksLocation(token, { _type: 'transition', event: 'enter' });
+    expect(result).to.equal(null);
   });
 });

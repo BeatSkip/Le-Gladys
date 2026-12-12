@@ -138,8 +138,8 @@
       "notConfigured": "The command was not sent to “{{name}}”: its integration is not configured or not connected.",
       "refused": "The command sent to “{{name}}” was refused.",
       "voiceUnavailable": "“{{name}}” could not make the announcement: the voice of Gladys is not available.",
-      "voiceSubscriptionRequired": "“{{name}}” could not make the announcement: the voice of Gladys Plus needs a subscription. You can choose another voice in the Artificial Intelligence integration.",
-      "voiceQuotaReached": "“{{name}}” could not make the announcement: the voice of Gladys Plus has reached its quota. Try again later.",
+      "voiceNotConfigured": "“{{name}}” could not make the announcement: no voice provider is configured. Choose one in the AI settings.",
+      "voiceQuotaReached": "“{{name}}” could not make the announcement: the voice provider has reached its quota. Try again later.",
       "textKept": "Your text is waiting in “Announce…”.",
       "notFound": "The command was not sent: this device, or its integration, no longer exists in Gladys.",
       "gladysUnreachable": "Gladys could not be reached: the command may not have been sent.",
@@ -231,7 +231,6 @@
     "houseStep": "Configure house",
     "success": "Success!",
     "cardTitle": "Login to your account",
-    "loginWithGladysGatewayButton": "Login with Gladys Gateway",
     "emailLabel": "Email Address",
     "emailPlaceholder": "Enter your email",
     "passwordLabel": "Password",
@@ -263,7 +262,7 @@
   "signup": {
     "mobile": {
       "welcomeLead": "Gladys is a privacy-first assistant for your home. Setting it up takes about two minutes.",
-      "restoreHint": "Already a Gladys Plus user? Bring a previous installation back.",
+      "restoreHint": "Already have a backup of a previous installation? Bring it back.",
       "distanceKilometers": "Kilometers",
       "distanceMiles": "Miles",
       "historyHelp": "How long Gladys keeps the values of your sensors. You can change it later in the settings.",
@@ -272,8 +271,7 @@
       "savePreferencesError": "Your preferences could not be saved. Check your connection and try again.",
       "restoreTitle": "Restore a backup",
       "restoreConfirmTitle": "Restore this backup?",
-      "restoreConfirmText": "Gladys will restart with the data of this backup. This can take a few minutes.",
-      "backupKeyHelp": "The key you were given when Gladys Plus was set up on your previous installation."
+      "restoreConfirmText": "Gladys will restart with the data of this backup. This can take a few minutes."
     },
     "welcome": {
       "title": "Welcome to Gladys!",
@@ -281,9 +279,8 @@
       "introTimeToCreateAccount": "It's time to create a local account for your Gladys setup.",
       "introDontWorryLocal": "Don't worry: Gladys is fully self-hosted, and all the information you'll enter is only saved in the local database of Gladys.",
       "introInCaseOfIssues": "In case you have issues installing Gladys, check out our <a  href=\"https://gladysassistant.com/docs\" target=\"_blank\" rel=\"noopener noreferrer\">documentation</a> or ask a question on <a href=\"https://community.gladysassistant.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Gladys community</a>.",
-      "introReadMoreGladysGateway": "Read more about <a href=\"https://gladysassistant.com/plus\" target=\"_blank\" rel=\"noopener noreferrer\">Gladys Plus.</a>",
-      "buttonCreateAccountGladysGateway": "Gladys Plus backup restore",
-      "buttonCreateAccountWithEmail": "Create local account"
+      "buttonCreateAccountWithEmail": "Create local account",
+      "buttonRestoreBackup": "Restore a backup"
     },
     "createLocalAccount": {
       "title": "Create your local Gladys account",
@@ -327,35 +324,6 @@
       "emailAlreadyExistError": "A user with this email already exists.",
       "selectorAlreadyExistError": "A user with this first name already exists.",
       "createAccountButton": "Create Account"
-    },
-    "restoreBackupSetBackupKey": {
-      "title": "Enter your backup key",
-      "description": "As Gladys Plus backups are end-to-end encrypted, we need you to enter your backup key. Your local instance can only decrypt the backup with this backup key.",
-      "backupKeyLabel": "Backup key",
-      "backupKeyPlaceholder": "Enter your backup key",
-      "cancelButton": "Cancel",
-      "saveButton": "Save backup key",
-      "error": "Unable to save the backup key. Please check that your instance is connected to the internet and try again."
-    },
-    "restoreBackupInProgress": {
-      "title": "Restore in progress...",
-      "description": "At the end of the restore process, Gladys will restart automatically.",
-      "errored": "Backup restore failed, maybe the restore key is not valid",
-      "erroredHelp": "If you can't restore your backup, you can create a local account now, connect Gladys Plus later in the settings, and restore your backup at that moment.",
-      "updateRestoreKeyButton": "Update restore key",
-      "createLocalAccountButton": "Create a local account"
-    },
-    "gatewayBackup": {
-      "title": "Choose a backup",
-      "description": "Choose the backup you want to restore in this list.",
-      "changeKeyButton": "Change backup key",
-      "refreshButton": "Refresh",
-      "noBackupsFound": "No backups were found on this Gladys Plus account.",
-      "error": "Unable to retrieve your backups. Please check that your instance is connected to the internet and try again."
-    },
-    "restoreLocalAccountAlternative": {
-      "text": "You can also create a local account now, connect Gladys Plus later in the settings, and restore your backup at that moment.",
-      "linkText": "Create a local account"
     },
     "preferences": {
       "title": "Your preferences",
@@ -427,6 +395,10 @@
       "openSourceText": "Gladys is 100% <a href=\"https://github.com/GladysAssistant/Gladys\" target=\"_blank\" rel=\"noopener noreferrer\">open-source</a> and open to development: build your own integrations, share your ideas, join the <a href=\"https://community.gladysassistant.com\" target=\"_blank\" rel=\"noopener noreferrer\">community</a>.",
       "closing": "We can't wait to see what you'll build with Gladys!",
       "goToDashboardButton": "Go to the Dashboard"
+    },
+    "restore": {
+      "title": "Restore a backup",
+      "description": "Moving a Gladys to this machine: upload an archive downloaded from the backups page of the other instance, then sign in with the accounts it contains."
     }
   },
   "dashboard": {
@@ -457,12 +429,9 @@
     "editDashboardSaveButton": "Save",
     "editDashboardSavedButton": "Saved",
     "editDashboardDoneButton": "Done",
-    "gatewayInstanceNotFoundError": "Your Gladys instance is not connected to the Gladys Gateway",
     "loadError": "The dashboard could not be loaded.",
     "tabletModeParamError": "Tablet mode could not be activated: no house matches \"{{value}}\" in the ?tablet_mode_house= URL parameter. Use the URL shown in the Tablet Mode menu.",
     "tabletModeActivationError": "Tablet mode could not be activated because of a network or server error. Reload the page to try again.",
-    "gatewayRecoveryCodesMissing": "Your Gladys Plus account has no recovery codes: if you lose access to your two-factor app, you will no longer be able to log in. Generate them and keep them in a safe place.",
-    "gatewayRecoveryCodesMissingButton": "Get my recovery codes",
     "editDashboardNameLabel": "Name",
     "editDashboardVisibility": "Visibility",
     "editDashboardVisibilityDescription": "Public dashboards will be visible to all members of the Gladys installation.",
@@ -683,7 +652,6 @@
         "editBoxNamePlaceholder": "Name of the box",
         "latencyBoxName": "Latency",
         "latencyBoxDescription": "The lower the latency you select, the faster the live stream will start. However, to have a low latency, you need a very fast internet connection with a minimum of ping or the video will be jerky. We recommend medium or low latency.",
-        "upgradeGladysPlusPlanError": "Camera streaming is not included in your Gladys Plus plan. You need to update it in Settings -> Billing.",
         "liveStartError": "An error occurred while starting this live stream. Are you sure the URL of your camera is a video flux and not an image?",
         "notNotSupportedBrowser": "This browser is not supported. To enable end-to-end encryption of this video stream, we use the MediaSource API, which may not be supported on this browser. We recommend Firefox, Safari, or any Chromium-based browser.",
         "tooManyRequests": "You have reached your monthly video bandwidth limit. Contact us by email or on the forum to get more bandwidth!",
@@ -878,7 +846,7 @@
         }
       },
       "photo": {
-        "description": "Display one or more photos on your dashboard. Images are fetched by your Gladys instance (not by your browser), so photos hosted on a local NAS work remotely via Gladys Plus.",
+        "description": "Display one or more photos on your dashboard. Images are fetched by your Gladys instance (not by your browser), so photos hosted on a local NAS also work from outside your network.",
         "editNameLabel": "Widget name (optional)",
         "editNamePlaceholder": "E.g. Summer vacation 2025",
         "photosLabel": "Photos",
@@ -951,17 +919,28 @@
         "speaking": "Speaking...",
         "transcriptionLabel": "You said",
         "responseLabel": "Response",
-        "error": "Something went wrong. Make sure Gladys Plus is connected.",
-        "errorInsecureContext": "The microphone requires a secure connection. Open Gladys on Gladys Plus at <a href=\"https://plus.gladysassistant.com\" target=\"_blank\" rel=\"noopener noreferrer\">plus.gladysassistant.com</a>.",
+        "error": "Something went wrong. Check that an AI provider and a voice provider are configured.",
+        "errorInsecureContext": "The microphone needs a secure connection (HTTPS). Open Gladys through its public HTTPS address instead of its local IP.",
         "errorPermissionDenied": "Allow microphone access for Safari in Settings > Safari > Microphone.",
         "errorNotSupported": "Voice recording is not available in this browser.",
         "errorNoMicrophone": "No microphone detected. Plug one in or enable it in system settings.",
         "errorMicrophoneUnavailable": "The microphone is unavailable. Check that it is not in use by another app.",
         "errorNoSpeech": "No voice detected. Check that your microphone is enabled, then try again.",
         "errorNoTranscription": "I could not understand your message. Speak closer to the microphone and try again.",
-        "errorPaymentRequired": "Your Gladys Plus subscription is suspended: a payment is required. The voice assistant is paused until it is paid.",
-        "configDescription": "This widget uses Gladys Plus for speech recognition, AI and text-to-speech. Connect your instance to Gladys Plus to use it.",
-        "plusRequiredHint": "Connect Gladys Plus to enable the microphone."
+        "configDescription": "This widget transcribes what you say, asks the AI and speaks the reply, through the providers configured on this instance.",
+        "liveBadge": "Live conversation",
+        "modeLabel": "Mode",
+        "modeConversation": "Live conversation",
+        "modePushToTalk": "Push to talk",
+        "modeHelp": "In live conversation the microphone stays open and the Mistral voice agent answers while you speak. Push to talk records one question, then plays the answer.",
+        "roomLabel": "Room",
+        "roomHelp": "The room the spoken commands apply to.",
+        "notConfiguredHint": "No voice provider is configured.",
+        "configureLink": "Configure the voice",
+        "errorNotConfigured": "The voice agent needs a Mistral API key: add one in the AI settings.",
+        "errorConversationEnded": "The conversation ended. Start a new one.",
+        "startConversation": "Start the conversation",
+        "endConversation": "End the conversation"
       },
       "chips": {
         "editDescription": "A compact bar of status chips. Add chips and pick what each one shows.",
@@ -1220,7 +1199,6 @@
   },
   "integration": {
     "tags": {
-      "gladysPlus": "Gladys Plus",
       "cloud": "Cloud",
       "local": "Local",
       "external": "Community",
@@ -1290,10 +1268,6 @@
         "stale": "Gladys could not reach the store: this is still the cached catalog.",
         "error": "The catalog could not be refreshed. Check your internet connection."
       },
-      "gatewayBanner": {
-        "title": "Can't find your device?",
-        "description": "Many devices can be connected via <a href=\"/dashboard/integration/device/matter\">Matter</a> (universal protocol). Your device can also be supported by a community <b>external integration</b>: anyone can create one and publish it in the store, it then appears in this list. See the <a href=\"https://gladysassistant.com/docs/dev/external-integrations/\" target=\"_blank\" rel=\"noopener noreferrer\">external integrations documentation</a>."
-      },
       "orderDirNewest": "Newest first",
       "orderDirUpdated": "Last updated",
       "clearFilters": "Clear filters",
@@ -1352,7 +1326,7 @@
       },
       "config": {
         "aiProviderActive": "This integration is the AI provider of the assistant: the conversations with the assistant are sent to it.",
-        "aiProviderInactive": "This integration is installed but the assistant does not use it yet: select it as the AI provider of the instance to route the chat, the scene “Ask AI” actions and the weekly digest through it instead of Gladys Plus.",
+        "aiProviderInactive": "This integration is installed but the assistant does not use it yet: select it as the AI provider of the instance to route the chat, the scene “Ask AI” actions and the weekly digest through it.",
         "aiProviderUseButton": "Use as AI provider",
         "aiProviderSettingsLink": "Open the AI settings",
         "aiProviderError": "Unable to change the AI provider of the instance. Please try again.",
@@ -1448,8 +1422,8 @@
         "uninstallWarning": "Are you sure you want to uninstall this integration? Its container and configuration will be removed. Devices created by this integration will stay in Gladys until you delete them.",
         "uninstallCalendarWarning": "Are you sure you want to uninstall this integration? Its container and configuration will be removed, and the calendars it created will be deleted, with their events, for every user of the household — not only yours.",
         "uninstallEnergyWarning": "This integration prices energy contracts itself: the contracts it prices will stop being priced once it is uninstalled (their existing costs are kept).",
-        "uninstallAiProviderWarning": "This integration is the AI provider of the assistant: once uninstalled, the assistant switches back to Gladys Plus (or stops answering until a provider is available, without Gladys Plus).",
-        "uninstallAiProviderUnknownWarning": "Gladys could not check whether this integration is the AI provider of the assistant: if it is, the assistant switches back to Gladys Plus once it is uninstalled (or stops answering until a provider is available, without Gladys Plus).",
+        "uninstallAiProviderWarning": "This integration is the AI provider of the assistant: once uninstalled, the assistant stops answering AI requests until another provider is selected.",
+        "uninstallAiProviderUnknownWarning": "Gladys could not check whether this integration is the AI provider of the assistant: if it is, the assistant stops answering AI requests once it is uninstalled, until another provider is selected.",
         "uninstallAiProviderCheckingWarning": "Checking whether this integration is the AI provider of the assistant…",
         "confirmUninstallButton": "Yes, uninstall",
         "cancelUninstallButton": "Cancel",
@@ -1556,8 +1530,8 @@
         "documentationLink": "Documentation",
         "duplicateWarningTitle": "Another instance is already installed",
         "duplicateWarningText": "\"{name}\" looks like another instance of this integration. Two instances may fight over the same cloud account or the same devices — consider stopping the existing one during your tests. Installing anyway is supported (e.g. a dev build next to the production one).",
-        "webhooksTitle": "Internet webhooks (Gladys Plus)",
-        "webhooksText": "This integration will be able to receive the following events from the Internet through the Gladys Plus relay (requires a Gladys Plus subscription and an Open API key).",
+        "webhooksTitle": "Internet webhooks",
+        "webhooksText": "This integration will be able to receive the following events from the Internet through the public URL of your instance (an Open API key is required).",
         "notificationWarningText": "This integration is a notification channel: it will be able to send you messages, but it can never receive messages nor act on your behalf (server-side guarantee).",
         "weatherInfoText": "This integration is a weather provider: once installed, it will provide the weather displayed in Gladys (dashboard widget and assistant).",
         "calendarInfoText": "This integration is a calendar provider: once installed, it will create calendars and events in Gladys for the users who enable it with their own account.",
@@ -1645,15 +1619,17 @@
         }
       },
       "webhooks": {
-        "title": "Gladys Plus webhooks",
-        "plusRequiredText": "This integration can receive events from the Internet through Gladys Plus. Link your Gladys Plus account in Settings to enable webhooks; without it, the integration works in polling mode only.",
-        "explanationText": "Create an Open API key in Gladys Plus (Settings → Open API), then paste it here. Gladys builds the webhook URLs and the integration registers them with the third-party service.",
-        "openApiKeyLabel": "Gladys Plus Open API key",
+        "title": "Webhooks",
+        "explanationText": "Generate an Open API key here, then paste it: Gladys builds the webhook URLs from the public URL of the instance and the integration registers them with the third-party service.",
+        "openApiKeyLabel": "Open API key",
         "openApiKeyPlaceholder": "Paste your Open API key",
         "saveKeyButton": "Save",
         "saveKeyError": "There was an error saving the Open API key.",
         "notAvailableText": "Webhooks are not active yet: save your Open API key to activate them.",
-        "urlsText": "Webhook URLs (the integration registers them automatically when possible; some services require pasting them in the vendor console). These URLs contain your key: share them only with the third-party service."
+        "urlsText": "Webhook URLs (the integration registers them automatically when possible; some services require pasting them in the vendor console). These URLs contain your key: share them only with the third-party service.",
+        "publicUrlRequiredText": "The webhooks need the public URL of your instance.",
+        "publicUrlLink": "Set the public URL",
+        "generateKeyButton": "Generate"
       },
       "myCalendars": {
         "title": "My calendars",
@@ -2606,7 +2582,7 @@
       "setup": {
         "title": "Node-RED configuration",
         "description": "This service uses Docker container. Enable Node-RED for deploying this container.\nLearn more on the node-red documentation page",
-        "descriptionBackup": "For the moment, Node-RED is not backup into Gladys Plus.\nIf you want a backup for Node-RED, please follow this <a href=\"https://community.gladysassistant.com/t/mini-tuto-backup-par-email-des-flows-node-red/8402\" target=\"_blank\" rel=\"noopener noreferrer\">docs</a>",
+        "descriptionBackup": "Node-RED is not included in the backups of Gladys. If you want a backup of your flows, follow this <a href=\"https://community.gladysassistant.com/t/mini-tuto-backup-par-email-des-flows-node-red/8402\" target=\"_blank\" rel=\"noopener noreferrer\">guide</a>.",
         "error": "An error occurred while starting Node-RED.",
         "enableLabel": "Node-RED activation",
         "enableNodeRed": "Enable",
@@ -2623,7 +2599,7 @@
         "gladys": "Gladys",
         "usernameLabel": "Username",
         "passwordLabel": "Password",
-        "urlLabel": "Node-RED interface url: <a href=\"{{nodeRedUrl}}\" target=\"_blank\">{{nodeRedUrl}}</a> (Not accessible from Gladys Plus)",
+        "urlLabel": "Node-RED interface url: <a href=\"{{nodeRedUrl}}\" target=\"_blank\">{{nodeRedUrl}}</a> (only reachable on your local network)",
         "majorVersionLabel": "Node-RED major version",
         "majorVersionHelp": "Select the major version of Node-RED to run. Existing installations default to version 3. New installations use version 5.",
         "majorVersionUpdateWarning": "Changing the Node-RED version will recreate the container. Your flows and configuration will be kept, but make sure you have a backup before upgrading.",
@@ -2658,7 +2634,7 @@
         "status": "Status",
         "matterbridge": "Matterbridge",
         "gladys": "Gladys",
-        "urlLabel": "Matterbridge interface url: <a href=\"{{matterbridgeUrl}}\" target=\"_blank\">{{matterbridgeUrl}}</a> (Not accessible from Gladys Plus)"
+        "urlLabel": "Matterbridge interface url: <a href=\"{{matterbridgeUrl}}\" target=\"_blank\">{{matterbridgeUrl}}</a> (only reachable on your local network)"
       }
     },
     "googleHome": {
@@ -2710,7 +2686,6 @@
         "longDescription3": "To give your permission, you must create a personal Enedis account if you do not already have one. It also allows you to monitor and manage your electricity consumption data. You will need your electricity bill to create your account.",
         "buttonDescription": "By clicking on this button, you will access your personal Enedis account where you can give your consent for Enedis to transmit your data to us:",
         "error": "An error occurred during the linking process with your Enedis account, please try again.",
-        "notOnGladysGateway": "This integration is available via Gladys Plus, to connect/re-connect go to the Gladys Plus interface, available here:",
         "connectedToUsagePointds": "Successfully connected to Enedis! The first sync will take from 2 to 3 hours depending on the volume of request on Enedis API. No need to keep this tab open during this time.",
         "reconnectInfo": "If you ever want to refresh your access key, you can repeat the login process. It is necessary to log in again once every 2 years.",
         "dailyConsumptionFeatureName": "Daily consumption",
@@ -2735,16 +2710,35 @@
         "firstValueLabel": "1st value :",
         "lastValueLabel": "Last value :",
         "numberOfStatesLabel": "Number of synchronised states:",
-        "gladysPlusRefreshProgressLabel": "Synchronisation in progress...",
-        "gladysPlusRefreshProgressDescription": "Gladys Plus is currently refreshing its cache via the Enedis API. This synchronisation may take some time, as Enedis imposes query limits. No needs to keep this tab open.",
-        "refreshLocal": "Synchronise with Gladys Plus",
-        "explanation": "The synchronization with Enedis is done automatically between Gladys Plus and Enedis every day between 8:30 and 11:30. It is possible that on some days the data may be available late. On the Gladys side, Gladys automatically synchronizes with Gladys Plus every hour.",
+        "refreshLocal": "Synchronise now",
+        "explanation": "The consumption is fetched from Conso API, which relays the Enedis data: once a day in the morning, plus a synchronisation here when you ask for it.",
         "saveButton": "Save",
         "deleteButton": "Delete",
         "recreateButton": "Update",
         "mobile": {
           "lastSync": "Last synchronisation",
           "numberOfStates": "Synchronised states"
+        },
+        "syncProgressLabel": "Syncing",
+        "syncProgressDescription": "Gladys is fetching the history of this meter: it can take a few minutes."
+      },
+      "consoApi": {
+        "description": "Your Linky consumption comes from <a href=\"https://conso.boris.sh\" target=\"_blank\" rel=\"noopener noreferrer\">Conso API</a>, a free open-source relay of the Enedis data connect API. The token and the data stay on this instance.",
+        "step1": "Create an account on",
+        "step2": "Link your meter there: you give your consent on the Enedis website and Conso API gives you a token.",
+        "step3": "Paste that token below and save: your meters are created and the history starts syncing.",
+        "tokenLabel": "Conso API token",
+        "tokenPlaceholder": "Paste the token given by conso.boris.sh",
+        "tokenReplacePlaceholder": "Paste a new token to replace the current one",
+        "save": "Save the token",
+        "connected": "Connected: {{count}} meter(s) ({{usagePoints}}).",
+        "syncStarted": "{{created}} meter(s) created and the first sync started.",
+        "jobsLink": "Follow the progress in the jobs",
+        "seeMeters": "See my meters",
+        "error": {
+          "load": "Unable to load the configuration.",
+          "save": "The token was refused. Check that it is complete and not expired.",
+          "invalidToken": "Conso API refused this token: create a new one on conso.boris.sh."
         }
       }
     },
@@ -3857,6 +3851,17 @@
           "recalculateFrom": "Recalculate the costs from",
           "recalculate": "Recalculate",
           "recalculated": "The recalculation has been started. You can follow its progress in the background tasks."
+        },
+        "billOcr": {
+          "title": "Prefill from an electricity bill",
+          "description": "Upload a PDF or photo of your electricity bill: Mistral OCR reads the contract details for you to review.",
+          "button": "Import a bill",
+          "reading": "Reading bill…",
+          "applied": "Bill read. Review the prefilled fields and tariff before saving.",
+          "error": {
+            "tooLarge": "This file is too large (14 MB maximum).",
+            "failed": "Unable to read this electricity bill. Check your Mistral AI settings and try again."
+          }
         }
       },
       "hierarchy": {
@@ -4140,8 +4145,7 @@
       "title": "Artificial Intelligence",
       "documentation": "AI documentation",
       "description": "Give Gladys the power of artificial intelligence.",
-      "firstExplanation": "Gladys can use artificial intelligence (open-weight AI models via Gladys Plus) to help you communicate with your connected home.",
-      "firstExplanationExternalProvider": "Gladys uses artificial intelligence to help you communicate with your connected home. On this instance, the assistant goes through the AI provider integration “{{name}}” selected by an administrator, instead of Gladys Plus: the conversations with the assistant are sent to it.",
+      "firstExplanation": "Gladys can use artificial intelligence to help you communicate with your connected home. Add a Mistral AI key below, or install an AI provider integration.",
       "examplesIntro": "Here's what you can do with AI:",
       "examplesChatTitle": "In the Gladys chat",
       "examplesChatHint": "Available actions: lights and switches by room, cameras, scenes, temperature, humidity and the weather.",
@@ -4176,16 +4180,16 @@
       "aiProvider": {
         "activeNotice": "The assistant currently uses the AI provider “{{name}}”: the conversations with the assistant are sent to it.",
         "title": "AI provider",
-        "description": "Gladys uses Gladys Plus as its AI provider by default. You can route the assistant (chat, intent routing, scene \"Ask AI\" actions, weekly digest) through an installed AI provider integration instead: Claude, DeepSeek, OpenAI, a local model... The provider's own settings (API key, model) are on its integration page.",
+        "description": "Gladys ships with the Mistral AI service as its AI provider. You can route the assistant (chat, intent routing, scene “Ask AI” actions, weekly digest) through an installed AI provider integration instead: Claude, OpenAI, a local model... The provider's own settings (API key, model) are on its integration page.",
         "selectLabel": "Provider used for AI requests",
-        "gladysPlusOption": "Gladys Plus (default)",
-        "trustWarning": "All the assistant conversations (messages, history, device states returned by tools, chat images) are sent to this provider, and its answers drive the assistant's actions on your home. If the provider is down, AI requests fail: they are never rerouted to Gladys Plus.",
-        "noProvider": "No AI provider integration installed. Install one from the integrations catalog to use another provider than Gladys Plus.",
+        "trustWarning": "All the assistant conversations (messages, history, device states returned by tools, chat images) are sent to this provider, and its answers drive the assistant's actions on your home. If the provider is down, AI requests fail: they are not rerouted to another provider.",
+        "noProvider": "No AI provider integration installed. Install one from the integrations catalog, or add a Mistral AI key above.",
         "loadError": "Unable to load the AI provider settings.",
         "retry": "Retry",
         "saveError": "Unable to save the AI provider. Please try again.",
         "providerNotRunning": "This AI provider integration is not running: AI requests will fail until it is started.",
-        "providerNotRunningLink": "Open the integration page"
+        "providerNotRunningLink": "Open the integration page",
+        "noneOption": "No AI provider"
       },
       "weeklyDigest": {
         "title": "Weekly home digest",
@@ -4205,20 +4209,34 @@
         "daySaturday": "Saturday"
       },
       "rateLimit": "As the AI API is not free, this integration is limited to 3,000 text requests and 500 image requests per month per account.",
-      "notOnGladysPlus": "As the AI API is not free, this integration is only available to Gladys Plus users.",
-      "subscribeToGladysPlus": "<a href=\"https://gladysassistant.com/plus/\"  target=\"_blank\" rel=\"noopener noreferrer\">Click here</a> to subscribe to Gladys Plus.",
-      "ttsProvider": "Voice (text-to-speech provider)",
-      "ttsProviderText": "The provider used to speak: scene announcements on your speakers and the voice assistant replies. Gladys Plus works everywhere (including remote access); a TTS provider integration generates the voice locally, served on your local network.",
+      "ttsProvider": {
+        "title": "Voice (text-to-speech provider)",
+        "description": "The provider used to speak: the scene announcements on your speakers and the voice assistant replies. Mistral AI (Voxtral) works out of the box once the key is set; a text-to-speech integration generates the voice locally instead.",
+        "none": "No text-to-speech provider is installed.",
+        "selectLabel": "Provider used to speak"
+      },
       "ttsProviderSelectLabel": "Provider used to speak",
-      "ttsProviderPlusNotConnected": "Gladys Plus is not connected: announcements and voice replies will not play.",
-      "ttsProviderPlusSettingsLink": "Connect Gladys Plus",
       "ttsProviderPlusNotConnectedOr": "or install a text-to-speech integration and select it here:",
       "ttsProviderNotRunning": "\"{{name}}\" is not running: announcements and voice replies will fail until it is started again.",
       "ttsProviderUnavailable": "The selected provider \"{{provider}}\" is no longer available: select another voice.",
       "ttsProviderUnavailableOption": "{{provider}} (no longer available)",
-      "ttsProviderInstallHint": "Only Gladys Plus is available. A text-to-speech integration from the catalog can generate the voice locally, without a subscription.",
       "ttsProviderOpenIntegration": "Open the integration",
-      "ttsProviderBrowseCatalog": "Browse the voice assistant integrations"
+      "ttsProviderBrowseCatalog": "Browse the voice assistant integrations",
+      "browseCatalog": "Browse the integrations catalog",
+      "openIntegration": "Open the integration",
+      "providerNotRunning": "“{{name}}” is not running: requests fail until it is started again.",
+      "providerUnavailable": "The selected provider “{{provider}}” is no longer available: select another one.",
+      "providerUnavailableOption": "{{provider}} (no longer available)",
+      "speechProviderLoadError": "Unable to load the voice provider settings.",
+      "noProviderAdmin": "No AI provider is installed. Add a Mistral AI key above, or install an AI integration from the catalog.",
+      "noProviderUser": "No AI provider is installed on this instance: an administrator has to set one up.",
+      "firstExplanationProvider": "The assistant answers through {{name}}: the conversations, the intent routing and the scene actions go through this provider.",
+      "sttProvider": {
+        "title": "Ears (speech-to-text provider)",
+        "description": "The provider used to transcribe: the dictation of the chat and the question of the voice assistant. Mistral AI (Voxtral) works out of the box once the key is set; any installed integration exposing speech-to-text works too.",
+        "none": "No speech-to-text provider is installed.",
+        "selectLabel": "Provider used to transcribe"
+      }
     },
     "callmebot": {
       "title": "CallMeBot",
@@ -4490,7 +4508,7 @@
       "urlInstruction": "Copy this URL into your agent's configuration.",
       "apiKeyLabel": "MCP Server API Key",
       "apiKeyInstruction": "Generate an API key to authenticate your MCP client. In your MCP client configuration, add an \"Authorization\" header with this key as the value.",
-      "apiKeyDifference": "These API keys are local and only work on your local network. If you want to access your MCP server from outside your network, use a Gladys Plus API key and Open API route.",
+      "apiKeyDifference": "These API keys are local and only work on your local network. To reach your MCP server from outside your network, set the public URL of the instance (Settings → Remote access) and use an Open API key.",
       "warningKeyDisappear": "Warning: you will only see the key once. Copy/paste your key and save it somewhere.",
       "keyName": "Details",
       "revoke": "Revoke",
@@ -4769,6 +4787,57 @@
         "confirmSlotButton": "Add",
         "confirmEditButton": "Apply"
       }
+    },
+    "mistral": {
+      "title": "Mistral AI",
+      "description": "One Mistral AI key gives the assistant its models: chat and intent routing, Voxtral transcription and speech, the realtime voice agent, web search, OCR and the document library of the house. The key and the requests go straight from this instance to Mistral, nothing passes through a third party.",
+      "status": {
+        "connected": "Connected",
+        "error": "Key refused",
+        "notConfigured": "Not configured"
+      },
+      "apiKeyLabel": "Mistral API key",
+      "apiKeyPlaceholder": "Paste your API key",
+      "apiKeyKeepPlaceholder": "Leave empty to keep the current key",
+      "apiKeyHelp": "Create a key on",
+      "euHelp": "By default the requests go to the European endpoint of Mistral. Change it only for a compatible endpoint you host yourself.",
+      "customEndpointLabel": "Custom API endpoint",
+      "webSearchLabel": "Web search",
+      "webSearchHelp": "Lets the assistant look up recent information (weather, news, prices) instead of answering from memory.",
+      "voiceLabel": "Default voice",
+      "voicePlaceholder": "Default voice of the model",
+      "advanced": "Advanced: models",
+      "models": {
+        "chat": "Chat",
+        "router": "Intent routing",
+        "vision": "Images",
+        "ocr": "OCR (documents)",
+        "stt": "Transcription (speech to text)",
+        "tts": "Voice (text to speech)",
+        "voiceAgentStt": "Voice agent: transcription",
+        "voiceAgentLlm": "Voice agent: model"
+      },
+      "save": "Save",
+      "saved": "Saved.",
+      "savedNotConnected": "Saved, but Mistral refused the key: check it and try again.",
+      "saveError": "Unable to save the settings.",
+      "test": "Test the key",
+      "testSuccess": "Key accepted: {{models}} models and {{voices}} voices available.",
+      "testError": "The test failed.",
+      "loadError": "Unable to load the Mistral AI settings.",
+      "documents": {
+        "title": "Documents of the house",
+        "description": "Documents the assistant can read to answer questions about the house: manuals, contracts, warranties. They are sent to the OCR of Mistral and stay in your workspace.",
+        "empty": "No document yet.",
+        "upload": "Add a document",
+        "uploading": "Uploading…",
+        "error": {
+          "load": "Unable to load the documents of the house.",
+          "tooLarge": "This file is too large (50 MB maximum).",
+          "upload": "Unable to upload this document.",
+          "delete": "Unable to delete this document."
+        }
+      }
     }
   },
   "editScene": {
@@ -4841,13 +4910,14 @@
         "explanationText": "To inject a variable in the text, press '{{'. A variable comes from a box placed before this one, such as 'Set a variable' or 'Get device value', or from the trigger of the scene when it passes information on."
       },
       "askAi": {
-        "description": "This action will send a message to the AI via Gladys Plus and will reply to you with a message. If you attach a camera image, the AI will be able to see what is on the image and even take action accordingly.",
+        "description": "This action will send a message to the AI provider configured on the instance and will reply to you with a message. If you attach a camera image, the AI will be able to see what is on the image and even take action accordingly.",
         "descriptionExternalProvider": "This action will send a message to the AI provider “{{name}}” selected in the AI settings and will reply to you with a message. If you attach a camera image, the AI will be able to see what is on the image and even take action accordingly.",
         "userLabel": "Gladys will respond to",
         "cameraLabel": "Attach a camera image (optional)",
         "textLabel": "My question for the AI",
         "textPlaceholder": "Message text",
-        "explanationText": "To insert a variable, type '{{'. A variable comes from a box placed before this one, such as 'Set a variable' or 'Get device value', or from the trigger of the scene when it passes information on."
+        "explanationText": "To insert a variable, type '{{'. A variable comes from a box placed before this one, such as 'Set a variable' or 'Get device value', or from the trigger of the scene when it passes information on.",
+        "noProvider": "This action needs an AI provider."
       },
       "smsSend": {
         "deprecatedTitle": "Deprecated action",
@@ -5122,7 +5192,8 @@
         "valueTypeComputed": "Computed",
         "computedExplanationText": "Instead of a fixed volume, you can enter here a calculation based on a scene variable, for example to speak quieter at night. To inject a variable, type '{{'. A variable comes from a box placed before this one, such as 'Set a variable' or 'Get device value', or from the trigger of the scene when it passes information on.",
         "textLabel": "Message to speak on the speaker",
-        "variablesExplanation": "To inject a variable, type '{{'. A variable comes from a box placed before this one, such as 'Set a variable' or 'Get device value', or from the trigger of the scene when it passes information on."
+        "variablesExplanation": "To inject a variable, type '{{'. A variable comes from a box placed before this one, such as 'Set a variable' or 'Get device value', or from the trigger of the scene when it passes information on.",
+        "noTtsProvider": "This action needs a voice provider to speak."
       },
       "energyCurrentPrice": {
         "description": "The scene will continue only if the current price per kWh of the contract active on the selected meter meets the condition below. Without an active contract, the scene stops.",
@@ -5851,14 +5922,13 @@
     "sessionsTab": "Sessions",
     "securityTab": "Security",
     "systemTab": "System",
-    "gatewayTab": "Gladys Plus",
     "backupTab": "Backups",
     "serviceTab": "Services",
     "billingTab": "Billing",
-    "gatewayOpenApiTab": "Open API",
     "jobsTab": "Tasks",
     "scrollLeft": "Scroll menu left",
-    "scrollRight": "Scroll menu right"
+    "scrollRight": "Scroll menu right",
+    "remoteAccessTab": "Remote access"
   },
   "housesSettings": {
     "title": "Houses",
@@ -5896,7 +5966,7 @@
       "subtitle": "A house contains rooms, and every device belongs to a room. Tap a house to edit it.",
       "useMyLocation": "Use my current location",
       "locationError": {
-        "insecure": "Your browser only shares your position on a secure connection (HTTPS, for example through Gladys Plus). Search for your address or place the house on the map instead.",
+        "insecure": "Your browser only shares your position on a secure connection (HTTPS). Search for your address or place the house on the map instead.",
         "denied": "The access to your position was refused. Allow it in the settings of your browser, or search for your address instead.",
         "unavailable": "Your position could not be found. Search for your address or place the house on the map instead."
       },
@@ -5951,7 +6021,6 @@
   "usersSettings": {
     "title": "Users",
     "subtitle": "The people who can sign in to this Gladys.",
-    "subtitlePlus": "The people who can sign in to this Gladys, and their remote access through Gladys Plus.",
     "userCount": "{{count}} users",
     "oneUserCount": "1 user",
     "you": "you",
@@ -5960,108 +6029,6 @@
       "user": "User"
     },
     "deleteUserError": "Unable to delete this user.",
-    "plus": {
-      "title": "Remote access with Gladys Plus",
-      "description": "To control Gladys from outside your home, a person needs a Gladys Plus account linked to their Gladys user, and you must authorize their encryption keys here, at home. Everything happens on this page: invite, follow, authorize. These accounts are included in your subscription: there is no extra cost per person.",
-      "whyTitle": "Why do I have to authorize keys?",
-      "whyText": "Each Gladys Plus user has their own encryption keys. By authorizing a user, you validate locally, on your instance, that their keys are accepted: this local validation is what protects your home against man-in-the-middle attacks. <b>Nobody, not even the Gladys Plus servers, can grant access to your instance without this validation done at your home.</b>",
-      "whyKeysChangedText": "A user's keys change when they reset their Gladys Plus password: their access is then automatically revoked for security and they show up as \"Keys changed\". Check with them that the new fingerprints match the ones displayed on their Gladys Plus page, then authorize them again.",
-      "statAuthorized": "Authorized",
-      "statActionNeeded": "To authorize",
-      "statInvited": "Invited",
-      "actionNeededOne": "1 person is waiting for your authorization: check their key fingerprints below, then turn on their switch.",
-      "actionNeededMany": "{{count}} people are waiting for your authorization: check their key fingerprints below, then turn on their switches.",
-      "notConnected": "Your Gladys instance is not connected to Gladys Plus right now: remote access cannot be displayed. Check your internet connection and reload this page.",
-      "loadError": "Unable to load the users of your Gladys Plus account. Check your internet connection and reload this page.",
-      "sectionLabel": "Remote access · Gladys Plus",
-      "status": {
-        "authorized": "Authorized",
-        "pending": "Waiting for your authorization",
-        "keys_changed": "Keys changed",
-        "linked": "Linked",
-        "not_linked": "Not linked yet",
-        "invited": "Invitation sent",
-        "none": "No remote access"
-      },
-      "statusText": {
-        "authorized": "Can control this Gladys from anywhere, through Gladys Plus.",
-        "pending": "Their Gladys Plus account is ready. Check that the key fingerprints below match the ones displayed on their Gladys Plus page, then turn on the switch to authorize them.",
-        "keys_changed": "Their encryption keys changed since you authorized them, so their access was revoked for security. Check the new fingerprints below, then authorize them again.",
-        "linked": "Linked to this Gladys user. Their encryption keys will show up here once their Gladys Plus account has connected to this Gladys; an administrator of this Gladys then authorizes them.",
-        "not_linked": "They have a Gladys Plus account that is not attached to a Gladys user yet: link it here, or let them pick their user on their next Gladys Plus login.",
-        "invited": "Invitation sent on {{date}}. Once they have created their Gladys Plus account, it is linked to this user and you will authorize their keys here.",
-        "none": "No Gladys Plus account: this user can only use Gladys from home."
-      },
-      "statusUnavailable": "Remote access cannot be checked while your instance is not connected to Gladys Plus.",
-      "invitedNotReceived": "Not received? Ask them to check their Spam, Promotions and Social folders.",
-      "memberSince": "On Gladys Plus since {{date}}",
-      "online": "Connected right now",
-      "plusRole": {
-        "admin": "Gladys Plus administrator",
-        "user": "Gladys Plus user"
-      },
-      "unknownName": "Gladys Plus user",
-      "authorizeSwitchLabel": "Authorized",
-      "fingerprintsSummary": "Encryption key fingerprints",
-      "fingerprintsHint": "Compare them with the ones displayed on the user's Gladys Plus page (Settings → Gladys Plus) before authorizing.",
-      "rsaKey": "RSA",
-      "ecdsaKey": "ECDSA",
-      "keysChangedNote": "This happens after a <b>Gladys Plus password reset</b>: new keys are generated and your instance refuses them until you validate them yourself.",
-      "inviteThisUser": "Invite to Gladys Plus",
-      "inviteFromPlus": "Invite from Gladys Plus",
-      "revokeButton": "Remove from Gladys Plus",
-      "cancelInvitationButton": "Cancel invitation",
-      "confirmRevokeText": "They will lose their remote access and be removed from your Gladys Plus account. Their Gladys user and its data stay.",
-      "confirmCancelInvitationText": "The invitation link they received will stop working.",
-      "confirmRevokeButton": "Confirm",
-      "cancel": "Cancel",
-      "revokeError": "Unable to remove this person from Gladys Plus.",
-      "switchError": "Unable to save the authorization: it went back to its previous state.",
-      "unlinkedTitle": "Gladys Plus accounts not linked to a user",
-      "unlinkedHint": "These people are in your Gladys Plus account but are not attached to a Gladys user yet: their invitation is pending, or they have not chosen their Gladys user on Gladys Plus.",
-      "invite": {
-        "description": "{{name}} will receive an email to create their Gladys Plus account. That account will be linked to this Gladys user automatically: they will not have to pick one, and nobody can pick someone else's. It is included in your subscription, at no extra cost. They must create it from the link in that email: signing up on the Gladys Plus website would create a separate account, with its own subscription.",
-        "emailLabel": "Email",
-        "emailPlaceholder": "name@example.com",
-        "invalidEmail": "This email address is not valid.",
-        "roleLabel": "Role on Gladys Plus",
-        "roleHelp": "A Gladys Plus administrator can invite and remove people and manage the subscription. The role on Gladys Plus is independent from the role on this Gladys.",
-        "button": "Send invitation",
-        "error": "Unable to send the invitation. Check the email address and try again."
-      },
-      "link": {
-        "selectLabel": "Link to a Gladys user",
-        "selectPlaceholder": "Choose a Gladys user…",
-        "button": "Link",
-        "toThisUser": "Link to {{name}}",
-        "help": "The Gladys Plus account is attached to that user: their remote access then shows on the user's card, and they control Gladys as that user.",
-        "error": "Unable to link this Gladys Plus account. Check that the Gladys user is not already linked to another account."
-      },
-      "recoveryCodes": {
-        "button": "Recovery codes",
-        "confirmText": "{{name}} lost their two-factor app and their recovery codes? Your Gladys, physically at home, stands in for their app: a new set of single-use recovery codes will be generated for their Gladys Plus account and displayed once, here. Their previous codes stop working at once, and Gladys Plus will try to let them know by email: tell them yourself too. Their password is still required to sign in. To confirm, enter your own Gladys password.",
-        "passwordLabel": "Your Gladys password",
-        "passwordPlaceholder": "Enter your Gladys password",
-        "confirmButton": "Generate",
-        "doneButton": "I saved the recovery codes",
-        "errorWrongPassword": "Wrong password.",
-        "errorTwoFactorNotEnabled": "This person has not enabled two-factor authentication on Gladys Plus: they do not need recovery codes.",
-        "errorUserNotFound": "This person is no longer part of your Gladys Plus account. Reload the page and try again.",
-        "errorNetwork": "Your Gladys is not connected to Gladys Plus: check its internet connection and try again.",
-        "error": "Unable to generate the recovery codes. Please try again."
-      },
-      "twoFactor": {
-        "button": "Reset two-factor authentication",
-        "confirmText": "{{name}} will no longer be asked for their authenticator app nor their recovery codes: they will sign in with their password and set up a new authenticator right away. Their encryption keys and their access to this Gladys do not change. They will be told by email. To confirm, enter the code from your own authenticator app.",
-        "codeLabel": "Your two-factor code",
-        "codePlaceholder": "123456",
-        "confirmButton": "Reset",
-        "success": "Two-factor authentication reset. They can sign in with their password and set up a new authenticator app.",
-        "errorWrongCode": "Wrong code. Enter the current code from your own authenticator app.",
-        "errorTooManyAttempts": "Too many wrong codes: wait a few minutes before trying again.",
-        "error": "Unable to reset the two-factor authentication of this user."
-      }
-    },
     "searchPlaceholder": "Search users",
     "noUsersFound": "No users found with this search.",
     "newUserButton": "New",
@@ -6247,8 +6214,9 @@
       "daily-device-state-aggregate": "Daily sensors aggregation",
       "hourly-device-state-aggregate": "Hourly sensors aggregation",
       "device-state-purge": "Cleaning old device states",
-      "gladys-gateway-backup": "Gladys Plus backup",
       "device-state-purge-single-feature": "Single device feature states clean",
+      "gladys-gateway-backup": "Backup (legacy)",
+      "backup": "Backup",
       "vacuum": "Database cleaning",
       "service-zigbee2mqtt-backup": "Zigbee2MQTT backup",
       "service-zigbee2mqtt-install": "Zigbee2MQTT installation",
@@ -6391,7 +6359,7 @@
     "batteryLevel": "Battery level alert",
     "batteryLevelDescription": "Every Saturday at 9:00 am, a message will be sent to all administrators if a device's battery level falls below the chosen threshold.",
     "systemMessageService": "System messages channel",
-    "systemMessageServiceDescription": "Choose where Gladys sends its system messages to administrators (Gladys upgrade, backup failure, low batteries, Gladys Plus subscription, weekly AI digest). They always remain visible in the Gladys conversation.",
+    "systemMessageServiceDescription": "Choose where Gladys sends its system messages to administrators (Gladys upgrade, backup failure, low batteries, weekly AI digest). They always remain visible in the Gladys conversation.",
     "duckDbMigrationTitle": "Migration to DuckDB",
     "duckDbMigrationDescription": "We are migrating to a new database system for sensor data. Gladys will automatically migrate your data, but will not delete your data from your SQLite database to prevent data loss.",
     "duckDbMigrationProgressTitle": "Migration Progress",
@@ -6527,356 +6495,6 @@
       "runScene": "Run “{{name}}”",
       "allTags": "All",
       "swipeHint": "Tip: swipe a scene to the left to disable or duplicate it."
-    }
-  },
-  "gateway": {
-    "instanceConfiguredTitle": "Gladys Plus",
-    "yourGatewayIsConfigured": "Your Gladys Plus account is configured.",
-    "yourGatewayIsConnected": "Your Gladys instance is connected to the remote gateway.",
-    "yourGatewayIsNotConnected": "Your Gladys instance is currently not connected to the remote gateway.",
-    "instanceRsaKey": "Instance RSA key fingerprint",
-    "instanceEcdsaKey": "Instance ECDSA key fingerprint",
-    "backupKeyTitle": "Backup Key",
-    "backupKeyDescription": "Your backup key is used to securely encrypt your Gladys backups. Please save this key somewhere outside of Gladys to be able to restore Gladys. We recommend using a password manager for that.",
-    "backupKeyLabel": "Your backup key",
-    "backupKeyPlaceholder": "Enter/Restore a backup key",
-    "toggleBackupKeyVisibility": "Show or hide the backup key",
-    "saveBackupKeyButton": "Save",
-    "remoteUsersTitle": "Remote users",
-    "remoteUsersDescription": "The people who can control this Gladys through Gladys Plus are managed with your Gladys users: invitations, Gladys Plus accounts and the authorization of their encryption keys, all on the Users page.",
-    "remoteUsersAuthorizedOne": "1 user authorized",
-    "remoteUsersAuthorized": "{{count}} users authorized",
-    "remoteUsersPendingOne": "1 waiting for authorization",
-    "remoteUsersPending": "{{count}} waiting for authorization",
-    "remoteUsersManageButton": "Manage users",
-    "disconnectTitle": "Disconnect your Plus account",
-    "disconnectButton": "Disconnect",
-    "disconnectConfirmTitle": "Disconnect Gladys Plus?",
-    "disconnectConfirmText": "This Gladys will no longer be reachable remotely and its backups will stop, along with everything that goes through Gladys Plus. The keys that link it to your account are deleted from this instance: to use Gladys Plus again, you will have to sign in to your account here again.",
-    "disconnectConfirmBackupKey": "Your backup key is deleted from this instance too. Save it somewhere else first: without it, the backups already stored on Gladys Plus can no longer be restored.",
-    "disconnectError": "Gladys Plus could not be disconnected. Try again.",
-    "gatewayConnectedSuccessTitle": "Gladys Plus connected with success!",
-    "gatewayConnectedSuccessDescription": "Your Gladys instance was successfully connected.",
-    "gatewayConnectedSuccessBackupKey": "It'll backup automatically everyday, encrypted with the following key. So you can restore your instance later, please save this encryption key somewhere, outside of Gladys. Without this key, you will not be able to restore Gladys.",
-    "gatewayConnectedSuccessButton": "I saved the backup key!",
-    "accountExpired": "Your Gladys Plus account has expired. To renew your subscription, you can go to the <a href=\"/dashboard/settings/billing\">billing tab</a>.",
-    "subscriptionPaymentRequiredTitle": "Gladys Plus subscription suspended: payment required",
-    "subscriptionPaymentRequiredText": "Gladys Plus refused the last requests of your instance because your subscription is not paid. Backups, Enedis synchronization and AI features are paused until it is. Nothing is lost: update your payment method in your Gladys Plus account, then check again here. Your instance also checks by itself once a day.",
-    "subscriptionOpenBilling": "Update my payment method",
-    "subscriptionCheckAgain": "Check again",
-    "subscriptionStillNotPaid": "Gladys Plus still reports that a payment is required. Once the payment is received, it can take a few minutes before it is taken into account.",
-    "subscriptionCheckError": "Unable to check the subscription with Gladys Plus: please check your internet connection and try again.",
-    "instanceOfflineAlertTitle": "Be warned when Gladys goes offline",
-    "instanceOfflineAlertDescription": "Gladys Plus sees your instance connect and disconnect: when it stays unreachable (power cut, internet box down, dead SD card…) for longer than the delay you choose, Gladys Plus emails the admins of your Gladys Plus account, then emails them again once it is back online.",
-    "instanceOfflineAlertLocalModeNotice": "This setting belongs to your Gladys Plus account: open this page from Gladys Plus to change it.",
-    "instanceOfflineAlertOpenGladysPlus": "Open Gladys Plus",
-    "instanceOfflineAlertLoadError": "Unable to load your Gladys Plus preferences: please check your internet connection and try again.",
-    "instanceOfflineAlertEnabledLabel": "Email the admins of my Gladys Plus account when my Gladys is offline",
-    "instanceOfflineAlertAdminOnly": "Only an admin of the Gladys Plus account can change this setting.",
-    "instanceOfflineAlertDelayLabel": "Warn me after",
-    "instanceOfflineAlertDelayHelp": "Short enough to be useful, long enough not to be woken up by a rebooting internet box. Gladys Plus checks every few minutes, so the email can leave a few minutes after this delay.",
-    "instanceOfflineAlertSaved": "Saved.",
-    "instanceOfflineAlertSaveError": "Unable to save this setting: please check your internet connection and try again."
-  },
-  "gatewayPricing": {
-    "pricingTitle": "Gladys Plus",
-    "pricingSentence": "Gladys Assistant is free to use, but you can subscribe to Gladys Plus for additional premium features like end-to-end encrypted remote access, automatic backups and access to a REST API accessible from anywhere in the world.",
-    "heroTitle": "Control your home from anywhere, securely",
-    "heroSubtitle": "Gladys Plus unlocks encrypted remote access, automatic backups and advanced integrations for your Gladys instance.",
-    "heroReassurance": "1-month free trial · No credit card · No commitment",
-    "startFreeTrialButton": "Start my free trial",
-    "alreadySubscriberButton": "I already have an account",
-    "newBadge": "New",
-    "offlineAlert": {
-      "title": "Get an email when your Gladys goes down",
-      "description": "Power cut, internet box down, dead SD card, a Docker update gone wrong: when your instance stays unreachable, Gladys Plus emails you. You find out the same day, not in the evening when you get home.",
-      "delay": "You pick the delay, from 10 minutes to 24 hours",
-      "backOnline": "A second email once your Gladys is back online",
-      "onByDefault": "On by default, included in both plans: nothing to set up"
-    },
-    "featuresTitle": "Everything that's included",
-    "featuresSubtitle": "A complete suite to make your smart home truly useful, every day.",
-    "features": {
-      "remoteAccess": {
-        "title": "Encrypted remote access",
-        "description": "Control your home from anywhere, end-to-end encrypted, without opening any port."
-      },
-      "backups": {
-        "title": "Daily backups",
-        "description": "Encrypted daily backups, one-click restore on any installation."
-      },
-      "voiceAssistants": {
-        "title": "Google Home & Alexa",
-        "description": "Control Gladys with your voice using Google Home and Amazon Alexa."
-      },
-      "ai": {
-        "title": "Open-weight AI",
-        "description": "Talk to your home using open-weight AI models, included with Gladys Plus."
-      },
-      "cameraStreaming": {
-        "title": "Camera streaming",
-        "description": "Watch your cameras remotely, live, end-to-end encrypted."
-      },
-      "enedis": {
-        "title": "Enedis integration",
-        "description": "Track your electric consumption directly from Gladys."
-      },
-      "mcp": {
-        "title": "MCP server",
-        "description": "Plug your favourite AIs (Claude, Mistral…) into Gladys with the MCP protocol."
-      },
-      "openApi": {
-        "title": "Open REST API",
-        "description": "Integrate Gladys with your own tools through a documented open API."
-      }
-    },
-    "plansTitle": "Two plans, no surprise",
-    "plansSubtitle": "One subscription per home, for the whole household. Lite for the essentials, Plus for the full experience. You can switch between plans anytime.",
-    "perMonth": "/ month",
-    "litePlan": {
-      "name": "Lite",
-      "tagline": "The essentials for remote access",
-      "price": "€5.83",
-      "priceDetail": "Billed €69.99 per year (save 17%)",
-      "features": {
-        "remoteAccess": "End-to-end encrypted remote access",
-        "offlineAlert": "Email alert when your Gladys goes offline",
-        "voiceAssistants": "Google Home & Amazon Alexa",
-        "openApi": "Open REST API",
-        "familyAccounts": "Accounts for the whole family, at no extra cost"
-      }
-    },
-    "plusPlan": {
-      "name": "Plus",
-      "tagline": "All advanced integrations",
-      "price": "€8.33",
-      "priceDetail": "Billed €99.99 per year (save 17%)",
-      "popularBadge": "Most popular",
-      "features": {
-        "everythingInLite": "Everything in Lite, plus:",
-        "backups": "Encrypted daily backups",
-        "cameraStreaming": "Remote camera streaming",
-        "ai": "AI integration (open-weight models)",
-        "enedis": "Enedis integration (electric consumption)",
-        "mcp": "MCP server to plug your favourite AIs"
-      }
-    },
-    "reassuranceBar": "1-month free trial · no credit card · money-back guarantee · cancel anytime",
-    "privacyTitle": "Privacy-first, hosted in Europe",
-    "privacySubtitle": "Your data stays yours. We take this very seriously.",
-    "privacy": {
-      "aiTitle": "Privacy-friendly AI",
-      "aiDescription": "Gladys Plus uses open-weight AI models for AI features. Your data is not resold or used for advertising.",
-      "infraTitle": "Infrastructure in Europe",
-      "infraDescription": "The Gladys Plus infrastructure (API, backups, relays) runs in European data centers, GDPR compliant.",
-      "e2eTitle": "End-to-end encryption",
-      "e2eDescription": "Your commands and backups are encrypted with keys that only your local Gladys instance owns."
-    },
-    "whyIsGladysPlusPaid": "Why is Gladys Plus paid and not free like Gladys?",
-    "whyIsGladysPlusPaidAnswer": "Gladys and its source code are free and open-source forever. But open-source doesn't mean free to run: servers, bandwidth, storage, community, hardware, and most of all the time spent on the project. Rather than adding ads or selling your data, we prefer a small monthly fee. No investors, no ads, no data resold.",
-    "supportOpenSource": "By subscribing to Gladys Plus, you are supporting the development of a privacy-friendly & open-source alternative. Thanks for your support ! 🙂",
-    "knowMoreButton": "Read more about Gladys Plus",
-    "alreadyGladysPlusSubscriber": "Already a Gladys Plus Subscriber? Click here to login!"
-  },
-  "gladysPlusUpsell": {
-    "freeTrialNotice": "1-month free trial, no credit card required, cancel anytime.",
-    "tryFreeButton": "Start my free trial",
-    "upgradeButton": "Upgrade my subscription",
-    "learnMoreButton": "Learn more",
-    "backup": {
-      "subscribeTitle": "Enable automatic backups with Gladys Plus",
-      "subscribeDescription": "Back up your Gladys instance every day, end-to-end encrypted, and restore it in one click from anywhere.",
-      "feature1": "End-to-end encrypted daily backups",
-      "feature2": "One-click restore on any installation",
-      "feature3": "Secure remote access included",
-      "upgradeTitle": "Upgrade to the Plus plan to enable backups",
-      "upgradeDescription": "Encrypted backups are part of the Plus plan. You can switch plans in one click from the billing page."
-    },
-    "openai": {
-      "title": "Talk to your home with open-weight AI",
-      "description": "Gladys Plus includes a conversational AI to chat with your home via messages in the Gladys chat. Open-weight AI models hosted in France.",
-      "feature1": "Turn the lights on, turn the fan off, by sending a message in the chat",
-      "feature2": "Proactive AI in scenes: run home automation questions on a schedule (read a licence plate, check CO₂ levels, monitor a camera…)",
-      "feature3": "Open-weight AI models · no data resold"
-    },
-    "chat": {
-      "title": "Chat with your home using Gladys Plus AI",
-      "description": "Gladys Plus unlocks the chat: ask questions in plain language, control your devices and know what is happening at home. Open-weight AI models hosted in France.",
-      "feature1": "\"Turn off the living room light\", \"Is the garage door closed?\" — just send a message",
-      "feature2": "In your scenes, the AI analyses what your cameras see and answers you",
-      "feature3": "Get a weekly summary of your home: temperatures, consumption, devices left on",
-      "feature4": "Open-weight AI models · no data resold"
-    },
-    "enedis": {
-      "title": "Track your electric consumption with Enedis",
-      "description": "Gladys Plus includes the official Enedis integration to fetch your electric consumption, show it on your dashboards and trigger scenes based on it.",
-      "feature1": "Official Enedis (data hub) connection",
-      "feature2": "Automatic history, updated every day",
-      "feature3": "Scenes based on your consumption"
-    },
-    "camera": {
-      "upgradeTitle": "Enable remote camera streaming",
-      "upgradeDescription": "Remote camera streaming is part of the Plus plan. You can switch plans in one click from the billing page."
-    },
-    "alexa": {
-      "title": "Connect Amazon Alexa to Gladys with Gladys Plus",
-      "description": "Gladys Plus includes the official Amazon Alexa integration to control your Gladys devices by voice from any Alexa speaker.",
-      "feature1": "Turn lights on by voice",
-      "feature2": "Works with all Echo speakers and Alexa devices",
-      "feature3": "No port forwarding, everything goes through encrypted Gladys Plus"
-    },
-    "googleHome": {
-      "title": "Connect Google Home to Gladys with Gladys Plus",
-      "description": "Gladys Plus includes the official Google Home integration to control your Gladys devices by voice from Google Assistant.",
-      "feature1": "Turn lights on by voice",
-      "feature2": "Works with Google Nest, Google Home and the Google Assistant app",
-      "feature3": "No port forwarding, everything goes through encrypted Gladys Plus"
-    },
-    "voiceAssistant": {
-      "title": "Gladys voice assistant with Gladys Plus",
-      "description": "Gladys Plus powers the dashboard voice assistant: speech-to-text, open-weight AI replies and text-to-speech playback.",
-      "compactDescription": "Speech recognition, AI and text-to-speech are powered by Gladys Plus.",
-      "feature1": "Talk to Gladys from your dashboard",
-      "feature2": "Live transcription and response",
-      "feature3": "Answer read aloud on your device"
-    },
-    "askAi": {
-      "title": "This action requires Gladys Plus",
-      "description": "The \"Ask AI\" action uses open-weight AI models via Gladys Plus to answer questions and analyse camera images inside your scenes.",
-      "compactDescription": "This action uses open-weight AI models via Gladys Plus.",
-      "feature1": "Ask an open question to the AI inside a scene",
-      "feature2": "Attach a camera image and the AI can describe what it sees",
-      "feature3": "Open-weight AI models · no data resold"
-    },
-    "tts": {
-      "title": "This action requires Gladys Plus",
-      "providerTitle": "This action needs a voice",
-      "providerCompactDescription": "Gladys Plus gives Gladys a natural voice that works everywhere, including remote access. Without a subscription, you can also install a text-to-speech integration and select it as the voice of your instance.",
-      "description": "The \"Play on a speaker\" action uses Text-to-Speech APIs via Gladys Plus to make Gladys talk on your speakers (Sonos, Google Cast, etc.) with a natural voice.",
-      "compactDescription": "This action uses the Text-to-Speech APIs via Gladys Plus.",
-      "feature1": "Natural, multilingual voices",
-      "feature2": "Works with Sonos, Google Cast, Chromecast…",
-      "feature3": "Usable in any Gladys scene"
-    }
-  },
-  "gatewayLogin": {
-    "cardTitle": "Login to your Gladys Plus account",
-    "emailLabel": "Email Address",
-    "emailPlaceholder": "Enter your email",
-    "passwordLabel": "Password",
-    "forgotPasswordLabel": "I forgot my password",
-    "passwordPlaceholder": "Enter your password",
-    "loginButtonText": "Log in",
-    "wrongCredentials": "Wrong email/password.",
-    "invalidEmail": "Invalid email",
-    "networkError": "Network Error: Are you sure your Gladys instance is connected to the internet?",
-    "gatewayNoInstanceFound": "No Instance found. You need to first connect your instance to Gladys.",
-    "gatewayAccessBilling": "To access billing, click here.",
-    "unknownError": "An unknown error occurred. Please try again later.",
-    "twoFactorCodeLabel": "Two Factor code",
-    "twoFactorCodePlaceholder": "6 digits code",
-    "loginTwoFactorButtonText": "Finalize Login",
-    "invalidTwoFactorCode": "Two Factor code is invalid. Try again with a new code generated by your app.",
-    "invalidRecoveryCode": "This recovery code is invalid or has already been used.",
-    "lostTwoFactor": "Lost access to your two-factor app?",
-    "useRecoveryCodeLink": "Use a recovery code",
-    "noRecoveryCode": "No recovery code left? An admin of your Gladys can generate new ones from Settings › Users.",
-    "resetTwoFactorLink": "No Gladys connected? Reset your two-factor authentication by email.",
-    "resetTwoFactorEmailSent": "We sent you an email with a link to reset your two-factor authentication. It works once and expires in one hour.",
-    "resetTwoFactorInstanceConnected": "Your Gladys is connected to Gladys Plus: an admin of your Gladys can generate new recovery codes from Settings › Users. The reset by email is only available when no Gladys is connected.",
-    "resetTwoFactorExpired": "Your login session has expired: log in again with your password, then ask for the reset.",
-    "resetTwoFactorTooMany": "An email was sent less than a minute ago: check your mailbox (and your spam folder) before asking again.",
-    "resetTwoFactorError": "Unable to send the reset email. Please try again later.",
-    "twoFactorHelp": "Code refused, new phone? <a href=\"https://gladysassistant.com/docs/plus/two-factor-authentication/\" target=\"_blank\" rel=\"noopener noreferrer\">Read our 2FA troubleshooting guide</a>.",
-    "useTwoFactorCodeLink": "Use a code from your two-factor app instead",
-    "recoveryCodeLabel": "Recovery code",
-    "recoveryCodePlaceholder": "Enter one of your recovery codes",
-    "twoFactorEnabledSuccess": "Two-factor authentication is now enabled! Enter a new code generated by your app to finalize the login.",
-    "mobile": {
-      "resetTwoFactorTitle": "Reset by email"
-    }
-  },
-  "gatewayRecoveryCodes": {
-    "cardTitle": "Your recovery codes",
-    "description": "If you ever lose access to your two-factor app, you will be able to log in to your Gladys Plus account with one of these single-use recovery codes.",
-    "saveThemNow": "Save these codes in a safe place now: they will never be displayed again.",
-    "downloadButton": "Download",
-    "copyButton": "Copy",
-    "copiedButton": "Copied!",
-    "generationError": "We could not generate your recovery codes. Without them, you will not be able to log in if you lose your two-factor app.",
-    "retryButton": "Try again",
-    "generateButton": "Generate recovery codes",
-    "confirmGenerateButton": "Generate new codes",
-    "rotationWarning": "Generating a new set immediately invalidates the recovery codes you may already have. Only the new ones will work.",
-    "continueButton": "Continue",
-    "twoFactorCodeRequired": "Enter a code from your two-factor app: the Gateway requires it to generate recovery codes."
-  },
-  "gatewayTwoFactorApp": {
-    "cardTitle": "Your two-factor app",
-    "description": "New phone or new two-factor app? Register a new secret in it: your Gladys Plus account will then only accept the codes of this new app.",
-    "changeButton": "Change my two-factor app",
-    "replaceWarning": "Once confirmed, the codes of your current app will no longer be accepted. Your other recovery codes stay valid.",
-    "newCodeLabel": "Code displayed by your new app",
-    "currentCodeLabel": "Code displayed by your current app",
-    "currentCodeHelp": "The Gateway requires a code from the app currently registered to replace it.",
-    "useRecoveryCodeLink": "Lost your current app? Use a recovery code instead.",
-    "useCurrentCodeLink": "Use a code from your current app instead.",
-    "currentRecoveryCodeLabel": "One of your recovery codes",
-    "currentRecoveryCodeHelp": "This recovery code is consumed by the replacement. Once your new app is set up, generate a new set of recovery codes above.",
-    "invalidRecoveryCode": "The recovery code is invalid or already used, or the code of your new app is wrong or expired. Try again with a new code from your new app.",
-    "confirmButton": "Replace my two-factor app",
-    "replacedSuccess": "Your two-factor app has been replaced. From now on, use your new app to log in to Gladys Plus.",
-    "invalidCode": "One of the codes is invalid or expired. Try again with new codes generated by your apps.",
-    "tooManyAttempts": "Too many failed attempts. Wait a few minutes before trying again.",
-    "loadError": "We could not generate a new secret. Check your connection and try again.",
-    "updateError": "We could not replace your two-factor app. Try again."
-  },
-  "gatewayConfigureTwoFactor": {
-    "cardTitle": "Configure two-factor authentication (2FA)",
-    "twoFactorNotConfigured": "Two-factor authentication (2FA) is not configured yet on your Gladys Plus account. It is required to connect your instance.",
-    "scanInstructions": "Scan this QR code with your two-factor app, or copy the secret manually in your app.",
-    "secretLabel": "Secret",
-    "copy": "Copy",
-    "confirmCodeLabel": "Enter the code displayed in your app",
-    "enableButton": "Enable 2FA",
-    "invalidCode": "Two Factor code is invalid. Try again with a new code generated by your app."
-  },
-  "gatewayBackup": {
-    "title": "Backups",
-    "youNeedToUpgrade": "This feature is not available on your Gladys Plus plan. You must upgrade to a higher plan to access backups.",
-    "description": "If you are subscribed to Gladys Plus, Gladys creates encrypted backup of your instance every 24 hours. Only you can decrypt backups. You can restore those backups in one-click in this installation, or any new setup.",
-    "createdAtColumn": "Date",
-    "sizeColumn": "Size",
-    "restoreColumn": "Restore",
-    "restoreButton": "Restore backup",
-    "confirmRestore": "Confirm",
-    "cancelRestore": "Cancel",
-    "restoreInProgressTitle": "Restoring backup in progress...",
-    "gladysRestartingTitle": "Gladys Assistant is restarting...",
-    "backupNowButton": "Backup now",
-    "backupStarted": "Backup started...",
-    "notConfigured": "Gladys Plus need to be configured to enable backups. Go to the Gladys Plus tab to configure it.",
-    "restoreFailed": "Restoring the backup failed. Are you sure you have the same backup key used during the backup ? You can go to the Gladys Plus tab in settings to set another backup key.",
-    "health": {
-      "failingTitle": "Your backups are failing",
-      "failingSince": "No Gladys Plus backup has succeeded since {{date}}.",
-      "lastSuccess": "Last successful backup: {{date}}.",
-      "noSuccessYet": "No backup has succeeded yet on this instance.",
-      "lastError": "Last error: {{error}}",
-      "retry": "Gladys retries every night and a few minutes after each start-up. The administrators are warned in the chat from the second failed night on, then once a week while it keeps failing; once warned, they are told as soon as a backup succeeds again. Details in the \"Tasks\" tab."
-    },
-    "mobile": {
-      "backupError": "The backup could not be started. Try again.",
-      "loadError": "The backups could not be loaded. Try again.",
-      "backupsTitle": {
-        "one": "1 backup",
-        "other": "{{count}} backups"
-      },
-      "restoreHint": "Tap a backup to restore it.",
-      "empty": "No backup yet. Gladys creates one every 24 hours.",
-      "restoreTitle": "Restore this backup?",
-      "restoreText": "Gladys will go back to its state of {{date}} and restart. Everything changed since then will be lost.",
-      "restoreError": "The restoration could not be started. Try again."
     }
   },
   "alarmModes": {
@@ -7313,7 +6931,6 @@
     "category": {
       "button": {
         "click": {
-          "unknown": "{{value}} (unknown value)",
           "1": "Simple click",
           "2": "Double click",
           "3": "Long click press",
@@ -7417,7 +7034,8 @@
           "101": "Button 4 single click",
           "102": "Button 4 double click",
           "103": "Button 4 long click",
-          "104": "Button 4 triple click"
+          "104": "Button 4 triple click",
+          "unknown": "{{value}} (unknown value)"
         }
       },
       "fan": {
@@ -7463,16 +7081,16 @@
       },
       "shutter": {
         "state": {
-          "-1": "Closed",
           "0": "Stopped",
-          "1": "Open"
+          "1": "Open",
+          "-1": "Closed"
         }
       },
       "curtain": {
         "state": {
-          "-1": "Closed",
           "0": "Stopped",
-          "1": "Open"
+          "1": "Open",
+          "-1": "Closed"
         }
       },
       "lock": {
@@ -7537,19 +7155,19 @@
           "5": "Comfort"
         },
         "active-preset": {
-          "unknown": "{{value}} (unknown)",
           "0": "Off",
           "1": "Frost protection",
           "2": "Away",
           "3": "Eco",
           "4": "Night",
-          "5": "Comfort"
+          "5": "Comfort",
+          "unknown": "{{value}} (unknown)"
         },
         "operating-state": {
-          "unknown": "{{value}} (unknown)",
           "0": "Idle",
           "1": "Heating",
-          "2": "Cooling"
+          "2": "Cooling",
+          "unknown": "{{value}} (unknown)"
         }
       },
       "siren": {
@@ -7569,11 +7187,11 @@
           "3": "Sound and light"
         },
         "alarm-state": {
-          "unknown": "{{value}} (unknown)",
           "0": "Idle",
           "1": "Sound",
           "2": "Light",
-          "3": "Sound and light"
+          "3": "Sound and light",
+          "unknown": "{{value}} (unknown)"
         }
       },
       "battery": {
@@ -7727,21 +7345,21 @@
       },
       "charging-station": {
         "connector-status": {
-          "unknown": "{{value}} (unknown)",
           "0": "Available",
           "1": "Occupied",
           "2": "Reserved",
           "3": "Unavailable",
-          "4": "Faulted"
+          "4": "Faulted",
+          "unknown": "{{value}} (unknown)"
         },
         "charging-state": {
-          "unknown": "{{value}} (unknown)",
           "0": "Charging",
           "1": "Vehicle connected",
           "2": "Paused (vehicle)",
           "3": "Paused (charger)",
           "4": "Idle",
-          "5": "Discharging"
+          "5": "Discharging",
+          "unknown": "{{value}} (unknown)"
         }
       },
       "voc-matter-index-sensor": {
@@ -7772,30 +7390,30 @@
       },
       "vacuum-cleaner": {
         "state": {
-          "unknown": "{{value}} (unknown)",
           "0": "Stopped",
           "1": "Running",
           "2": "Paused",
           "3": "Error",
           "4": "Returning to Dock",
           "5": "Charging",
-          "6": "Docked"
+          "6": "Docked",
+          "unknown": "{{value}} (unknown)"
         },
         "run-mode": {
-          "unknown": "{{value}} (unknown)",
           "0": "Idle",
           "1": "Clean",
-          "2": "Map"
+          "2": "Map",
+          "unknown": "{{value}} (unknown)"
         },
         "clean-mode": {
-          "unknown": "{{value}} (unknown)",
           "0": "Auto",
           "1": "Quick",
           "2": "Quiet",
           "3": "Low Noise",
           "4": "Deep Clean",
           "5": "Vacuum",
-          "6": "Mop"
+          "6": "Mop",
+          "unknown": "{{value}} (unknown)"
         }
       },
       "water-heater": {
@@ -8472,14 +8090,20 @@
       "startListening": "Dictate a message",
       "stopListening": "Stop dictation",
       "cancelListening": "Cancel dictation",
-      "error": "Dictation failed. Check that Gladys Plus is connected, then try again.",
+      "error": "Dictation failed. Check that a speech-to-text provider is configured, then try again.",
       "errorNoSpeech": "No voice detected. Check that your microphone is enabled, then try again.",
       "errorPermissionDenied": "Microphone access was denied. Allow it in your browser settings to dictate a message.",
       "errorNoMicrophone": "No microphone detected. Plug one in or enable it in system settings.",
       "errorMicrophoneUnavailable": "The microphone is unavailable. Check that it is not in use by another app.",
       "errorNoTranscription": "I could not understand your message. Speak closer to the microphone and try again.",
-      "errorPaymentRequired": "Your Gladys Plus subscription is suspended: a payment is required. The voice assistant is paused until it is paid.",
+      "errorNotConfigured": "No speech-to-text provider is configured. Choose one in the Artificial Intelligence settings.",
       "errorNotSupported": "Voice recording is not available in this browser."
+    },
+    "noAiProvider": {
+      "title": "No AI provider configured",
+      "descriptionAdmin": "Choose an AI provider, Mistral AI or an installed integration, to start talking to Gladys.",
+      "descriptionUser": "An administrator has to configure an AI provider before the assistant can answer.",
+      "button": "Configure the AI provider"
     }
   },
   "history": {
@@ -8627,19 +8251,11 @@
     "scenes": "Scenes",
     "profile": "Profile",
     "settings": "Settings",
-    "trialDaysLeft": {
-      "zero": "Gladys Plus trial ends today",
-      "one": "Gladys Plus trial: 1 day left",
-      "other": "Gladys Plus trial: {{count}} days left"
-    },
     "trialAddPaymentMethod": "Add a payment method",
-    "subscriptionNoticeTitle": "Gladys Plus suspended",
     "subscriptionNoticeText": "A payment is required: backups, Enedis synchronization and AI features are paused until the subscription is paid.",
     "subscriptionNoticeButton": "Update my payment method",
     "subscriptionNoticeCheck": "Check the subscription",
-    "subscriptionNoticeContactAdmin": "Please contact the administrator of your Gladys Plus account.",
     "instanceUpdateNoticeTitle": "Update available",
-    "instanceUpdateNoticeText": "Gladys Plus has been updated to {{latestVersion}}, but your instance is still on {{instanceVersion}}. Some features may not work properly until your instance is updated.",
     "instanceUpdateNoticeButton": "Update my instance",
     "instanceUpdateNoticeDismiss": "Hide this message",
     "surveyNoticeTitle": "2026 survey",
@@ -8653,41 +8269,6 @@
     "expandMenu": "Show the menu",
     "signOut": "Sign Out",
     "signingOut": "Signing out…"
-  },
-  "gatewayLinkUser": {
-    "title": "Configure Gladys Plus",
-    "label": "Select your Gladys user",
-    "description": "Select the Gladys user you want to link your Gladys Plus account to. This user must be authorized locally on your instance: in your instance settings, \"Users\" tab, \"Remote access\" section of your user.",
-    "noInstanceFoundTitle": "One last step!",
-    "noInstanceFoundIntro": "Your Gladys Plus account is active 🙂 The only thing left is to connect your Gladys instance (the one installed at your home) to your Gladys Plus account. This is a normal step the first time you use Gladys Plus, nothing is broken! Follow these steps:",
-    "noInstanceFoundStepOpenLocalInstance": "Open your Gladys instance <b>locally</b>, from your home network, using its usual local address (for example <code>http://your-device-ip-address</code>).",
-    "noInstanceFoundStepGoToSettings": "Log in, then go to <b>Settings</b>, \"<b>Gladys Plus</b>\" tab.",
-    "noInstanceFoundStepLogin": "Click on \"<b>I already have an account</b>\", then sign in with your Gladys Plus account (the same email and password as here).",
-    "noInstanceFoundStepAcceptUser": "Go to the \"<b>Users</b>\" tab: under your user, <b>authorize your remote access</b> by turning on the switch. This local validation guarantees that only the encryption keys you approved at your home can access your instance (protection against man-in-the-middle attacks).",
-    "noInstanceFoundStepComeBack": "Come back to this page, then click on the button below.",
-    "noInstanceFoundRetryButton": "I connected my instance, try again",
-    "noInstanceFoundTutorialLink": "Need a step-by-step guide with screenshots? <a href=\"https://gladysassistant.com/docs/plus/connect-gladys-plus/\" target=\"_blank\" rel=\"noopener noreferrer\">Check out the tutorial in our documentation</a>.",
-    "noInstanceFoundNote": "Already completed this step in the past? It sometimes needs to be done again, for example when your two-factor authentication (2FA) was reset: simply log in again in the \"Gladys Plus\" tab of your instance.",
-    "error": "An error occurred. Is your user accepted locally in your Gladys instance?",
-    "keysChangedTitle": "Your access needs to be authorized again",
-    "keysChangedIntro": "Your Gladys Plus encryption keys have changed since your Gladys instance authorized them. This is expected after resetting your Gladys Plus password (\"Forgot password\"): new keys are generated. For security, your instance refuses any key it has not validated itself. Nothing is broken: you just need to authorize your user again, from your home.",
-    "notAcceptedTitle": "Your access needs to be authorized",
-    "notAcceptedIntro": "Your Gladys Plus account is linked to your Gladys instance, but your user is not (or no longer) authorized to access it remotely. For security, each Gladys Plus user must be authorized from the instance itself, at your home: nobody, not even the Gladys Plus servers, can access your home without this validation.",
-    "notAcceptedUnknownReasonIntro": "Your Gladys instance has not authorized your user to access it remotely, or no longer does. This is expected the first time, but also after resetting your Gladys Plus password: new encryption keys are generated, and your instance needs to validate them again. For security, this authorization can only be done from the instance itself, at your home.",
-    "notAcceptedAskAdmin": "Only an administrator of your Gladys instance can authorize your access. If you are not one, ask the person who manages Gladys at your home to follow these steps.",
-    "notAcceptedStepGoToUsers": "Log in, then go to <b>Settings</b>, \"<b>Users</b>\" tab.",
-    "notAcceptedStepAcceptUser": "Under your user, \"<b>Remote access</b>\" section, check that the key fingerprints displayed match the ones below, then <b>turn on the switch</b>.",
-    "notAcceptedFingerprintsLabel": "Your encryption key fingerprints:",
-    "rsaKeyFingerprint": "RSA key:",
-    "ecdsaKeyFingerprint": "ECDSA key:",
-    "stillNotAccepted": "Your user is still not authorized. Check that the switch next to your name is turned on in your instance, then try again.",
-    "notAcceptedRetryButton": "My user is authorized, try again",
-    "saveButton": "Save",
-    "manageBillingLink": "Manage my subscription and invoices",
-    "logoutButton": "Log out",
-    "mobile": {
-      "accountTitle": "My Gladys Plus account"
-    }
   },
   "deviceFeatureHistorySize": {
     "size": {
@@ -8743,180 +8324,8 @@
       "every1Seconds": "Every second"
     }
   },
-  "gatewaySignup": {
-    "title": "Gladys Assistant",
-    "alreadyHaveAccount": "Already have an account?",
-    "signin": "Sign in",
-    "createAccount": "Create your Gladys Plus account",
-    "emailAlreadyExistError": "An account with that email already exist",
-    "browserNotCompatibleError": "Sorry, your browser is not compatible with the Gladys Gateway. Your browser should support the WebCrypto API.",
-    "tokenError": "You have to subscribe to the Gladys Community Package on Gladys website first!",
-    "unknownError": "An unknown error occurred. Please try again later.",
-    "invalidInvitationError": "This invitation link is invalid, already used or was cancelled. If you already created your account, simply sign in. Otherwise, ask the person who invited you to send you a new invitation.",
-    "invitationUnreachableError": "Could not reach Gladys Plus to retrieve your invitation. Check your connection and reload the page: your invitation may still be valid."
-  },
-  "gatewaySubscribe": {
-    "registerGladysPlus": "Register to Gladys Plus",
-    "emailAddress": "Email Address",
-    "emailAddressPlaceholder": "Enter Email",
-    "cardInformations": "Card Information",
-    "paymentSecuredByStripe": "🔒 Payment Secured by <a href=\"https://stripe.com/docs/security/stripe\" target=\"_blank\" rel=\"noopener noreferrer\">Stripe</a>",
-    "subscribeButton": "Subscribe (9.99€/month)",
-    "priceButton": "9.99€/month",
-    "invalidEmailAddress": "Invalid Email Address",
-    "emailAlreadyExist": "An account with this email address already exist!",
-    "paymentFailed": "Payment failed. Please try again or try with a different card.",
-    "paymentSuccess": "Congrats, you just subscribed to Gladys Plus. Check your email to get access to the Slack and the Gladys Gateway. Thanks for your support!"
-  },
-  "gatewayForgotPassword": {
-    "pageTitle": "Gladys Assistant",
-    "formTitle": "Gladys Plus - Forgot Password",
-    "success": "If this account exist, you've receive an email with a reset password link.",
-    "emailAddress": "Email Address",
-    "sendEmailButton": "Send reset password email",
-    "emailAddressPlaceholder": "Enter Email",
-    "dontHaveAccount": "Don't have an account yet?",
-    "signupLink": "Signup"
-  },
-  "gatewayResetTwoFactor": {
-    "pageTitle": "Gladys Assistant",
-    "formTitle": "Gladys Plus - Reset two-factor authentication",
-    "description": "You asked to reset the two-factor authentication of your Gladys Plus account. Once reset, your authenticator app and your recovery codes stop working: at your next login, Gladys Plus asks you to set up a new app, then to save new recovery codes.",
-    "descriptionFromPasswordReset": "You asked to reset the two-factor authentication of your Gladys Plus account, from the page where you reset your password. Once reset, your authenticator app and your recovery codes stop working: you then choose your new password, and Gladys Plus asks you to set up a new app at your next login.",
-    "button": "Reset my two-factor authentication",
-    "success": "Your two-factor authentication was reset. Log in with your password: Gladys Plus will ask you to set up a new authenticator app.",
-    "successFromPasswordReset": "Your two-factor authentication was reset. Now choose your new password: Gladys Plus will then ask you to set up a new authenticator app.",
-    "loginLink": "Log in",
-    "newPasswordLink": "Choose my new password",
-    "errorLink": "This link is invalid, already used or expired. Request a new one from the login page.",
-    "instanceConnected": "Your Gladys is connected to Gladys Plus again: an admin of your Gladys can generate new recovery codes from Settings › Users instead. This link stays valid while no Gladys is connected.",
-    "error": "Unable to reset your two-factor authentication. Please try again later."
-  },
-  "gatewayResetPassword": {
-    "pageTitle": "Gladys Assistant",
-    "formTitle": "Gladys Plus - Reset Password",
-    "incompatibleBrowserLabel": "Sorry, your browser is not compatible with the Gladys Gateway. Your browser should support the WebCrypto API as well as IndexedDB databases.",
-    "errorLinkLabel": "We cannot retrieve your reset password link. Maybe it was already used or has expired!",
-    "requestNewLink": "Request a new link",
-    "errorUnknownLabel": "Could not reach Gladys Plus. Check your connection and try again: your reset link may still be valid.",
-    "invalidRecoveryCodeLabel": "This recovery code is invalid or has already been used. Your reset password link is still valid, try again with another recovery code.",
-    "invalidTwoFactorCodeLabel": "This 2FA code is not valid. Your reset link is still valid: try again with a new code generated by your app.",
-    "tooManyTwoFactorAttemptsLabel": "Too many invalid 2FA codes: wait a few minutes before trying again. Your reset link is still valid.",
-    "passwordNotMatchingLabel": "Password are not matching.",
-    "passwordLabel": "Password (min 8 characters)",
-    "passwordPlaceholder": "Password",
-    "passwordInvalid": "Password should be 8 characters",
-    "repeatPasswordLabel": "Repeat Password",
-    "twoFactorCodeLabel": "Two factor code",
-    "twoFactorCodePlaceholder": "6 digits two factor code",
-    "lostTwoFactor": "Lost access to your two-factor app?",
-    "useRecoveryCodeLink": "Use a recovery code",
-    "useTwoFactorCodeLink": "Use a code from your two-factor app instead",
-    "recoveryCodeLabel": "Recovery code",
-    "recoveryCodePlaceholder": "Enter one of your recovery codes",
-    "resetPasswordButton": "Reset Password",
-    "resetTwoFactorThenComeBack": "Once your two-factor authentication is reset, the link of this email brings you back to this page to choose your new password (it stays valid for two hours).",
-    "twoFactorResetDone": "Your two-factor authentication was reset: choose your new password."
-  },
-  "gatewayOpenApi": {
-    "title": "Open API",
-    "description": "The Open API allows you to send information to Gladys outside of your network.",
-    "moreInformations": "<a href=\"https://gladysassistant.com/docs/plus/open-api\">More information.</a>",
-    "warningKeyDisappear": "Warning: You'll see the key only once. Copy paste your key and save it somewhere.",
-    "keyName": "Name",
-    "keyLastUsed": "Last used",
-    "revoke": "Revoke",
-    "generateButton": "Generate",
-    "registered": "Registered",
-    "keyNameLabel": "Name:",
-    "registeredLabel": "Registered:",
-    "neverUsed": "Never",
-    "mobile": {
-      "createButton": "Create an API key",
-      "createTitle": "New API key",
-      "keyTitle": "Your API key",
-      "namePlaceholder": "e.g. Phone shortcut",
-      "nameHelp": "A name to recognise what uses this key.",
-      "nameRequired": "Give the key a name.",
-      "createError": "The key could not be created. Try again.",
-      "copy": "Copy the key",
-      "copied": "Key copied",
-      "selected": "Key selected: copy it",
-      "keysTitle": {
-        "one": "1 key",
-        "other": "{{count}} keys"
-      },
-      "empty": "No API key yet.",
-      "created": "Created on {{date}}",
-      "lastUsed": "Last used on {{date}}",
-      "neverUsed": "Never used",
-      "revokeTitle": "Revoke this key?",
-      "revokeText": "“{{name}}” will stop working at once: what uses it will no longer reach Gladys.",
-      "revokeError": "The key could not be revoked. Try again.",
-      "revoked": "Key revoked"
-    }
-  },
   "twoFactorApps": {
     "description": "Any app that generates 6-digit codes works. If you don't have one yet, here are a few free apps, simple to install:"
-  },
-  "gatewayTwoFactorAuth": {
-    "title": "Gladys Plus",
-    "configureTitle": "Configure Two-Factor Authentication",
-    "configureButton": "Configure 2FA",
-    "secretLabel": "Secret",
-    "copy": "Copy",
-    "securityIsImportant": "The security of your Gladys Gateway account is really important to us.",
-    "securityApps": "To ensure that your account remains secure, please enable two-factor authentication with an authenticator app on your phone.",
-    "invalidCode": "The 2FA code you provided is not valid.",
-    "confirmCode": "Confirm Two Factor",
-    "enterCode": "Enter 6 digits code",
-    "enable": "Enable Two-Factor Authentication",
-    "app": {
-      "open": "Open your 2FA app",
-      "addAccount": "Click on \"Add Account\"",
-      "scanQRCode": "Scan the QR Code below or copy the secret to your 2FA application."
-    },
-    "mobile": {
-      "addAccountTitle": "On this phone",
-      "openApp": "Open my two-factor app",
-      "openAppHelp": "Your two-factor app opens with your Gladys Plus account ready to be added. Nothing happens? Install one of the apps of the previous step, or add the account by hand below.",
-      "manualTitle": "By hand, or from another device",
-      "qrCodeAlt": "QR code to scan with your two-factor app",
-      "qrCodeHelp": "To scan with a two-factor app installed on another device."
-    }
-  },
-  "gatewaySignUp": {
-    "generatingKey": "Generating your public/private keys...",
-    "complete": "Done! Please check your emails.",
-    "done": "Done! You can now login <a href=\"/login\" style=\"color: blue\">here</a>.",
-    "usernameLabel": "Name",
-    "usernamePlaceholder": "Enter name",
-    "usernameInvalid": "Name should be between 2 and 30 characters",
-    "emailLabel": "Email address",
-    "emailPlaceholder": "Enter email",
-    "emailInvalid": "Email is not valid",
-    "passwordLabel": "Password (min 8 characters)",
-    "passwordPlaceholder": "Password",
-    "passwordInvalid": "Password should be 8 characters",
-    "createAccountButton": "Create new account",
-    "mobile": {
-      "completeTitle": "Your account is created",
-      "completeText": "You can now log in with your email address and your password."
-    }
-  },
-  "gatewayBilling": {
-    "title": "Billing",
-    "informationTitle": "Your billing information",
-    "stripeDescription": "Billing is handled by Stripe. We never see you credit card.",
-    "stripeButton": "Edit subscription in Stripe",
-    "yourCurrentPlan": "Your plan",
-    "monthlyPlan": "You are currently using the monthly plan. If you want to switch to the annual plan (99.99€/year), you can click on the button below. The first payment will be prorated based on your current month.",
-    "yearlyPlan": "You are currently on the annual plan.",
-    "upgradeToYearly": "Switch to annual plan",
-    "confirmUpgradeToYearly": "Confirm switching to annual plan? Your payment method will be charged.",
-    "cancelUpgradeToYearly": "Cancel",
-    "upgradeYearlyError": "An error occurred while switching to the annual plan, please contact us by email.",
-    "upgradeYearlySuccess": "Thanks for switching to the annual plan!"
   },
   "deviceFeatureValueText": {
     "noValue": "No value",
@@ -9012,5 +8421,80 @@
     "changedError": "This dashboard was changed elsewhere meanwhile: reload the page, then try again.",
     "addedTo": "Added to “{{name}}”",
     "see": "See"
+  },
+  "aiProviderNotice": {
+    "configureLink": "Configure an AI provider"
+  },
+  "backup": {
+    "loadError": "Unable to load the backups.",
+    "retry": "Retry",
+    "settings": {
+      "title": "Automatic backups",
+      "error": "Unable to save the backup settings.",
+      "dailyLabel": "Back up this instance every day",
+      "retentionLabel": "Backups to keep",
+      "retentionOption": "{{count}} backups",
+      "encryptionLabel": "Encryption passphrase",
+      "encrypted": "encrypted",
+      "notEncrypted": "not encrypted",
+      "keyPlaceholder": "12 characters minimum",
+      "changeKeyPlaceholder": "A new passphrase replaces the current one",
+      "saveKey": "Save",
+      "encryptionHelp": "Gladys keeps the passphrase to run the daily backup on its own. Use one from a password manager and keep a copy outside this instance: without it, an archive cannot be opened on another machine.",
+      "removeKey": "Remove the passphrase"
+    },
+    "list": {
+      "title": "Archives on this instance",
+      "create": "Back up now",
+      "creating": "Backing up…",
+      "folder": "Archives are written to {{folder}}. Copy that folder to a NAS or another disk to keep them off this machine.",
+      "lastError": "The last automatic backup failed: {{error}}",
+      "createError": "The backup failed.",
+      "empty": "No archive yet.",
+      "confirmDelete": "Delete",
+      "cancel": "Cancel",
+      "restore": "Restore"
+    },
+    "restore": {
+      "titleFromList": "Restore this archive",
+      "titleUpload": "Restore an archive from another instance",
+      "selected": "Selected archive: {{name}}",
+      "uploadHelp": "Upload an archive downloaded from the backups page of an instance (.gz, or .enc when it was encrypted).",
+      "keyLabel": "Passphrase of the archive",
+      "keyPlaceholder": "Passphrase of the archive",
+      "keySavedPlaceholder": "Leave empty to use the saved passphrase",
+      "confirm": "I understand that the current database and history are replaced by the archive.",
+      "submit": "Restore and restart",
+      "error": "The restore failed.",
+      "restartingTitle": "Gladys is restarting",
+      "restartingText": "The databases were replaced. This page reloads on its own when Gladys is back.",
+      "restartTimedOut": "Gladys has not come back yet: reload this page in a minute."
+    }
+  },
+  "remoteAccess": {
+    "publicUrl": {
+      "title": "Public URL of this instance",
+      "description": "Gladys has no relay: it is reached through an address you control, such as a Cloudflare Tunnel, a Tailscale Funnel, or a reverse proxy in front of the port of Gladys. Save that address here: the webhooks of the integrations and the clients below use it.",
+      "placeholder": "https://gladys.example.com",
+      "save": "Save",
+      "saved": "Public URL saved.",
+      "error": "That address is not a valid URL.",
+      "help": "Keep the address reachable from the Internet, on the port Gladys listens to once the domain reaches it, for the webhooks and the remote clients to work."
+    },
+    "clients": {
+      "title": "Remote clients",
+      "mcpLabel": "MCP server (Mistral Vibe, Le Chat)",
+      "mcpHelp": "Paste this address as a custom MCP server in Mistral Vibe, or as a connector in Le Chat, to pilot the house from the assistant.",
+      "mcpKeysLink": "Manage the MCP keys",
+      "owntracksLabel": "OwnTracks (phone position)",
+      "owntracksGenerate": "Generate my OwnTracks address",
+      "owntracksError": "Unable to generate the address.",
+      "owntracksHelp": "Paste it in OwnTracks (HTTP mode, POST) so your position updates the presence in Gladys. Generating a new one revokes the previous."
+    },
+    "voiceAssistants": {
+      "title": "Voice assistants",
+      "description": "Alexa and Google Home reach Gladys through Matter, locally: there is no cloud relay to link. Enable the Matter integration and pair Gladys with the assistant.",
+      "matterLink": "Open the Matter integration"
+    }
   }
 }

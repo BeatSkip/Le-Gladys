@@ -1,7 +1,6 @@
 // The settings sub-pages on a phone (docs/specs/mobile-pages/settings-pages.md): sessions,
-// services, background jobs, backups and system. The lists are stubbed so the rows are known and
-// nothing real is revoked, stopped, restored or restarted. The Open API keys page only exists in
-// a Gladys Plus build (its route is compiled out here): it is checked in a phone emulation.
+// services, background jobs and system. The lists are stubbed so the rows are known and
+// nothing real is revoked, stopped or restarted.
 describe('Settings on a phone', () => {
   const serverUrl = Cypress.env('serverUrl');
   const api = path => `${serverUrl}/api/v1${path}`;
@@ -353,7 +352,7 @@ describe('Settings on a phone', () => {
       ...extra
     });
     const firstPage = [
-      job(0, 'in-progress', 1, { type: 'gladys-gateway-backup', progress: 42, updated_at: minutesAgo(0) }),
+      job(0, 'in-progress', 1, { type: 'backup', progress: 42, updated_at: minutesAgo(0) }),
       job(1, 'failed', 30, { data: { error_type: 'unknown-error', error: longError } }),
       job(2, 'failed', 60, { data: { error_type: 'purged-when-restarted' } }),
       ...Array.from({ length: 12 }, (unused, index) => job(index + 3, 'success', 120 + index * 60))
@@ -374,7 +373,7 @@ describe('Settings on a phone', () => {
       cy.get('[data-cy=job-row]').should('have.length', 15);
       cy.get('[data-cy=job-row]')
         .eq(0)
-        .i18n('jobsSettings.jobTypes.gladys-gateway-backup');
+        .i18n('jobsSettings.jobTypes.backup');
       cy.get('[data-cy=job-row]')
         .eq(0)
         .find('[data-cy=job-status]')
@@ -429,75 +428,6 @@ describe('Settings on a phone', () => {
       cy.wait('@getJobs');
       cy.get('table tbody tr').should('have.length', 15);
       cy.get('[data-cy=jobs-mobile]').should('not.exist');
-    });
-  });
-
-  describe('Backups', () => {
-    const backups = [
-      { id: 'cy-backup-1', path: 'https://backups.example/gladys-1.enc', size: 123456789, created_at: minutesAgo(600) },
-      { id: 'cy-backup-2', path: 'https://backups.example/gladys-2.enc', size: 120000000, created_at: minutesAgo(2040) }
-    ];
-
-    beforeEach(() => {
-      cy.intercept({ method: 'GET', url: api('/gateway/status') }, { body: { configured: true, connected: true } }).as(
-        'getStatus'
-      );
-      cy.intercept({ method: 'GET', url: api('/gateway/backup') }, { body: backups }).as('getBackups');
-      cy.intercept(
-        { method: 'GET', url: api('/gateway/backup/restore/status') },
-        { body: { restore_in_progress: false, restore_errored: false } }
-      );
-    });
-
-    it('should list the backups as rows and confirm a restoration', () => {
-      cy.intercept({ method: 'POST', url: api('/gateway/backup/restore') }, { statusCode: 500, body: {} }).as(
-        'restoreBackup'
-      );
-      cy.visit('/dashboard/settings/backup');
-      cy.wait('@getBackups');
-      cy.get('[data-cy=backups-mobile]').should('exist');
-      cy.get('table').should('not.exist');
-      cy.get('[data-cy=backup-row]').should('have.length', 2);
-
-      cy.get('[data-cy=backup-row]')
-        .eq(1)
-        .click();
-      cy.get('[data-cy=backup-restore-confirm]').should('be.visible');
-      cy.get('[data-cy=confirm-sheet-cancel]').click();
-      cy.get('[data-cy=backup-restore-confirm]').should('not.exist');
-      cy.get('@restoreBackup.all').should('have.length', 0);
-
-      cy.get('[data-cy=backup-row]')
-        .eq(1)
-        .click();
-      cy.get('[data-cy=confirm-sheet-confirm]').click();
-      cy.wait('@restoreBackup')
-        .its('request.body')
-        .should('deep.equal', { file_url: 'https://backups.example/gladys-2.enc' });
-      // a restoration that does not start says so in the sheet
-      cy.get('[data-cy=backup-restore-confirm]').i18n('gatewayBackup.mobile.restoreError');
-    });
-
-    it('should start a backup from the primary button', () => {
-      cy.intercept({ method: 'POST', url: api('/gateway/backup') }, { body: { success: true } }).as('createBackup');
-      cy.visit('/dashboard/settings/backup');
-      cy.wait('@getBackups');
-      cy.get('[data-cy=backup-now]')
-        .invoke('outerHeight')
-        .should('be.gte', 44);
-      cy.get('[data-cy=backup-now]').click();
-      cy.wait('@createBackup');
-      cy.get('[data-cy=backup-started]').i18n('gatewayBackup.backupStarted');
-      // the backup is a background job: the page leads to it
-      cy.location('pathname').should('eq', '/dashboard/settings/jobs');
-    });
-
-    it('should keep the table on a wider screen', () => {
-      cy.viewport(...DESKTOP);
-      cy.visit('/dashboard/settings/backup');
-      cy.wait('@getBackups');
-      cy.get('table tbody tr').should('have.length', 2);
-      cy.get('[data-cy=backups-mobile]').should('not.exist');
     });
   });
 });

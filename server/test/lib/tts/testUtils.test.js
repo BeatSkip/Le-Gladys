@@ -8,15 +8,14 @@ const StateManager = require('../../../lib/state');
 /**
  * @description Build a tts manager wired with fakes for tests.
  * @param {object} [options] - Options.
- * @param {object} [options.gateway] - Gateway fakes overrides.
  * @param {object} [options.system] - System fakes overrides.
  * @param {object} [options.user] - User manager fakes overrides.
  * @returns {object} The tts manager and its fakes
- * ({ tts, stateManager, variable, gateway, system, user, variableStore }).
+ * ({ tts, stateManager, variable, system, user, variableStore }).
  * @example
  * const { tts } = buildTts();
  */
-function buildTts({ gateway: gatewayOverrides, system: systemOverrides, user: userOverrides } = {}) {
+function buildTts({ system: systemOverrides, user: userOverrides } = {}) {
   const event = { emit: fake.returns(null), on: fake.returns(null) };
   const stateManager = new StateManager(event);
   const variableStore = new Map();
@@ -27,10 +26,6 @@ function buildTts({ gateway: gatewayOverrides, system: systemOverrides, user: us
   const serviceManager = {
     getService: (name) => stateManager.get('service', name),
   };
-  const gateway = {
-    getTTSApiUrl: fake.resolves({ url: 'https://plus.test/audio.mp3' }),
-    ...gatewayOverrides,
-  };
   const system = {
     isOnHostNetwork: fake.resolves(true),
     ...systemOverrides,
@@ -39,8 +34,8 @@ function buildTts({ gateway: gatewayOverrides, system: systemOverrides, user: us
     getByRole: fake.resolves([]),
     ...userOverrides,
   };
-  const tts = new Tts(variable, serviceManager, stateManager, gateway, system, user);
-  return { tts, stateManager, variable, gateway, system, user, variableStore };
+  const tts = new Tts(variable, serviceManager, stateManager, system, user);
+  return { tts, stateManager, variable, system, user, variableStore };
 }
 
 /**

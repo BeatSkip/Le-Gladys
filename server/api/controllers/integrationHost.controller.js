@@ -342,9 +342,9 @@ module.exports = function IntegrationHostController(gladys) {
    * @api {get} /api/integration/v1/webhook getWebhooks
    * @apiName getWebhooks
    * @apiGroup IntegrationHostApi
-   * @apiDescription The declared inbound webhooks (Gladys Plus relay) with
+   * @apiDescription The declared inbound webhooks (public URL of the instance) with
    * their availability and ready-to-register URLs. `available: false`
-   * (Gladys Plus not linked, or Open API key not pasted yet) -> the
+   * (no public URL configured, or Open API key not pasted yet) -> the
    * integration degrades to poll only. A webhook is a trigger, not a data
    * source: refresh through the vendor API on reception, never apply the
    * payload as a state. The webhook-updated WebSocket event signals
@@ -353,7 +353,7 @@ module.exports = function IntegrationHostController(gladys) {
    * {
    *   "available": true,
    *   "webhooks": [
-   *     { "key": "events", "mode": "fire_and_forget", "url": "https://api.gladysgateway.com/v1/api/external-integration/xxx/ext-netatmo/events" }
+   *     { "key": "events", "mode": "fire_and_forget", "url": "https://home.example.com/api/v1/webhook/xxx/ext-netatmo/events" }
    *   ]
    * }
    */

@@ -3,69 +3,32 @@ import dayjs from 'dayjs';
 import { version as GLADYS_VERSION } from '../../../../package.json';
 import { uuid, daysAgo, minutesAgo } from './helpers';
 
-// Demo fixtures for the system, gateway, sessions and background jobs pages.
+// Demo fixtures for the system, backups, remote access, sessions and background jobs pages.
 const system = {
-  'get /api/v1/gateway/status': {
-    configured: true,
-    connected: true,
-    subscription_active: true,
-    payment_required_since: null
-  },
-  'post /api/v1/gateway/subscription/refresh': {
-    configured: true,
-    connected: true,
-    subscription_active: true,
-    payment_required_since: null
-  },
-  'get /api/v1/gateway/backup/restore/status': {
-    restore_in_progress: false,
-    restore_errored: false
-  },
-  'get /api/v1/gateway/aichat/models': {
+  'get /api/v1/ai/models': {
     models: [
-      { id: 'gpt-oss-120b', priceLabel: '€0.15 / M tokens' },
-      { id: 'mistral-small-3.2-24b-instruct-2506', priceLabel: '€0.15 / M tokens' },
-      { id: 'qwen3-235b-a22b-instruct-2507', priceLabel: '€0.75 / M tokens' }
+      { id: 'mistral-medium-latest', name: 'Mistral Medium' },
+      { id: 'mistral-small-latest', name: 'Mistral Small' },
+      { id: 'magistral-medium-latest', name: 'Magistral Medium' }
     ]
   },
-  'get /api/v1/gateway/backup': [1, 2, 3].map(daysOld => ({
-    id: uuid(`backup-${daysOld}`),
-    path: 'https://url-backup',
+  'get /api/v1/backup': [1, 2, 3].map(daysOld => ({
+    name: `gladys-backup-${dayjs(daysAgo(daysOld)).format('YYYY-MM-DD-HH-mm-ss')}.tar.gz.enc`,
     size: 2024000100 - daysOld * 8412000,
     created_at: daysAgo(daysOld),
-    updated_at: daysAgo(daysOld),
-    is_deleted: false
+    encrypted: true
   })),
-  'get /api/v1/variable/GLADYS_GATEWAY_BACKUP_KEY': {
-    value: 'ad793dc660683701703409f97fd1d2f9j86610467839e12a0107c0409ec7240bb'
+  'get /api/v1/backup/settings': {
+    enabled: true,
+    retention_count: 7,
+    encrypted: true,
+    last_success_at: daysAgo(1),
+    last_error: null,
+    folder: '/var/lib/gladysassistant/backups/archives'
   },
-  'get /api/v1/gateway/instance/key': {
-    rsa_fingerprint: '33:ab:6d:4c:2d:5e:43:26:2c:48:25:63:54:c9:2f:e1:76:97:60:ea:9b:fa:63:f4:03:78:99:09:27:1b:d8:14',
-    ecdsa_fingerprint: '42:b0:74:47:b5:60:14:a0:37:94:db:83:2d:de:a4:51:58:ad:6f:c9:6e:6f:0b:54:82:d1:f3:bf:cf:99:6c:3f'
+  'get /api/v1/variable/GLADYS_PUBLIC_URL': {
+    value: 'https://home.example.com'
   },
-  'get /api/v1/gateway/key': [
-    {
-      id: 'b2594fc0-9812-477c-ba8f-6059a91d6932',
-      name: 'Pepper Pots',
-      rsa_public_key: 'fa:f9:5b:80:69:8d:c3:d7:4b:cc:33:7b:5d:ba:98:9b:17:22:76:f8:f3:79:db:6b:b8:53:37:ec:2a:cf:18:fd',
-      ecdsa_public_key:
-        'cf:df:75:79:a0:93:74:f4:e2:d7:b8:74:ab:67:7b:80:6e:57:1d:ef:bc:38:5d:70:8b:cf:dd:ba:88:c8:d6:f4',
-      gladys_4_user_id: uuid('user-pepper'),
-      connected: true,
-      accepted: true
-    },
-    {
-      id: 'adf4f481-1b19-4796-bab3-fbabfc4775d5',
-      name: 'Tony Stark',
-      rsa_public_key: '51:89:e6:91:4f:da:f8:d6:b6:f6:1e:15:54:c4:c0:fd:cc:69:70:81:d4:a8:ea:26:8b:02:4b:b9:ff:97:64:1a',
-      ecdsa_public_key:
-        '2e:e9:ee:a0:b3:22:46:62:f8:22:9b:52:9d:f4:3f:65:70:62:59:76:d1:85:ad:3b:9f:65:4e:61:4c:26:89:7e',
-      gladys_4_user_id: uuid('user-tony'),
-      connected: true,
-      accepted: true
-    }
-  ],
-  'patch /api/v1/gateway/key': { success: true },
   'get /api/v1/ping': {},
   'get /api/v1/system/info': {
     hostname: 'Raspberry Pi 4',

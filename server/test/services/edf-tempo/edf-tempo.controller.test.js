@@ -5,22 +5,22 @@ const { fake, useFakeTimers } = sinon;
 const EdfTempoService = require('../../../services/edf-tempo');
 const EdfTempoController = require('../../../services/edf-tempo/controllers/edf-tempo.controller');
 
-const gladys = {
-  gateway: {
-    getEdfTempo: fake.resolves({
-      today: 'blue',
-      tomorrow: 'unknown',
-    }),
-  },
-};
+const gladys = {};
+const originalFetch = global.fetch;
 
 describe('EdfTempoController', () => {
   let clock;
   beforeEach(async () => {
-    clock = useFakeTimers(1670563437931);
+    clock = useFakeTimers({ now: 1670563437931, toFake: ['Date'] });
+    global.fetch = fake(async (url) => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ codeJour: String(url).endsWith('/today') ? 1 : 0 }),
+    }));
   });
   afterEach(() => {
     clock.restore();
+    global.fetch = originalFetch;
   });
   it('should get edf tempo data', async () => {
     const req = {};

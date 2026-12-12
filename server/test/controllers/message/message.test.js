@@ -1,7 +1,27 @@
 const { expect } = require('chai');
+const sinon = require('sinon').createSandbox();
 const { authenticatedRequest } = require('../request.test');
 
 describe('POST /api/v1/message', () => {
+  // no AI provider in the test instance: the "configure a provider" reply is
+  // written asynchronously and would leak into the next test's database
+  let replyByIntent;
+  beforeEach(() => {
+    // @ts-ignore
+    replyByIntent = sinon.stub(global.TEST_GLADYS_INSTANCE.message, 'replyByIntent').resolves(null);
+  });
+  afterEach(async () => {
+    // the message is handled after the HTTP answer: keep the stub until then
+    const deadline = Date.now() + 1000;
+    while (!replyByIntent.called && Date.now() < deadline) {
+      // eslint-disable-next-line no-await-in-loop
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
+      });
+    }
+    sinon.restore();
+  });
+
   it('should send message', async () => {
     await authenticatedRequest
       .post('/api/v1/message')
@@ -46,7 +66,7 @@ describe('POST /api/v1/message', () => {
       .post('/api/v1/message')
       .send({
         text: 'What time is it?',
-        model: 'not-a-real-model',
+        model: 'not a valid model id!',
       })
       .expect('Content-Type', /json/)
       .expect(400);

@@ -67,7 +67,7 @@ class ExternalIntegrationConfigPage extends Component {
       }
       await this.loadDynamicOptions(integration, isAdmin, selector);
       if (isAdmin) {
-        await this.loadGatewayStatus(integration);
+        await this.loadPublicUrl(integration);
         await this.loadHardwareDetection(integration);
       }
     } catch (e) {
@@ -424,18 +424,29 @@ class ExternalIntegrationConfigPage extends Component {
     }
   };
 
-  loadGatewayStatus = async integration => {
-    // the webhooks block needs to know whether Gladys Plus is linked:
-    // without it, an explanatory message replaces the key input
+  loadPublicUrl = async integration => {
+    // the webhooks block needs the public URL of the instance: without it, a
+    // link to the remote access settings replaces the key input
     if ((get(integration, 'manifest.webhooks') || []).length === 0) {
       return;
     }
     try {
-      const gatewayStatus = await this.props.httpClient.get('/api/v1/gateway/status');
-      this.setState({ gatewayStatus });
+      const { value } = await this.props.httpClient.get('/api/v1/variable/GLADYS_PUBLIC_URL');
+      this.setState({ publicUrlConfigured: Boolean(value) });
     } catch (e) {
-      console.error(e);
+      if (get(e, 'response.status') !== 404) {
+        console.error(e);
+      }
+      this.setState({ publicUrlConfigured: false });
     }
+  };
+
+  // a long random key: it is the secret part of the webhook URLs
+  generateOpenApiKey = () => {
+    const bytes = new Uint8Array(24);
+    window.crypto.getRandomValues(bytes);
+    const openApiKeyValue = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    this.setState({ openApiKeyValue, openApiKeyStatus: null });
   };
 
   updateOpenApiKey = e => {
@@ -651,9 +662,9 @@ class ExternalIntegrationConfigPage extends Component {
     const useInstanceRedirect = e.target.checked;
     // remembered per browser and per origin, but not per integration: it
     // describes how this Gladys is reached, which does not change from one
-    // provider to the next (reaching the same instance through Gladys Plus is
-    // another origin, hence another preference — which is what we want, that
-    // one is already HTTPS)
+    // provider to the next (reaching the same instance through its public URL
+    // is another origin, hence another preference — which is what we want,
+    // that one is usually HTTPS)
     localStorage.setItem(OAUTH_USE_INSTANCE_REDIRECT_KEY, useInstanceRedirect ? 'true' : 'false');
     this.setState({ oauthUseInstanceRedirect: useInstanceRedirect, oauthStatus: null });
   };
@@ -785,6 +796,7 @@ class ExternalIntegrationConfigPage extends Component {
           generateLinkCode={this.generateLinkCode}
           unlinkContact={this.unlinkContact}
           updateOpenApiKey={this.updateOpenApiKey}
+          generateOpenApiKey={this.generateOpenApiKey}
           saveOpenApiKey={this.saveOpenApiKey}
           updateContactProfileValue={this.updateContactProfileValue}
           saveContactProfile={this.saveContactProfile}

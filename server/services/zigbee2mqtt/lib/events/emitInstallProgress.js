@@ -6,7 +6,7 @@ const MIN_INTERVAL_IN_MS = 500;
 
 /**
  * @description Send the progress of the installation and of the prefetch to the setup page, at most twice a second,
- * and only when it changed: it goes to every connected user, and through Gladys Plus. A call within the interval is
+ * and only when it changed: it goes to every connected user. A call within the interval is
  * sent once it is over, with the state of that time: the last state is always sent.
  * @param {boolean} [immediate] - Send at once, in place of a send left waiting: when the integration is disabled or
  * reset, no timer outlives it.

@@ -3,8 +3,10 @@ import { connect } from 'unistore/preact';
 import { Text, MarkupText } from 'preact-i18n';
 import cx from 'classnames';
 
-import { WEBSOCKET_MESSAGE_TYPES } from '../../../../../server/utils/constants';
-import GladysPlusUpsellCard from '../../gateway/GladysPlusUpsellCard';
+import { WEBSOCKET_MESSAGE_TYPES, USER_ROLE } from '../../../../../server/utils/constants';
+import { Link } from 'preact-router/match';
+import get from 'get-value';
+import { startMistralVoiceConversation } from '../../../utils/mistralVoiceAgent';
 import { normalizeSpeechBlobForStt } from '../../../utils/speechAudioForStt';
 import {
   getSpeechRecordingUnavailableReason,
@@ -31,15 +33,25 @@ const MESSAGES_CLEAR_DELAY_MS = 6000;
 /** Clicks right after "Send" are ignored, so a double tap does not cancel the take. */
 const SEND_DOUBLE_TAP_GUARD_MS = 500;
 
-const VOICE_ASSISTANT_UPSELL_PROPS = {
-  compact: true,
-  icon: 'fe-mic',
-  utmCampaign: 'dashboard_voice_assistant',
-  titleKey: 'gladysPlusUpsell.voiceAssistant.title',
-  descriptionKey: 'gladysPlusUpsell.voiceAssistant.compactDescription'
+const AI_SETTINGS_URL = '/dashboard/integration/communication/openai';
+
+// box.mode: 'conversation' (Mistral voice agent, hands-free back and forth)
+// or 'push-to-talk' (one command per tap, through the STT/AI/TTS providers)
+export const VOICE_MODES = {
+  CONVERSATION: 'conversation',
+  PUSH_TO_TALK: 'push-to-talk'
 };
 
-/** Download the audio instead of calling /api/v1/gateway/voice. */
+// voice agent states -> states of the orb
+const AGENT_STATE_TO_UI = {
+  initializing: STATE.PROCESSING,
+  idle: STATE.LISTENING,
+  listening: STATE.LISTENING,
+  thinking: STATE.PROCESSING,
+  speaking: STATE.SPEAKING
+};
+
+/** Download the audio instead of calling /api/v1/voice. */
 const DEBUG_DOWNLOAD_RECORDING = false;
 
 /**
@@ -107,8 +119,8 @@ function getHttpVoiceErrorState(message) {
   if (message === 'EMPTY_TRANSCRIPTION') {
     return { errorType: 'no_transcription', errorMessage: null };
   }
-  if (message === 'GLADYS_PLUS_PAYMENT_REQUIRED') {
-    return { errorType: 'payment_required', errorMessage: null };
+  if (message === 'NO_STT_PROVIDER' || message === 'NO_AI_PROVIDER' || message === 'not_configured') {
+    return { errorType: 'not_configured', errorMessage: null };
   }
   return { errorType: 'http', errorMessage: message };
 }
@@ -153,7 +165,10 @@ class VoiceAssistantBox extends Component {
     response: '',
     errorType: null,
     errorMessage: null,
-    gatewayConnected: null,
+    aiProviderActive: null,
+    sttProviderActive: null,
+    mistralAvailable: false,
+    conversationActive: false,
     microphoneAvailable: typeof window !== 'undefined' ? isSpeechRecordingSupported() : true,
     microphoneUnavailableReason: typeof window !== 'undefined' ? getSpeechRecordingUnavailableReason() : null
   };
@@ -206,7 +221,7 @@ class VoiceAssistantBox extends Component {
 
   componentDidMount() {
     this._isMounted = true;
-    this.fetchGatewayStatus();
+    this.fetchVoiceProviders();
     if (isSpeechRecordingSupported()) {
       this.preloadVoiceRecorder();
       this.probeMicrophone();
@@ -229,6 +244,7 @@ class VoiceAssistantBox extends Component {
   componentWillUnmount() {
     this._isMounted = false;
     this.cancelActiveVoiceSession();
+    this.closeConversation();
     this.props.session.dispatcher.removeListener(
       WEBSOCKET_MESSAGE_TYPES.VOICE_ASSISTANT.TRANSCRIPTION,
       this.onTranscriptionWebsocket
@@ -292,16 +308,132 @@ class VoiceAssistantBox extends Component {
     }, MESSAGES_CLEAR_DELAY_MS);
   };
 
-  fetchGatewayStatus = async () => {
-    try {
-      const status = await this.props.httpClient.get('/api/v1/gateway/status');
-      if (this._isMounted) {
-        this.setState({ gatewayConnected: status.configured === true });
+  fetchVoiceProviders = async () => {
+    const [aiProvider, sttProvider] = await Promise.all([
+      this.props.httpClient.get('/api/v1/ai_provider').catch(() => null),
+      this.props.httpClient.get('/api/v1/stt/provider').catch(() => null)
+    ]);
+    if (!this._isMounted) {
+      return;
+    }
+    // a failed call leaves the state unknown: the box stays disabled, with no setup hint
+    this.setState({
+      aiProviderActive: aiProvider ? Boolean(aiProvider.selector) : null,
+      sttProviderActive: sttProvider ? Boolean(sttProvider.active) : null,
+      mistralAvailable: Boolean(
+        aiProvider && (aiProvider.providers || []).some(provider => provider.selector === 'mistral')
+      )
+    });
+  };
+
+  getMode = () => {
+    const mode = get(this.props, 'box.voice_mode');
+    if (mode === VOICE_MODES.PUSH_TO_TALK || !this.state.mistralAvailable) {
+      return VOICE_MODES.PUSH_TO_TALK;
+    }
+    return VOICE_MODES.CONVERSATION;
+  };
+
+  // ---- live conversation (Mistral voice agent) ----
+
+  conversation = null;
+
+  conversationGeneration = 0;
+
+  closeConversation = async () => {
+    this.conversationGeneration += 1;
+    const conversation = this.conversation;
+    this.conversation = null;
+    if (conversation) {
+      try {
+        await conversation.close();
+      } catch (e) {
+        console.error(e);
       }
+    }
+  };
+
+  // the room of the box tells the agent where "the light" is
+  getRoomName = async () => {
+    const roomSelector = get(this.props, 'box.room');
+    if (!roomSelector) {
+      return undefined;
+    }
+    try {
+      const room = await this.props.httpClient.get(`/api/v1/room/${encodeURIComponent(roomSelector)}`);
+      return room && room.name ? room.name : undefined;
     } catch (e) {
-      // The status stays unknown on a failed call: the box remains disabled,
-      // but no Gladys Plus upsell is displayed on top of it.
       console.error(e);
+      return undefined;
+    }
+  };
+
+  toggleConversation = async () => {
+    if (this.state.conversationActive || this.conversation) {
+      await this.closeConversation();
+      this.safeSetState({ conversationActive: false, uiState: STATE.IDLE });
+      this.scheduleMessagesClear();
+      return;
+    }
+    const generation = ++this.conversationGeneration;
+    const isCurrent = () => this._isMounted && generation === this.conversationGeneration;
+    this.clearMessagesClearTimeout();
+    this.setState({
+      conversationActive: true,
+      uiState: STATE.PROCESSING,
+      transcription: '',
+      response: '',
+      errorType: null,
+      errorMessage: null
+    });
+    try {
+      const roomName = await this.getRoomName();
+      if (!isCurrent()) {
+        return;
+      }
+      const conversation = await startMistralVoiceConversation({
+        httpClient: this.props.httpClient,
+        roomName,
+        onTranscript: ({ role, content }) => {
+          if (!isCurrent() || !content) {
+            return;
+          }
+          this.setState(role === 'user' ? { transcription: content } : { response: content });
+        },
+        onStateChange: agentState => {
+          if (isCurrent() && AGENT_STATE_TO_UI[agentState]) {
+            this.setState({ uiState: AGENT_STATE_TO_UI[agentState] });
+          }
+        },
+        onError: event => {
+          console.error(event);
+        },
+        onDisconnected: reason => {
+          if (!isCurrent()) {
+            return;
+          }
+          this.conversation = null;
+          this.setState({ conversationActive: false, uiState: STATE.IDLE });
+          if (reason && reason !== 'user_interrupt') {
+            this.setState({ uiState: STATE.ERROR, errorType: 'conversation_ended', errorMessage: null });
+          } else {
+            this.scheduleMessagesClear();
+          }
+        }
+      });
+      if (!isCurrent()) {
+        await conversation.close();
+        return;
+      }
+      this.conversation = conversation;
+      this.setState({ uiState: STATE.LISTENING });
+    } catch (e) {
+      if (!isCurrent()) {
+        return;
+      }
+      console.error(e);
+      const { errorType, errorMessage } = getVoiceErrorState(e);
+      this.setState({ conversationActive: false, uiState: STATE.ERROR, errorType, errorMessage });
     }
   };
 
@@ -347,8 +479,8 @@ class VoiceAssistantBox extends Component {
     this.clearMessagesClearTimeout();
     const message = (payload && payload.message) || null;
     const httpErrorState =
-      payload && payload.error === 'payment_required'
-        ? { errorType: 'payment_required', errorMessage: null }
+      payload && payload.error === 'not_configured'
+        ? { errorType: 'not_configured', errorMessage: null }
         : getHttpVoiceErrorState(message);
     this.setState({
       uiState: STATE.ERROR,
@@ -399,6 +531,11 @@ class VoiceAssistantBox extends Component {
 
   handleSpeakClick = async () => {
     if (Date.now() < this.ignoreClicksUntil) {
+      return;
+    }
+    if (this.getMode() === VOICE_MODES.CONVERSATION) {
+      this.ignoreClicksUntil = Date.now() + SEND_DOUBLE_TAP_GUARD_MS;
+      await this.toggleConversation();
       return;
     }
     const { uiState } = this.state;
@@ -493,7 +630,7 @@ class VoiceAssistantBox extends Component {
       this.safeSetState({ uiState: STATE.PROCESSING }, voiceSessionGeneration);
 
       const result = await this.props.httpClient.postBinary(
-        '/api/v1/gateway/voice',
+        '/api/v1/voice',
         audioBlob,
         audioBlob.type || 'audio/wav',
         { signal: abortController.signal }
@@ -555,7 +692,10 @@ class VoiceAssistantBox extends Component {
   };
 
   getButtonLabelKey = () => {
-    const { uiState } = this.state;
+    const { uiState, conversationActive } = this.state;
+    if (this.getMode() === VOICE_MODES.CONVERSATION) {
+      return conversationActive ? 'dashboard.boxes.voice-assistant.endConversation' : 'dashboard.boxes.voice-assistant.startConversation';
+    }
     if (uiState === STATE.LISTENING) {
       return 'dashboard.boxes.voice-assistant.send';
     }
@@ -579,14 +719,21 @@ class VoiceAssistantBox extends Component {
       response,
       errorType,
       errorMessage,
-      gatewayConnected,
+      aiProviderActive,
+      sttProviderActive,
+      conversationActive,
       microphoneAvailable,
       microphoneUnavailableReason
     } = state;
     const boxTitle = props.box.name;
     const isBusy = uiState === STATE.LISTENING || uiState === STATE.PROCESSING || uiState === STATE.SPEAKING;
     const isDark = this.isDarkTheme();
-    const needsGladysPlus = gatewayConnected !== true;
+    const isConversation = this.getMode() === VOICE_MODES.CONVERSATION;
+    // push-to-talk needs ears (STT) and a brain (AI provider); the voice agent brings its own
+    const voiceNotConfigured = isConversation ? false : aiProviderActive === false || sttProviderActive === false;
+    const providersUnknown = !isConversation && (aiProviderActive === null || sttProviderActive === null);
+    const needsSetup = voiceNotConfigured || providersUnknown;
+    const isAdmin = get(props, 'user.role') === USER_ROLE.ADMIN;
     const micBlocked = microphoneAvailable === false;
 
     return (
@@ -602,23 +749,17 @@ class VoiceAssistantBox extends Component {
         {boxTitle && (
           <div class={cx('card-header', style.cardHeader)}>
             <h3 class={cx('card-title', style.cardTitle)}>{boxTitle}</h3>
-            {gatewayConnected === true && (
+            {isConversation && (
               <span class={cx('badge badge-info', style.plusBadge)}>
-                <i class="fe fe-zap mr-1" />
-                <Text id="integration.tags.gladysPlus" />
+                <i class={cx('fe mr-1', conversationActive ? 'fe-radio' : 'fe-zap')} />
+                <Text id="dashboard.boxes.voice-assistant.liveBadge" />
               </span>
             )}
           </div>
         )}
         <div class={cx('card-body', style.cardBody)}>
-          {gatewayConnected === false && (
-            <div class={style.upsellWrap}>
-              <GladysPlusUpsellCard {...VOICE_ASSISTANT_UPSELL_PROPS} />
-            </div>
-          )}
-
           <div class={style.box}>
-            <div class={cx(style.orbStage, (needsGladysPlus || micBlocked) && style.orbStageMuted)}>
+            <div class={cx(style.orbStage, (needsSetup || micBlocked) && style.orbStageMuted)}>
               <div
                 class={cx(style.orb, {
                   [style.orbIdle]: uiState === STATE.IDLE || uiState === STATE.ERROR,
@@ -635,7 +776,7 @@ class VoiceAssistantBox extends Component {
                   class={style.orbButton}
                   onPointerDown={this.prepareVoiceRecording}
                   onClick={this.handleSpeakClick}
-                  disabled={needsGladysPlus || micBlocked}
+                  disabled={needsSetup || micBlocked}
                   aria-live="polite"
                 >
                   {uiState === STATE.LISTENING && (
@@ -653,7 +794,7 @@ class VoiceAssistantBox extends Component {
                     <i
                       class={cx(
                         'fe',
-                        isBusy ? 'fe-square' : 'fe-mic',
+                        isBusy || conversationActive ? 'fe-square' : 'fe-mic',
                         'dark-mode-fe-none-filter',
                         style.micIcon,
                         isBusy && style.stopIcon
@@ -682,9 +823,14 @@ class VoiceAssistantBox extends Component {
                 </p>
               )}
             </div>
-            {gatewayConnected === false && (
+            {voiceNotConfigured && (
               <p class={style.plusRequiredHint}>
-                <Text id="dashboard.boxes.voice-assistant.plusRequiredHint" />
+                <Text id="dashboard.boxes.voice-assistant.notConfiguredHint" />{' '}
+                {isAdmin && (
+                  <Link href={AI_SETTINGS_URL}>
+                    <Text id="dashboard.boxes.voice-assistant.configureLink" />
+                  </Link>
+                )}
               </p>
             )}
             {micBlocked && microphoneUnavailableReason === 'INSECURE_CONTEXT' && (
@@ -740,9 +886,14 @@ class VoiceAssistantBox extends Component {
                 <Text id="dashboard.boxes.voice-assistant.errorNoTranscription" />
               </p>
             )}
-            {errorType === 'payment_required' && (
+            {errorType === 'not_configured' && (
               <p class={style.error}>
-                <Text id="dashboard.boxes.voice-assistant.errorPaymentRequired" />
+                <Text id="dashboard.boxes.voice-assistant.errorNotConfigured" />
+              </p>
+            )}
+            {errorType === 'conversation_ended' && (
+              <p class={style.error}>
+                <Text id="dashboard.boxes.voice-assistant.errorConversationEnded" />
               </p>
             )}
             {errorType === 'http' && errorMessage && <p class={style.error}>{errorMessage}</p>}
