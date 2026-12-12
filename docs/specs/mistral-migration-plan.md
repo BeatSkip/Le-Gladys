@@ -1,6 +1,6 @@
 # Plan: replace Gladys Plus with Mistral (and self-hosted equivalents)
 
-Status: **implemented** (Phases 0–4 shipped on `feat/mistral-replace-gladys-plus`). Date: 2026-12-12.
+Status: **implemented** (Phases 0–4 shipped on `master`). Date: 2026-12-12.
 
 ## Decisions taken
 

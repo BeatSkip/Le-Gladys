@@ -14,7 +14,7 @@
 set -euo pipefail
 
 REPO_URL="https://github.com/BeatSkip/Le-Gladys.git"
-REPO_REF="feat/mistral-replace-gladys-plus"
+REPO_REF="master"
 TZ_NAME="$(cat /etc/timezone 2>/dev/null || echo Europe/Paris)"
 SERVER_PORT=80
 INSTALL_DIR=/opt/gladys

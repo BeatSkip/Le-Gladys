@@ -12,14 +12,14 @@ but the image is built from this repository on first boot.
 | `create-vm-libvirt.sh` | Same as the Proxmox script, for libvirt/KVM hosts |
 
 The VM clones the branch given with `--repo`/`--ref` (default: this fork, branch
-`feat/mistral-replace-gladys-plus`): push it before creating a VM.
+`master`).
 
 ## Proxmox VE
 
 In the Proxmox host shell (Datacenter > node > Shell):
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/BeatSkip/Le-Gladys/feat/mistral-replace-gladys-plus/deploy/vm/create-vm-proxmox.sh
+curl -fsSLO https://raw.githubusercontent.com/BeatSkip/Le-Gladys/master/deploy/vm/create-vm-proxmox.sh
 bash create-vm-proxmox.sh --ssh-key /root/.ssh/authorized_keys --bridge vmbr0
 ```
 
@@ -36,7 +36,7 @@ bash create-vm-proxmox.sh --ssh-key /root/.ssh/authorized_keys --bridge vmbr0
 ## Any existing VM
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/BeatSkip/Le-Gladys/feat/mistral-replace-gladys-plus/deploy/vm/install.sh)"
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/BeatSkip/Le-Gladys/master/deploy/vm/install.sh)"
 ```
 
 Options: `--tz Europe/Paris`, `--port 80`, `--repo URL`, `--ref BRANCH`.

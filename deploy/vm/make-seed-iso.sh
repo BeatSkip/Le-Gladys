@@ -13,7 +13,7 @@ SSH_KEY_FILE=""
 PASSWORD=""
 TZ_NAME="Europe/Paris"
 REPO_URL="https://github.com/BeatSkip/Le-Gladys.git"
-REPO_REF="feat/mistral-replace-gladys-plus"
+REPO_REF="master"
 OUT="gladys-seed.iso"
 
 while [ $# -gt 0 ]; do

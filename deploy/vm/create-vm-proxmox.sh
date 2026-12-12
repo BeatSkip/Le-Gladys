@@ -27,7 +27,7 @@ VMID=""; NAME=gladys; STORAGE=local-lvm; SNIPPETS=local; BRIDGE=vmbr0; VLAN=""
 CORES=2; MEMORY=4096; DISK_GB=32; USB_DEVICES=(); SSH_KEY_FILE=""; PASSWORD=""
 TZ_NAME="$(cat /etc/timezone 2>/dev/null || timedatectl show -p Timezone --value 2>/dev/null || echo Europe/Paris)"
 REPO_URL="https://github.com/BeatSkip/Le-Gladys.git"
-REPO_REF="feat/mistral-replace-gladys-plus"
+REPO_REF="master"
 START=1
 IMAGE_URL="https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
 IMAGE_DIR=/var/lib/vz/template/cache
